@@ -252,6 +252,10 @@ def group_4() -> None:
         # Nói rõ đã BỎ QUA, không lặng lẽ tính là đúng.
         print(f"  BỎ QUA — không kết nối được cơ sở dữ liệu: {str(exc)[:80]}")
         return
+    # Cơ sở dữ liệu chết thường trả `backend_unavailable` chứ không ném ngoại lệ.
+    if net.get("status") == "backend_unavailable":
+        print("  BỎ QUA — cơ sở dữ liệu không truy cập được (backend_unavailable)")
+        return
 
     check("dựng được mạng lưới sở hữu Vinamilk", net.get("status") == "ok",
           str(net.get("status")))
@@ -323,6 +327,9 @@ def group_5() -> None:
         pair = ownership.common_holders("VNM.VN", "MCM.VN")
     except Exception as exc:  # noqa: BLE001
         print(f"  BỎ QUA — không kết nối được cơ sở dữ liệu: {str(exc)[:80]}")
+        return
+    if "backend_unavailable" in (net.get("status"), pair.get("status")):
+        print("  BỎ QUA — cơ sở dữ liệu không truy cập được (backend_unavailable)")
         return
 
     check("kết quả mạng lưới có sẵn câu kết luận về kiểm soát",
@@ -503,6 +510,13 @@ def group_7() -> None:
         one = advisor.assess("FPT")
     except Exception as exc:  # noqa: BLE001
         print(f"  BỎ QUA — không kết nối được cơ sở dữ liệu: {str(exc)[:80]}")
+        return
+    # ⚠️ Cơ sở dữ liệu chết thường KHÔNG ném ngoại lệ: lớp phân giải tên biến nó thành
+    # trạng thái `backend_unavailable` (để agent nói "sự cố" chứ không nói "không có dữ
+    # liệu"). Chỉ bắt ngoại lệ thì nhóm này báo SAI thay vì BỎ QUA — đo được khi trỏ cấu
+    # hình sang cổng không tồn tại.
+    if one.get("status") == "backend_unavailable":
+        print("  BỎ QUA — cơ sở dữ liệu không truy cập được (backend_unavailable)")
         return
 
     check("FPT được chấm điểm", one.get("status") == "ok", str(one.get("status")))

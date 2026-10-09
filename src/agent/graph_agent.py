@@ -52,6 +52,9 @@ from src.llm.client import chat, chat_json, chat_stream
 
 MAX_ROUNDS = 3
 
+# Số ký tự dữ liệu công cụ tối đa đưa vào khối trả lời — xem `compact`.
+ANSWER_PAYLOAD_CHARS = 9000
+
 # ---------------------------------------------------------------- khai báo công cụ
 
 # Mô tả công cụ cho LLM. Viết bằng tiếng Anh vì model local hiểu chỉ dẫn tiếng Anh tốt
@@ -110,8 +113,10 @@ TOOL_SPECS = {
     },
     "graph_path": {
         "desc": ("Find the chain of connections between TWO entities. Use for 'how is A "
-                 "related to B'. Beware: a path made only of OWNED_BY edges means the two "
-                 "companies share an investor, NOT that they do business together."),
+                 "related to B'. Returns `business_paths` (relations extracted from "
+                 "filings) and `ownership_paths` (OWNED_BY only — the two companies share "
+                 "an investor, NOT a business tie). Read each edge's `source`/`target` for "
+                 "its direction, never the order of nodes along the path."),
         "args": {"source": "str", "target": "str"},
     },
     "company_brief": {
@@ -282,7 +287,9 @@ Quy tắc bắt buộc:
 2. Mỗi con số phải ghi rõ năm tài chính. Số liệu lấy từ XBRL do doanh nghiệp khai báo
    với SEC — có thể nói rõ điều đó để người đọc biết mức độ tin cậy.
 3. Khi trích nội dung từ báo cáo, ghi rõ mã công ty, năm và mục (ví dụ: NVDA FY2026,
-   Item 1A). Khi đi qua đồ thị tri thức, nêu lại chuỗi liên kết và bằng chứng.
+   Item 1A). Khi đi qua đồ thị tri thức, nêu lại chuỗi liên kết và bằng chứng. CHIỀU của
+   mỗi quan hệ lấy từ `source` và `target` của cạnh, KHÔNG lấy từ thứ tự các node trên
+   đường đi: cạnh NVIDIA —SUPPLIED_BY→ TSMC nghĩa là NVIDIA được TSMC cung cấp.
 4. Nếu công cụ báo có doanh nghiệp thiếu chỉ tiêu (trường missing_metric), PHẢI nói rõ
    là so sánh không đầy đủ và thiếu ai. Không được lặng lẽ bỏ qua.
 4b. LUÔN ghi rõ ĐỒNG TIỀN của mỗi con số (trường `currency`). Doanh nghiệp ngoài Mỹ báo
@@ -339,6 +346,92 @@ Quy tắc bắt buộc:
 · Nếu muốn ghi thêm số đầy đủ, đặt trong ngoặc: "215,94 tỷ USD (215.938.000.000 USD)"."""
 
 
+# ---------------------------------------------------------------- cấu hình đối chứng
+#
+# Bốn cấu hình cho thực nghiệm đối chứng (RQ1, RQ2) — xem docs/ke_hoach_2_tuan_dau.md:
+#
+#     C1  LLM thuần          không công cụ nào, mô hình trả lời bằng hiểu biết của nó
+#     C2  RAG thuần          chỉ `search_filings` — không đồ thị, không tra số liệu
+#     C3  GraphRAG           đủ công cụ, lớp kiểm số CHỈ ĐO
+#     C4  hệ đầy đủ          đủ công cụ, lớp kiểm số THỰC THI (viết lại + cảnh báo)
+#
+# ⚠️ MẶC ĐỊNH LÀ C4, VÀ C4 PHẢI GIỮ NGUYÊN TỪNG BYTE HÀNH VI CŨ. Nó dùng lại đúng các hằng
+# số ROUTER_PROMPT / ROUTER_SCHEMA / _TOOL_MENU / REFLECT_SCHEMA / ANSWER_PROMPT ở trên —
+# không dựng lại từ danh sách công cụ, vì dựng lại thì chỉ cần lệch một dấu cách là hệ đang
+# chạy đổi hành vi mà không ai biết. Có ca kiểm thử khóa điều này.
+#
+# ⚠️ Ở C1–C3 lớp kiểm số VẪN CHẠY, chỉ không viết lại và không gắn cảnh báo. Kế hoạch ghi
+# "C3 bỏ bước check_answer", nhưng chỉ số chính của RQ2 lại chính là "số con số không truy
+# được nguồn" — tắt hẳn thì C3 không đo được nó, và so C3 với C4 mất đúng thứ cần so.
+#
+# ⚠️ C2 VẪN CÓ BỘ ĐỊNH TUYẾN, chỉ bị giới hạn ở `search_filings`. Nhúng thẳng câu hỏi tiếng
+# Việt để tìm trong kho 10-K tiếng Anh thì C2 thua vì lệch ngôn ngữ chứ không phải vì thiếu
+# đồ thị — một đối chứng dựng sẵn để thua, và hội đồng sẽ chỉ ra ngay.
+CONFIGS: Dict[str, Dict[str, Any]] = {
+    "C1": {"tools": (), "verify": "measure", "label": "LLM thuần — không công cụ"},
+    "C2": {"tools": ("search_filings",), "verify": "measure",
+           "label": "RAG thuần — chỉ tìm kiếm văn bản"},
+    "C3": {"tools": tuple(TOOL_SPECS), "verify": "measure",
+           "label": "GraphRAG — lớp kiểm số chỉ đo"},
+    "C4": {"tools": tuple(TOOL_SPECS), "verify": "enforce", "label": "Hệ đầy đủ"},
+}
+DEFAULT_CONFIG = "C4"
+
+
+def _cfg(state: Dict[str, Any]) -> Dict[str, Any]:
+    return CONFIGS[state.get("config") or DEFAULT_CONFIG]
+
+
+def _full_toolset(cfg: Dict[str, Any]) -> bool:
+    return tuple(cfg["tools"]) == tuple(TOOL_SPECS)
+
+
+def _restricted_schema(base: Dict[str, Any], tools: tuple) -> Dict[str, Any]:
+    """Bản sao schema với `enum` công cụ thu về đúng tập được phép."""
+    schema = json.loads(json.dumps(base))
+    schema["properties"]["calls"]["items"]["properties"]["tool"]["enum"] = list(tools)
+    return schema
+
+
+_RAG_MENU = "\n".join(
+    f"- {name}({', '.join(f'{k}: {v}' for k, v in TOOL_SPECS[name]['args'].items())})\n"
+    f"    {TOOL_SPECS[name]['desc']}"
+    for name in CONFIGS["C2"]["tools"]
+)
+
+# Lời nhắc định tuyến cho C2: cùng chỉ dẫn viết truy vấn như C4 (tiếng Anh, giữ nguyên tên
+# doanh nghiệp người dùng gõ), chỉ khác là chỉ có một công cụ.
+RAG_ROUTER_PROMPT = f"""You are the retrieval step of a question-answering system over annual reports.
+
+Your ONLY job is to call the search tool with good arguments.
+You must NEVER answer from your own knowledge. Every fact must come from the tool.
+
+Available tool:
+{_RAG_MENU}
+
+Rules:
+- Write the `query` in ENGLISH even when the user asks in Vietnamese — the filings and the
+  embedding model are English. Pass `items` as strings like ["1A"].
+- Copy company names exactly as the user wrote them into `companies`.
+- You may issue up to 3 searches with different queries.
+
+Output JSON only."""
+
+# Lời nhắc trả lời cho C1. KHÔNG dùng ANSWER_PROMPT: nó bảo mô hình "dựa HOÀN TOÀN vào dữ
+# liệu công cụ", nên khi không có công cụ mô hình chỉ từ chối — và C1 không đo được đúng
+# thứ nó sinh ra để đo, tức mức bịa số khi mô hình tự trả lời. Giữ nguyên phần định dạng
+# số để bộ chấm đọc được câu trả lời như ở các cấu hình khác.
+PLAIN_ANSWER_PROMPT = """Bạn là trợ lý phân tích doanh nghiệp và đầu tư.
+
+Trả lời câu hỏi bằng TIẾNG VIỆT, dựa trên hiểu biết của bạn. Mỗi con số phải ghi rõ năm tài
+chính và đồng tiền.
+
+Định dạng số:
+· Quy đổi sang "tỷ USD" và làm tròn ĐÚNG HAI CHỮ SỐ thập phân: viết "215,94 tỷ USD".
+· Dùng dấu phẩy làm dấu thập phân theo quy ước Việt Nam.
+· Nếu muốn ghi thêm số đầy đủ, đặt trong ngoặc: "215,94 tỷ USD (215.938.000.000 USD)"."""
+
+
 # ---------------------------------------------------------------- trạng thái
 
 
@@ -357,6 +450,9 @@ class AgentState(TypedDict, total=False):
     # Hàm nhận từng mẩu chữ của câu trả lời, do phía web truyền vào. Không truyền thì
     # khối trả lời chạy y như cũ, không stream.
     on_token: Any
+    # Hàm nhận sự kiện ngoài luồng chữ (hiện chỉ có "rewrite": bản đang hiện sắp được viết
+    # lại vì có số chưa khớp nguồn). Khai ở đây vì LangGraph bỏ im lặng khóa lạ.
+    on_event: Any
     # Các lượt trước trong cùng phiên: [{"role": "user"|"assistant", "content": ...}].
     # Rỗng thì agent chạy y hệt bản một-lượt cũ.
     history: List[Dict[str, str]]
@@ -364,19 +460,124 @@ class AgentState(TypedDict, total=False):
     # TypedDict nên khóa không khai báo sẽ bị LangGraph bỏ im lặng, và mọi dòng log của
     # các khối bên trong sẽ mất trace_id mà không có dấu hiệu gì.
     trace_id: str
+    # Cấu hình đối chứng C1–C4 (xem CONFIGS). Không có thì là C4. Phải khai ở đây vì cùng
+    # lý do trên: khóa lạ bị bỏ im lặng, và mọi lượt chạy C1–C3 sẽ lặng lẽ thành C4.
+    config: str
 
 
 def _truncate(obj: Any, limit: int = 3500) -> str:
-    """Rút gọn kết quả công cụ trước khi đưa vào prompt.
+    """Kết quả công cụ dạng chữ, vừa `limit` ký tự — xem `compact`."""
+    data = compact(obj, limit)
+    return data if isinstance(data, str) else json.dumps(data, ensure_ascii=False, default=str)
 
-    Cần thiết vì search_filings có thể trả về 6 chunk × 1.200 ký tự = 7.200 ký tự cho
-    MỘT lần gọi. Model local với context 16k sẽ tràn sau vài vòng, và khi tràn thì
-    LM Studio âm thầm cắt bớt phần đầu — tức là cắt mất chính chỉ dẫn hệ thống.
+
+# ⚠️ CẮT CHUỖI THÔ LÀ CẮT MẤT ĐÚNG PHẦN QUAN TRỌNG NHẤT.
+#
+# Phải rút gọn: search_filings trả 6 đoạn × 1.200 ký tự cho MỘT lần gọi, và model local
+# chạy cửa sổ 16k — tràn thì LM Studio âm thầm cắt phần ĐẦU, tức cắt mất chỉ dẫn hệ thống.
+#
+# Nhưng bản trước rút gọn bằng cách cắt chuỗi JSON ở ký tự thứ 9.000. Đo thật:
+#     company_brief(FPT)            15.835 ký tự -> khóa `gaps` ("điều hệ thống KHÔNG biết",
+#                                   mục mà README gọi là quan trọng nhất) bắt đầu ở 14.978
+#     ownership_network(Vinamilk)   10.916 ký tự -> `luu_y_bat_buoc` và `gaps` nằm sau 10.291
+#     tra số NVIDIA + tìm văn bản    15.000 ký tự -> nửa số đoạn trích biến mất
+# Mô hình không bao giờ thấy những khóa đó, nên không có cách nào làm theo chúng — và
+# không có gì báo ra, vì phần còn lại vẫn là dữ liệu hợp lệ.
+#
+# Cách làm mới: (1) đưa các khóa cảnh báo/kết luận lên ĐẦU mỗi kết quả, (2) khi quá dài
+# thì lược bớt PHẦN ĐUÔI của danh sách dài nhất (kết quả tìm kiếm xếp theo điểm, năm tài
+# chính xếp mới nhất trước — nên phần đuôi là phần ít giá trị nhất), rồi mới rút ngắn
+# những đoạn văn quá dài. Mỗi chỗ lược đều để lại dấu nói rõ đã lược bao nhiêu, để mô hình
+# không tưởng phần thiếu là "không có dữ liệu".
+_KEEP_FIRST = (
+    "status", "hint", "warning", "gaps", "luu_y_bat_buoc", "ket_luan", "ket_luan_kiem_soat",
+    "mixed_currency_warning", "missing_metric", "unresolved_names", "relaxed_filter",
+    "just_ingested", "vietnam_note", "how_to_read", "ownership_note", "source", "note",
+    "muc", "ly_do_khong_xep_muc", "chot_chan", "chua_xet", "ly_do", "tool", "args",
+)
+# Khóa KHÔNG BAO GIỜ bị lược hay rút ngắn: chúng là chỉ dẫn và kết luận, không phải dữ liệu
+# thô — mất chúng là mất đúng thứ ngăn mô hình nói sai.
+_PROTECTED = frozenset((
+    "status", "hint", "warning", "gaps", "luu_y_bat_buoc", "ket_luan", "ket_luan_kiem_soat",
+    "mixed_currency_warning", "missing_metric", "unresolved_names", "how_to_read",
+    "ownership_note", "chua_xet", "ly_do_khong_xep_muc", "chot_chan", "vietnam_note",
+))
+_DROPPED = "[… đã lược {n} mục cuối để vừa ngữ cảnh — KHÔNG có nghĩa là không có dữ liệu]"
+
+
+def _size(obj: Any) -> int:
+    return len(json.dumps(obj, ensure_ascii=False, default=str))
+
+
+def _reorder(obj: Any) -> Any:
+    """Bản sao sâu, với khóa cảnh báo/kết luận đứng đầu mỗi dict."""
+    if isinstance(obj, dict):
+        head = [k for k in _KEEP_FIRST if k in obj]
+        return {k: _reorder(obj[k]) for k in head + [k for k in obj if k not in head]}
+    if isinstance(obj, (list, tuple)):
+        return [_reorder(x) for x in obj]
+    return obj
+
+
+def _containers(obj: Any, protected: bool = False, root: bool = False):
+    """Mọi danh sách và mọi chuỗi KHÔNG nằm dưới khóa được bảo vệ.
+
+    Danh sách gốc (các lần gọi công cụ) không bao giờ là ứng viên để lược: lược nó là bỏ
+    hẳn kết quả của một công cụ.
     """
-    text = json.dumps(obj, ensure_ascii=False, default=str)
-    if len(text) <= limit:
-        return text
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            guard = protected or key in _PROTECTED
+            if isinstance(value, str) and not guard:
+                yield ("str", obj, key)
+            else:
+                yield from _containers(value, guard)
+    elif isinstance(obj, list):
+        if not protected and not root:
+            yield ("list", obj, None)
+        for i, value in enumerate(obj):
+            if isinstance(value, str) and not protected:
+                yield ("str", obj, i)
+            else:
+                yield from _containers(value, protected)
+
+
+def compact(obj: Any, limit: int) -> Any:
+    """Thu gọn dữ liệu công cụ về dưới `limit` ký tự JSON mà không mất khóa cảnh báo.
+
+    Trả về CẤU TRÚC (không phải chuỗi), để lớp đối chiếu số đối chiếu với đúng cái mô
+    hình đã thấy chứ không phải với phần đã bị lược.
+    """
+    data = _reorder(obj)
+    dropped: Dict[int, int] = {}
+    for _ in range(400):
+        if _size(data) <= limit:
+            return data
+        # Danh sách dài nhất (theo số ký tự) còn lược được -> giữ một nửa phần đầu.
+        lists = [c for kind, c, _k in _containers(data, root=True)
+                 if kind == "list" and len([x for x in c if not _is_marker(x)]) > 1]
+        if lists:
+            target = max(lists, key=_size)
+            items = [x for x in target if not _is_marker(x)]
+            keep = max(1, len(items) // 2)
+            dropped[id(target)] = dropped.get(id(target), 0) + len(items) - keep
+            target[:] = items[:keep] + [_DROPPED.format(n=dropped[id(target)])]
+            continue
+        # Hết danh sách để lược -> rút ngắn đoạn văn dài nhất.
+        strings = [(c, k) for kind, c, k in _containers(data, root=True)
+                   if kind == "str" and len(c[k]) > 300 and not _is_marker(c[k])]
+        if not strings:
+            break
+        parent, key = max(strings, key=lambda ck: len(ck[0][ck[1]]))
+        text = parent[key]
+        parent[key] = text[: int(len(text) * 0.6)] + " …[đã rút ngắn]"
+    # Lối thoát cuối cùng — chỉ tới đây khi chính các khóa được bảo vệ đã quá dài.
+    text = json.dumps(data, ensure_ascii=False, default=str)
     return text[:limit] + f"... [đã cắt bớt, còn {len(text) - limit} ký tự]"
+
+
+def _is_marker(value: Any) -> bool:
+    return isinstance(value, str) and value.startswith("[… đã lược ")
 
 
 # ---------------------------------------------------------------- các khối xử lý
@@ -437,12 +638,15 @@ def _routing_input(state: "AgentState") -> str:
 def node_route(state: AgentState) -> AgentState:
     """Khối 1 — LLM chọn công cụ."""
     started = time.time()
+    cfg = _cfg(state)
+    # C3/C4 dùng NGUYÊN VĂN lời nhắc và schema cũ — xem chú thích ở CONFIGS.
+    full = _full_toolset(cfg)
     result = chat_json(
         [
-            {"role": "system", "content": ROUTER_PROMPT},
+            {"role": "system", "content": ROUTER_PROMPT if full else RAG_ROUTER_PROMPT},
             {"role": "user", "content": _routing_input(state)},
         ],
-        json_schema=ROUTER_SCHEMA,
+        json_schema=ROUTER_SCHEMA if full else _restricted_schema(ROUTER_SCHEMA, cfg["tools"]),
         model=settings.llm_reasoning_model,
         max_tokens=1024,
         # Định tuyến là việc chọn trong danh sách, đã bị JSON schema ràng buộc — không
@@ -510,6 +714,13 @@ def node_execute(state: AgentState) -> AgentState:
 
         if func is None:
             observations.append({"tool": name, "error": "công cụ không tồn tại"})
+            continue
+        # Lớp chặn cuối của thực nghiệm đối chứng: schema đã giới hạn công cụ, nhưng một
+        # công cụ ngoài cấu hình lọt vào đây (qua khối suy xét, qua phương án dự phòng) là
+        # C2 lặng lẽ có đồ thị — và kết quả đối chứng sai mà không ai biết.
+        if name not in _cfg(state)["tools"]:
+            trace.append({"step": "thực thi", "tool": name, "args": args, "seconds": 0.0,
+                          "status": "bỏ qua — công cụ không có trong cấu hình này"})
             continue
 
         try:
@@ -639,18 +850,20 @@ def node_reflect(state: AgentState) -> AgentState:
         return {**state, "calls": [], "trace": trace}
 
     started = time.time()
+    cfg = _cfg(state)
+    full = _full_toolset(cfg)
     result = chat_json(
         [
             {"role": "system", "content":
                 "Decide whether the tool results are enough to answer the question. "
                 "If not, propose at most 2 more tool calls. Be strict: if the data is "
                 "already there, say sufficient=true. Do not loop for polish.\n\n"
-                f"Available tools:\n{_TOOL_MENU}"},
+                f"Available tools:\n{_TOOL_MENU if full else _RAG_MENU}"},
             {"role": "user", "content":
                 f"Question: {state['question']}\n\n"
                 f"Tool results so far:\n{_truncate(state.get('observations', []), 5000)}"},
         ],
-        json_schema=REFLECT_SCHEMA,
+        json_schema=REFLECT_SCHEMA if full else _restricted_schema(REFLECT_SCHEMA, cfg["tools"]),
         model=settings.llm_reasoning_model,
         max_tokens=768,
         reasoning_effort="none",
@@ -695,12 +908,20 @@ def node_answer(state: AgentState) -> AgentState:
     suy nghĩ, gần bằng mặc định). Chỉ "none" mới thực sự tắt.
     """
     observations = state.get("observations", [])
-    payload_size = len(json.dumps(observations, ensure_ascii=False, default=str))
+    payload_size = _size(observations)
+    # Thứ mô hình THẤY. Lớp đối chiếu số so với đúng thứ này: một con số chỉ nằm trong
+    # phần đã lược thì mô hình không thể đọc được nó, nên nếu nó xuất hiện trong câu trả
+    # lời thì đó là số nhớ hoặc số đoán, không phải số chép từ công cụ.
+    shown = compact(observations, ANSWER_PAYLOAD_CHARS)
+    shown_text = shown if isinstance(shown, str) else json.dumps(
+        shown, ensure_ascii=False, default=str)
     effort = "none"
+    cfg = _cfg(state)
+    no_tools = not cfg["tools"]
 
     started = time.time()
     messages = [
-        {"role": "system", "content": ANSWER_PROMPT},
+        {"role": "system", "content": PLAIN_ANSWER_PROMPT if no_tools else ANSWER_PROMPT},
         {"role": "user", "content": "".join(filter(None, [
             # Ngữ cảnh để câu văn nối được với lượt trước ("như đã nêu ở trên"). Dữ
             # liệu thì VẪN chỉ lấy từ `observations` của lượt này — lượt trước là lời
@@ -709,7 +930,9 @@ def node_answer(state: AgentState) -> AgentState:
             (f"Các lượt trước (chỉ để hiểu ngữ cảnh, KHÔNG phải nguồn dữ liệu):\n"
              f"{history_block(state)}\n\n") if history_block(state) else None,
             f"Câu hỏi: {state['question']}\n\n",
-            f"Dữ liệu công cụ trả về:\n{_truncate(state.get('observations', []), 9000)}",
+            # C1 không có công cụ: không kèm dòng "Dữ liệu công cụ trả về: []" — dòng đó
+            # tự nó gợi ý mô hình từ chối, và C1 hết đo được mức bịa số.
+            None if no_tools else f"Dữ liệu công cụ trả về:\n{shown_text}",
         ]))},
     ]
     common = dict(
@@ -740,7 +963,7 @@ def node_answer(state: AgentState) -> AgentState:
     #
     # Bộ đánh giá chỉ bắt được ca đầu, vì nó dò xem con số KỲ VỌNG có xuất hiện không chứ
     # không hỏi ngược lại "những con số khác từ đâu ra". Hàm dưới hỏi đúng câu đó.
-    check = check_answer(answer, observations, state.get("question", ""))
+    check = check_answer(answer, shown, state.get("question", ""))
     # Giữ lại số của LẦN VIẾT ĐẦU. Nếu chỉ ghi kết quả sau cùng thì mọi lần bộ đối chiếu
     # bắt được lỗi rồi chữa xong đều trông y hệt như chưa từng có lỗi — tức là không đo
     # được nó có ích tới đâu, và cũng không biết mô hình sai thường xuyên cỡ nào.
@@ -750,25 +973,55 @@ def node_answer(state: AgentState) -> AgentState:
     # gọi lại rẻ hơn nhiều so với việc trả về số sai. Không thử lại lần hai: nếu nhắc
     # thẳng rồi vẫn sai thì gọi thêm cũng vậy, chỉ tốn thời gian.
     #
-    # Chỉ thử lại ở nhánh KHÔNG stream. Nhánh stream đã đẩy chữ ra màn hình rồi, không thu
-    # về được — ở đó chỉ còn cách gắn cảnh báo vào cuối.
+    # ⚠️ THỬ LẠI Ở CẢ NHÁNH STREAM. Bản trước bỏ qua nhánh này vì "chữ đã ra màn hình,
+    # không thu về được" — nên người dùng web, tức là người dùng THẬT, chỉ nhận cảnh báo
+    # chứ không bao giờ nhận bản đã sửa. Trong khi bộ đánh giá đi nhánh không stream, nên
+    # con số 60/60 đo trên một đường mà người dùng không đi.
+    #
+    # Thực ra chữ thu về được: máy chủ luôn gửi TOÀN VĂN ở sự kiện `answer` cuối cùng và
+    # trình duyệt vẽ lại từ nó. Nên ở đây báo trước cho trình duyệt rằng bản đang hiện sắp
+    # được viết lại (để người đọc không dùng nó), viết lại không stream, rồi bản mới thay
+    # thế bản cũ ở sự kiện cuối.
     retried = False
-    if not check["ok"] and not callable(on_token):
+    # C1–C3: lớp kiểm số CHỈ ĐO — kết quả vẫn ghi vào `number_check` và dấu vết, nhưng
+    # không viết lại, không gắn cảnh báo. Xem chú thích ở CONFIGS.
+    enforce = cfg["verify"] == "enforce"
+    if not check["ok"] and enforce:
         retried = True
-        messages.append({"role": "assistant", "content": answer})
-        # Lời nhắc tách riêng hai loại lỗi: "không có nguồn" và "sai dấu" cần được chữa
-        # khác nhau, gộp chung thì mô hình không biết mình sai ở đâu.
-        messages.append({"role": "user", "content": retry_instruction(check)})
-        answer = chat(messages, **common)
-        check = check_answer(answer, observations, state.get("question", ""))
+        on_event = state.get("on_event")
+        if callable(on_event):
+            on_event({"type": "rewrite", "count": len(check["unverified"])})
+        # Lời nhắc tách riêng từng loại lỗi: "không có nguồn", "sai dấu", "gán nhầm năm /
+        # chỉ tiêu" cần được chữa khác nhau, gộp chung thì mô hình không biết mình sai ở đâu.
+        retry_messages = messages + [
+            {"role": "assistant", "content": answer},
+            {"role": "user", "content": retry_instruction(check)},
+        ]
+        # ⚠️ LƯỢT VIẾT LẠI HỎNG KHÔNG ĐƯỢC LÀM MẤT CÂU TRẢ LỜI ĐANG CÓ. Ở nhánh stream,
+        # người dùng đã đọc bản đầu; để ngoại lệ (LM Studio quá thời gian chờ…) bay lên
+        # thì máy chủ thay cả khối bằng thông báo lỗi. Giữ bản đầu — khối cảnh báo bên
+        # dưới vẫn chỉ đích danh những con số chưa khớp.
+        try:
+            rewritten = chat(retry_messages, **common)
+        except Exception:  # noqa: BLE001
+            logs.get("agent").exception("agent.rewrite_failed",
+                                        extra={"trace_id": state.get("trace_id")})
+            rewritten = ""
+        if rewritten.strip():
+            answer = rewritten
+            check = check_answer(answer, shown, state.get("question", ""))
+
+    # Chữ đã stream ra chỉ còn đúng khi KHÔNG viết lại. Đã viết lại thì đừng đẩy thêm mẩu
+    # nào nối vào bản cũ — sự kiện `answer` cuối sẽ thay cả khối bằng bản mới.
+    push = on_token if callable(on_token) and not retried else None
 
     # Vẫn còn số lạ thì NÓI THẲNG ra, không im lặng và cũng không tự sửa. Không biết phải
     # thay bằng giá trị nào: chép sai và bịa hẳn một dòng mới là hai ca khác nhau.
-    if not check["ok"]:
+    if not check["ok"] and enforce:
         block = warning_block(check)
         answer = answer + block
-        if callable(on_token):
-            on_token(block)  # đẩy nốt cảnh báo xuống trình duyệt
+        if push:
+            push(block)  # đẩy nốt cảnh báo xuống trình duyệt
 
     # ⚠️ CÂU CẢNH BÁO GỢI Ý ĐẦU TƯ DO MÃ LỆNH CHÈN, KHÔNG DO MÔ HÌNH VIẾT.
     #
@@ -781,8 +1034,8 @@ def node_answer(state: AgentState) -> AgentState:
         from src.agent.advisor import DISCLAIMER
         block = f"\n\n---\n{DISCLAIMER}"
         answer = answer + block
-        if callable(on_token):
-            on_token(block)
+        if push:
+            push(block)
 
     trace = state.get("trace", [])
     trace.append({
@@ -794,6 +1047,8 @@ def node_answer(state: AgentState) -> AgentState:
         "numbers_unverified_first_pass": first_pass_bad,
         "numbers_unverified": len(check["unverified"]),
         "retried": retried,
+        "config": state.get("config") or DEFAULT_CONFIG,
+        "verify_mode": cfg["verify"],
     })
     return {**state, "answer": answer, "trace": trace, "number_check": check}
 
@@ -808,9 +1063,20 @@ def should_continue(state: AgentState) -> str:
 # ---------------------------------------------------------------- lắp sơ đồ
 
 
-def build_agent():
-    """Lắp các khối thành đồ thị chạy được."""
+def build_agent(config: str = DEFAULT_CONFIG):
+    """Lắp các khối thành đồ thị chạy được.
+
+    C1 không có công cụ nào nên đi thẳng tới khối trả lời — không định tuyến, không thực
+    thi, không suy xét. Các cấu hình còn lại dùng chung một sơ đồ; khác nhau ở tập công cụ
+    và chế độ kiểm số, do từng khối đọc từ `state["config"]`.
+    """
     workflow = StateGraph(AgentState)
+
+    if not CONFIGS[config]["tools"]:
+        workflow.add_node("compose", node_answer)
+        workflow.add_edge(START, "compose")
+        workflow.add_edge("compose", END)
+        return workflow.compile()
 
     workflow.add_node("route", node_route)
     workflow.add_node("execute", node_execute)
@@ -829,26 +1095,31 @@ def build_agent():
     return workflow.compile()
 
 
-_agent = None
+_agents: Dict[str, Any] = {}
 
 
 def ask(question: str, verbose: bool = False,
         history: Optional[List[Dict[str, str]]] = None,
-        session_id: Optional[str] = None, source: str = "ask") -> Dict[str, Any]:
+        session_id: Optional[str] = None, source: str = "ask",
+        config: str = DEFAULT_CONFIG) -> Dict[str, Any]:
     """Điểm vào chính: đặt câu hỏi, nhận câu trả lời kèm dấu vết suy luận.
 
     `history` là các lượt trước trong cùng phiên, dạng [{"role", "content"}]. Bỏ trống
     thì hành vi giống hệt bản một-lượt cũ, nên mọi script và bộ đánh giá đang có không
     phải sửa gì.
+
+    `config` chọn cấu hình đối chứng C1–C4 (xem CONFIGS). Mặc định C4 — hệ đầy đủ.
     """
-    global _agent
-    if _agent is None:
-        _agent = build_agent()
+    if config not in CONFIGS:
+        raise ValueError(f"Cấu hình không hợp lệ: {config!r} — chọn một trong {list(CONFIGS)}")
+    if config not in _agents:
+        _agents[config] = build_agent(config)
 
     started = time.time()
     trace_id = logs.new_trace_id()
-    final = _agent.invoke({"question": question, "round": 0, "observations": [],
-                           "trace": [], "history": history or [], "trace_id": trace_id})
+    final = _agents[config].invoke({"question": question, "round": 0, "observations": [],
+                                    "trace": [], "history": history or [],
+                                    "trace_id": trace_id, "config": config})
 
     result = {
         "question": question,
@@ -863,6 +1134,7 @@ def ask(question: str, verbose: bool = False,
         # Mã để nối câu trả lời này với các dòng log của nó. Không có nó thì khi người
         # dùng báo "câu trả lời này sai", không có cách nào tìm đúng dòng log tương ứng.
         "trace_id": trace_id,
+        "config": config,
     }
     # ⚠️ MỘT LƯỢT, MỘT DÒNG. Bản đầu để `ask()` ghi log rồi endpoint web ghi thêm lần
     # nữa, nên cùng một câu hỏi xuất hiện hai dòng cùng trace_id, một dòng thiếu

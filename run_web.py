@@ -95,9 +95,18 @@ def main() -> None:
             print("Thieu phu thuoc — trang van mo duoc nhung KHONG tra loi duoc cau hoi.\n")
 
     host = "0.0.0.0" if args.lan else "127.0.0.1"
+    # Ma truy cap cho may khac (LAN, tunnel). Sinh o day va dat vao bien moi truong de
+    # tien trinh may chu — ke ca cac tien trinh con khi --dev tu nap lai — dung CUNG mot ma,
+    # va de in ngay ra duong dan day du.
+    import os
+    import secrets
+
+    token = settings.access_token or os.environ.get("ACCESS_TOKEN") or secrets.token_urlsafe(16)
+    os.environ["ACCESS_TOKEN"] = token
     print(f"  Truy cap:  http://localhost:{args.port}")
     if args.lan:
-        print(f"  Trong LAN: http://{lan_ip()}:{args.port}")
+        print(f"  Trong LAN: http://{lan_ip()}:{args.port}/chat?token={token}")
+        print("             (may khac BAT BUOC co ?token=… — xem web/server.py)")
     print(f"  API docs:  http://localhost:{args.port}/docs\n")
 
     import uvicorn

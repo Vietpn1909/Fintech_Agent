@@ -176,6 +176,115 @@ USD", "chuyển từ lỗ sang lãi", khoảng giá trị "150-200 tỷ"…). S�
 tiên lấy từ những lần báo nhầm CÓ THẬT khi chạy trên dữ liệu thật; sáu ca sau khoá phần
 đọc dấu.
 
+#### Con số có thật, nhưng gắn nhầm năm hoặc nhầm chỉ tiêu
+
+Bản đầu chỉ hỏi *"con số này có trùng **bất kỳ** giá trị nào công cụ trả về không"*. Một
+lần `lookup_financials` trả 8–12 năm × 14 chỉ tiêu, tức 80–130 giá trị cỡ tỷ, mỗi giá trị
+phủ một khoảng ±1%. Vì vậy có hai lỗ hổng:
+
+- *"Doanh thu năm 2024 là X"* trong khi X là doanh thu năm 2022, hay lợi nhuận hoạt động
+  bị gọi là lợi nhuận sau thuế: **lọt 100%**, vì con số đó có thật.
+- Với dữ liệu đủ 14 chỉ tiêu, một con số bị chép lệch 3–30% có **33–46%** khả năng trùng
+  ngẫu nhiên với giá trị khác (đo trên FPT, NVIDIA, Vinamilk).
+
+Nay mỗi con số nguồn mang theo năm (`fiscal_year`) và chỉ tiêu (khóa của nó, hoặc của nút
+cha, hoặc trường `metric`). Mỗi con số trong câu trả lời mang theo năm và chỉ tiêu mà câu
+chứa nó nói tới. Câu đó được đọc theo thứ tự: mệnh đề → cả câu → tiêu đề phía trên (với gạch
+đầu dòng và hàng bảng) → tiêu đề cột của bảng. Chỉ báo khi **cả hai phía** đều nói rõ và
+mâu thuẫn nhau.
+
+Đo trên 92 lần viết câu trả lời thật của bộ đánh giá:
+
+| | Bộ cũ | Bộ mới |
+|---|---:|---:|
+| Báo nhầm câu trả lời đúng | 0 | **0** |
+| Con số khớp nguồn được ràng buộc theo năm/chỉ tiêu | — | 98% |
+| Đột biến: thay bằng giá trị của **năm khác** (38 ca) | 0% | **100%** |
+| Đột biến: thay bằng giá trị của **chỉ tiêu khác** (72 ca) | 0% | **100%** |
+| Đột biến: chép lệch 3–30% (609 ca) | 94% | 99% |
+
+Chạy thêm 18 câu hỏi mới, đa dạng cách trình bày (bảng, gạch đầu dòng, ngân hàng, nhiều
+doanh nghiệp), với code mới. 17 câu không có cảnh báo nào. Câu còn lại bắt được một lỗi
+thật mà bộ cũ không thấy: hỏi *"tình hình tài chính của Amazon năm 2024"*, mô hình đem toàn
+bộ số liệu **năm 2025** trong hồ sơ tự động viết thành năm 2024. Viết lại vẫn sai, nên câu
+trả lời cuối mang cảnh báo nêu đúng từng con số "thật ra là … năm 2025".
+
+#### Con số có thật, nhưng của doanh nghiệp khác
+
+*"Doanh thu Apple 2024 là 245,12 tỷ USD"* khi 245,12 tỷ là doanh thu Microsoft: đúng năm,
+đúng chỉ tiêu, chỉ sai chủ thể. Đây là lỗi Acer→Macerich của bộ phân giải, chỉ là lần này
+nằm ở khâu viết. Mỗi con số nguồn giờ mang theo mã doanh nghiệp của dict gần nhất có
+`ticker`.
+
+Tên doanh nghiệp trong câu trả lời được nhận diện bằng một từ điển dựng **từ chính dữ liệu
+công cụ** của lượt đó: mã chứng khoán (chỉ dạng viết hoa, từ 3 ký tự), tên đầy đủ, tên bỏ
+hậu tố pháp lý ("NVIDIA CORP" → "NVIDIA"), tên người dùng đã gõ khi gọi công cụ
+("Vinamilk" → VNM.VN), và bảng viết tắt của ontology (TSMC, AMD…).
+
+**Chốt an toàn:** chỉ báo nhầm doanh nghiệp khi chủ thật của con số cũng được nhắc ở đâu
+đó trong câu trả lời bằng một tên nhận ra được. Mô hình hay gọi doanh nghiệp bằng tên mà từ
+điển không có. Không có chốt này, câu *"Vinamilk đạt X trong khi FPT đạt Y"* sẽ chỉ nhận ra
+FPT, và X (của Vinamilk) bị báo là số gán nhầm cho FPT.
+
+Bản đầu bắt được 76% ca đột biến nhầm doanh nghiệp và còn ba giới hạn. Cả ba đã được thu
+hẹp, mỗi bước đều đo lại để chắc không sinh báo nhầm:
+
+| Giới hạn | Cách xử lý |
+|---|---|
+| **Số gần nhau dưới 1%** (Walmart 642,64 tỷ / Amazon 637,96 tỷ chênh 0,73%) | Khớp theo **độ chính xác của con số được viết**: "637,96 tỷ" chính xác tới 0,01 tỷ nên chỉ Amazon khớp. Viết thô ("khoảng 640 tỷ") thì lùi về sai số 1% như cũ, nên không thể sinh thêm báo động "không có nguồn" |
+| **Hai doanh nghiệp trong cùng mệnh đề** | Chỉ gắn khi cấu trúc không mơ hồ: "lần lượt" (thứ tự i ↔ i), số đứng sát sau tên ("Apple (391 tỷ)", "Apple ghi nhận doanh thu là 391 tỷ"), sở hữu sau số ("391 tỷ của Alphabet"). Tên đứng sau từ so sánh ("vượt Microsoft đạt 391 tỷ") không được gắn |
+| **Chủ thật không được nhắc tên** (24% ca lọt của bản đầu) | Chốt an toàn giờ **tìm** tên lạ thay vì giả định nó có thể tồn tại: chỗ chứa số có tên riêng không nhận ra ("Vinamilk", "Sữa", "Copilot") thì giữ chốt, không có thì đủ căn cứ để báo. Câu trả lời chỉ nhắc đúng một doanh nghiệp thì đó là chủ thể mặc định, trừ khi câu chứa số ám chỉ doanh nghiệp khác ("doanh nghiệp đứng thứ hai có doanh thu X") |
+
+Kết quả đo:
+
+| | Bộ cũ | Bản đầu | Bản hiện tại |
+|---|---:|---:|---:|
+| Báo nhầm trên 111 câu trả lời thật | — | 0 | **0** |
+| Báo nhầm trên 14 câu hỏi so sánh nhiều doanh nghiệp mới (chạy thật) | — | — | **0** |
+| Báo nhầm trên 144 câu so sánh ĐÚNG sinh tự động (12 kiểu câu × 12 cặp) | — | — | **0** |
+| Đột biến nhầm doanh nghiệp trên câu trả lời thật (99 ca) | 11% | 76% | **90%** |
+| Câu so sánh sinh tự động bị tráo số (144 ca) | — | — | **92%** |
+| Đột biến nhầm chỉ tiêu (72 ca) | 0% | 99% | **100%** |
+
+Phần còn lọt có chủ đích. Ở câu so sánh sinh tự động, mọi ca lọt đều là kiểu "A lớn hơn B —
+**doanh nghiệp này** đạt Y": "doanh nghiệp này" chỉ ai là mơ hồ cả với người đọc. Ở câu trả
+lời thật, phần lọt là các con số nằm trong danh sách nhiều doanh nghiệp mà dòng chứa số không
+nêu tên ai.
+
+Lần chạy 14 câu so sánh mới bắt được một lỗi thật: chi phí R&D của TSMC viết thành
+"204.181,80 tỷ TWD", gấp 1.000 lần số thật. Lần viết lại đã sửa đúng.
+
+Rà lại code cũng tìm ra năm ca **báo nhầm**, tất cả đã sửa và có ca hồi quy:
+- ô bảng có số đầy đủ trong cột "(tỷ USD)" bị nhân thêm một tỷ lần;
+- "tổng nguồn vốn" (tổng tài sản theo kế toán Việt Nam) chưa có trong từ điển chỉ tiêu;
+- "tăng từ X" không nêu năm cũ;
+- năm ở khóa cặp đôi (`last_value` ↔ `last_year`) không được đọc;
+- EPS "7,17 USD" bị báo là bịa vì chỉ cách đọc 717 được đem so. Lỗi này có từ bản đầu.
+
+Dòng cuối: trên câu trả lời thật, dữ liệu công cụ thường nhỏ (agent chỉ xin 1–2 chỉ tiêu)
+nên lỗi chép lệch vốn đã bị bắt gần hết; phần tăng thêm đến từ ràng buộc doanh nghiệp
+(mục dưới). Cái lợi chính nằm ở lỗi gắn nhầm. Còn lại một điểm mù: con số đứng trong câu không nêu năm lẫn chỉ tiêu thì không có gì
+để ràng buộc.
+
+Bản đầu của lớp gắn ngữ cảnh chỉ bắt được 56% lỗi nhầm năm, vì nó chỉ nhìn trong câu. Phép
+thử đột biến chỉ ra khuôn mô hình hay viết nhất: năm nằm ở dòng tiêu đề
+(`**1. Năm tài chính 2023:**`), con số nằm ở gạch đầu dòng bên dưới. Đọc thêm tiêu đề thì
+lên 100%.
+
+Ô bảng ghi bậc ở tiêu đề cột (`| Doanh thu (tỷ USD) |` … `| 391,04 |`) trước đây **không
+được đối chiếu gì cả**: 391,04 nhỏ hơn ngưỡng một triệu nên bị bỏ qua. Nay bậc ở tiêu đề
+cột, hoặc ở ô đầu hàng khi bảng xoay chiều, được áp vào ô.
+
+**Luồng web giờ cũng được viết lại.** Trước đây chỉ luồng không stream (luồng bộ đánh giá
+dùng) được viết lại khi có số sai; người dùng web chỉ nhận cảnh báo. Nay trình duyệt nhận sự
+kiện `rewrite`, bản đang hiện bị làm mờ kèm lời giải thích, và bản đã sửa thay thế nó.
+
+**Lớp đối chiếu so với đúng thứ mô hình đã thấy.** Dữ liệu công cụ quá dài không còn bị cắt
+chuỗi thô ở ký tự 9.000; cách cũ cắt mất `gaps` của hồ sơ tự động và `luu_y_bat_buoc` của
+mạng lưới sở hữu. Nay các khóa cảnh báo được đưa lên đầu và không bao giờ bị lược. Phần lược
+là phần đuôi của danh sách dài nhất, có dấu ghi rõ đã lược bao nhiêu mục
+(`compact` trong `graph_agent.py`).
+
 ---
 
 ## Cài đặt
@@ -243,11 +352,16 @@ curl -L -H "User-Agent: Ten Ban email@cua.ban" -o data/raw/companyfacts.zip \
 .venv/Scripts/python.exe scripts/17_show_logs.py --tail 10 # 10 luot gan nhat
 .venv/Scripts/python.exe scripts/17_show_logs.py --tools   # thong ke trang thai cong cu
 
+# --- Kiểm thử: một lệnh cho cả sáu bộ ---
+.venv/Scripts/python.exe tests/run_all.py            # mọi bộ chạy được, bộ thiếu dịch vụ báo BỎ QUA
+.venv/Scripts/python.exe tests/run_all.py --strict   # thiếu dịch vụ cũng tính là hỏng
+
 # --- Đánh giá ---
 .venv/Scripts/python.exe scripts/07_build_testset.py                 # sinh 34 câu hỏi
 .venv/Scripts/python.exe scripts/08_run_eval.py --numeric-only       # chấm xác định (Mỹ)
 .venv/Scripts/python.exe scripts/08_run_eval.py --vietnam --numeric-only   # bộ Việt Nam
 .venv/Scripts/python.exe scripts/08_run_eval.py --all --numeric-only       # cả hai bộ
+.venv/Scripts/python.exe scripts/08_run_eval.py --all --numeric-only --config C2   # đối chứng C1–C4
 .venv/Scripts/python.exe scripts/08_run_eval.py                      # thêm RAGAS
 
 # --- Giao diện web ---
@@ -347,10 +461,9 @@ Lưu ở SQLite riêng (`data/chat.db`) chứ không nhét vào Neo4j/Qdrant: ha
 thức, đây là nhật ký hội thoại. Trộn vào nhau thì thống kê độ phủ ở trang chủ bắt đầu
 lẫn, và một lần nạp lại dữ liệu có thể cuốn mất lịch sử chat.
 
-⚠️ **Chưa có đăng nhập.** Cột `owner` có sẵn và luôn mang giá trị `local` để sau này thêm
-xác thực không phải chuyển đổi dữ liệu, nhưng hiện tại ai mở được trang là thấy mọi phiên.
-
-
+⚠️ **Chưa có tài khoản người dùng.** Cột `owner` có sẵn và luôn mang giá trị `local` để sau
+này thêm tài khoản mà không phải chuyển đổi dữ liệu. Ai vào được trang là thấy mọi phiên,
+nên truy cập từ máy khác phải có mã (mục dưới).
 
 ### Deploy
 
@@ -366,10 +479,23 @@ thông thường.
 cloudflared tunnel --url http://localhost:8000
 ```
 
+**Truy cập từ máy khác bắt buộc có mã.** Bản trước không có lớp xác thực nào, nên ai có
+đường dẫn LAN hay tunnel là xóa được mọi phiên trò chuyện, chiếm được GPU, và khiến agent
+tự tải rồi **ghi vĩnh viễn** 10-K của doanh nghiệp bất kỳ vào kho vector.
+
+Cách hoạt động:
+- Dùng trên chính máy chạy máy chủ: không đổi gì.
+- Từ máy khác: mở đường dẫn `…/chat?token=<mã>` một lần, máy chủ đặt cookie, sau đó trang
+  chạy bình thường. `run_web.py --lan` in sẵn đường dẫn đầy đủ.
+- Mã đặt trong `.env` (`ACCESS_TOKEN=`). Để trống thì máy chủ tự sinh mỗi lần khởi động và
+  in ra console.
+- Truy cập qua cloudflared cũng tính là **từ xa**, dù nó chuyển tiếp vào 127.0.0.1. Máy chủ
+  nhận ra nhờ header `Cf-Connecting-Ip` / `X-Forwarded-For`.
+
 Nếu cần một trang giới thiệu **luôn online**: `web/static/` là HTML/CSS/JS thuần, không
 có bước build, đẩy thẳng lên GitHub Pages hay bất kỳ CDN nào cũng chạy. Chỉ phần demo cần
-máy chủ có GPU — sửa `fetch('/api/...')` trong `app.js` thành URL của tunnel là xong (CORS
-đã mở sẵn ở `web/server.py`).
+máy chủ có GPU: sửa `fetch('/api/...')` thành URL của tunnel và gửi kèm header
+`X-Access-Token` (CORS đã mở sẵn ở `web/server.py`).
 
 ---
 
@@ -393,7 +519,7 @@ máy chủ có GPU — sửa `fetch('/api/...')` trong `app.js` thành URL của
 | Agent đầu-cuối | ✅ | **60/60 = 100% độ chính xác số liệu** trên 80 câu (Mỹ + Việt Nam) |
 | Chức năng ngoài hỏi–đáp | ✅ | Hồ sơ tự động · theo dõi & cảnh báo · mạng lưới sở hữu · so sánh ngành · **gợi ý đầu tư** |
 | Sao lưu & khôi phục | ✅ | Neo4j + Qdrant · 348 MB/31 giây · **đã kiểm chứng khôi phục 10/10 chỉ tiêu** |
-| Kiểm thử | ✅ | **263 ca** (55 phân giải · 67 Việt Nam · 23 đối chiếu số · 30 guardrail · 88 chức năng ngoài hỏi–đáp) |
+| Kiểm thử | ✅ | **366 ca** (55 phân giải · 67 Việt Nam · 70 đối chiếu số · 33 guardrail · 88 chức năng ngoài hỏi–đáp · 53 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc C1–C4) |
 | Đa tiền tệ | ✅ | USD, EUR, JPY, TWD, CNY, DKK... có chặn trộn lẫn khi so sánh |
 | Chấm điểm RAGAS | ⏳ | Tùy chọn — thước đo dò số đã đủ mạnh và không cần LLM giám khảo |
 
@@ -815,6 +941,31 @@ Hai nguyên nhân chồng lên nhau:
 Sửa: loại `INFRA_RELATIONS` ngay trong mệnh đề `WHERE`, và đổi sang
 `ORDER BY coalesce(r.confidence, 0) DESC` để cạnh thiếu điểm không nhảy lên đầu lần nữa.
 Sau khi sửa: **0 hạ tầng + 12 tri thức** cho cả sáu doanh nghiệp đã thử.
+
+### C. `graph_path` đọc ngược chiều cạnh
+
+`graph_neighbors` đã được sửa để giữ chiều thật của cạnh, nhưng `graph_path` thì chưa. Nó
+dùng mẫu vô hướng và chỉ trả về tên loại cạnh, nên câu hỏi bắc cầu chủ lực ra:
+
+```
+TSMC -[SUPPLIED_BY]- NVIDIA -[COMPETES_WITH]- Microsoft     <- đọc thành "TSMC được NVIDIA cung cấp"
+```
+
+trong khi cạnh thật là `NVIDIA -[SUPPLIED_BY]-> TSMC`. Nó cũng chỉ trả **một** đường ngắn
+nhất trên mọi loại cạnh, nên với doanh nghiệp Việt Nam đường đó gần như luôn đi qua một quỹ
+ETF nắm cả hai (FPT → Norges Bank → Vinamilk).
+
+Nay mỗi cạnh ghi rõ `source` / `target`, và đường đi được viết với mũi tên chỉ chiều thật:
+`TSMC ←[SUPPLIED_BY]— NVIDIA —[COMPETES_WITH]→ Microsoft`. Đường kinh doanh
+(`business_paths`) và đường sở hữu (`ownership_paths`) được tìm riêng. Đây là lần thứ tư
+cùng một kiểu lỗi: một chỗ đã sửa, chỗ tương tự bên cạnh thì chưa.
+
+Bản sửa đầu giới hạn 3 **đường**, và chạy lại bộ đánh giá lộ ra ngay một lỗi mới. ASML →
+NVIDIA có 5 đường ngắn nhất nhưng chỉ 2 **tuyến** (qua Intel, qua TSMC). Ba biến thể khác
+loại cạnh của tuyến Intel chiếm hết chỗ, nên tuyến qua TSMC (đúng mắt xích chuỗi cung ứng
+chip AI) biến mất và recall câu đó tụt còn 67%. Nay giới hạn theo tuyến: mỗi chuỗi node một
+đường đại diện, các quan hệ khác của cùng tuyến ghi ở `other_relations`. Chạy lại 3 câu bắc
+cầu × 3 lần: 9/9 đạt recall 100%.
 
 ---
 
@@ -1262,6 +1413,34 @@ dữ liệu bị sửa sai — nhưng **không chống được hỏng ổ đĩa
 
 ---
 
+## Thực nghiệm đối chứng C1–C4
+
+Bốn cấu hình chạy trên cùng 80 câu, cùng bộ chấm (`--config`, mặc định C4). Kết quả mỗi
+cấu hình lưu một tệp riêng `data/processed/eval_results_<C>.json`:
+
+| Cấu hình | Công cụ | Lớp kiểm số | Đo phần đóng góp của |
+|---|---|---|---|
+| **C1** LLM thuần | không có | chỉ đo | mức bịa số gốc |
+| **C2** RAG thuần | chỉ `search_filings` | chỉ đo | tìm kiếm văn bản |
+| **C3** GraphRAG | đủ 12 công cụ | chỉ đo | đồ thị + số liệu có cấu trúc (so với C2) |
+| **C4** Hệ đầy đủ | đủ 12 công cụ | **thực thi** (viết lại + cảnh báo) | lớp kiểm số (so với C3) |
+
+Ba quyết định thiết kế, cả ba đều phải nêu trong phần phương pháp:
+
+1. **Lớp kiểm số vẫn chạy ở C1–C3, chỉ không viết lại và không gắn cảnh báo.** Chỉ số
+   chính của RQ2 là "số con số không truy được nguồn". Tắt hẳn lớp kiểm số thì C3 không đo
+   được chỉ số đó, và so C3 với C4 mất đúng thứ cần so.
+2. **C1 dùng lời nhắc trung tính** ("trả lời dựa trên hiểu biết của bạn"). Lời nhắc của hệ
+   đầy đủ bảo mô hình chỉ dựa vào dữ liệu công cụ, nên khi không có công cụ nó chỉ từ chối,
+   và C1 không đo được mức bịa số. Phần quy ước viết số giữ nguyên để bộ chấm đọc được.
+3. **C2 vẫn có bộ định tuyến**, chỉ bị giới hạn ở `search_filings`, nên vẫn viết truy vấn
+   tiếng Anh và vẫn lọc theo doanh nghiệp. Nếu nhúng thẳng câu hỏi tiếng Việt vào kho 10-K
+   tiếng Anh thì C2 thua vì lệch ngôn ngữ chứ không vì thiếu đồ thị: một đối chứng dựng sẵn
+   để thua.
+
+C4 dùng nguyên văn các lời nhắc và schema cũ, không dựng lại. Ca kiểm thử trong
+`tests/test_answer_pipeline.py` khóa điều này bằng phép so trùng đối tượng.
+
 ## Đánh giá: hai thước đo, không phải một
 
 Nếu chỉ báo cáo điểm RAGAS, câu hỏi đầu tiên của hội đồng sẽ là *"giám khảo là model
@@ -1408,7 +1587,10 @@ src/obs/freshness.py        Dữ liệu mới tới đâu — đo bằng chính 
 src/obs/backup.py           Sao lưu/khôi phục Neo4j + Qdrant, có bước kiểm chứng số đếm
 tests/test_resolver.py      Hồi quy bộ phân giải tên: 16 ca từ chối, 30 ca nhận đúng
 tests/test_vietnam.py       Tầng Việt Nam: nhận đúng, báo nhập nhằng, không lẫn tiền tệ
-tests/test_verify.py        Lớp đối chiếu số: 8 ca phải bắt, 15 ca không được báo nhầm
+tests/test_verify.py        Lớp đối chiếu số: 25 ca phải bắt, 45 ca không được báo nhầm
+tests/test_answer_pipeline.py  Thu gọn dữ liệu, chiều cạnh đồ thị, máy chủ không kẹt, viết lại khi stream,
+                            mã truy cập từ xa, công tắc đối chứng C1–C4
+tests/run_all.py            Chạy cả sáu bộ bằng một lệnh, báo rõ bộ nào bỏ qua vì thiếu dịch vụ
 tests/test_guardrails.py    Các luật trong prompt — chỉ chứng minh được bằng cách hỏi thật
 tests/test_features.py      Ba chức năng mới: theo dõi, mạng lưới sở hữu, so sánh ngành
 run_web.py                  Kiểm tra phụ thuộc rồi khởi động máy chủ

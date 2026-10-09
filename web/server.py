@@ -60,13 +60,91 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Cho phép nhúng khung demo từ tên miền khác (trang giới thiệu tách rời máy chủ API).
+# Cho phép nhúng khung demo từ tên miền khác (trang giới thiệu tách rời máy chủ API). Từ
+# xa vẫn phải có mã truy cập (header `X-Access-Token`) — xem `require_token_when_remote`.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+
+# ------------------------------------------------------------------ truy cập từ xa
+#
+# ⚠️ README hướng dẫn mở máy chủ ra mạng LAN (`--lan`) và ra Internet qua cloudflared —
+# nhưng bản trước KHÔNG có bất kỳ lớp xác thực nào. Ai có đường dẫn là:
+#     · đọc được, đổi tên được, XÓA được mọi phiên trò chuyện;
+#     · gửi câu hỏi tùy ý, chiếm GPU của máy này;
+#     · khiến agent tự tải và GHI VĨNH VIỄN 10-K của doanh nghiệp bất kỳ vào kho vector
+#       (nạp theo yêu cầu trong `search_filings`).
+#
+# Truy cập từ CHÍNH MÁY NÀY giữ nguyên như cũ. Truy cập từ xa phải có mã: mở đường dẫn
+# `…?token=<mã>` một lần, máy chủ đặt cookie, và trang chạy bình thường từ đó — `chat.js`
+# không phải sửa gì vì cookie đi kèm mọi lời gọi cùng nguồn.
+#
+# "Từ xa" gồm cả cloudflared: nó chạy trên máy này rồi chuyển tiếp vào 127.0.0.1, nên chỉ
+# nhìn địa chỉ thì mọi người dùng Internet đều trông như cục bộ. Phải nhìn thêm các header
+# chuyển tiếp mà proxy gắn vào.
+
+import os
+import secrets
+
+from fastapi import Request
+from fastapi.responses import JSONResponse, PlainTextResponse
+
+# Đọc cả biến môi trường, không chỉ `settings`: `run_web.py` nạp `settings` TRƯỚC khi đặt
+# ACCESS_TOKEN rồi chạy máy chủ trong cùng tiến trình, nên đối tượng `settings` đã nạp
+# không thấy mã đó — chỉ đọc nó thì máy chủ tự sinh một mã KHÁC với mã vừa in ra màn hình.
+ACCESS_TOKEN = (settings.access_token or os.environ.get("ACCESS_TOKEN")
+                or secrets.token_urlsafe(16))
+_TOKEN_COOKIE = "fg_access"
+_LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+_FORWARD_HEADERS = ("x-forwarded-for", "cf-connecting-ip", "forwarded", "x-real-ip")
+
+
+def is_local(request: Request) -> bool:
+    """Yêu cầu đến từ chính máy này, KHÔNG qua proxy / tunnel nào."""
+    host = request.client.host if request.client else ""
+    if host not in _LOOPBACK:
+        return False
+    return not any(request.headers.get(h) for h in _FORWARD_HEADERS)
+
+
+def _token_ok(candidate: Optional[str]) -> bool:
+    return bool(candidate) and secrets.compare_digest(candidate, ACCESS_TOKEN)
+
+
+@app.middleware("http")
+async def require_token_when_remote(request: Request, call_next):
+    # OPTIONS là bước hỏi trước của CORS (trang tĩnh ở tên miền khác gọi API) — trình duyệt
+    # không gửi kèm header nào của người dùng ở bước này, chặn lại là chặn luôn yêu cầu thật.
+    if is_local(request) or request.method == "OPTIONS" \
+            or request.url.path.startswith("/static/"):
+        return await call_next(request)
+
+    from_query = request.query_params.get("token")
+    if _token_ok(from_query) or _token_ok(request.headers.get("x-access-token")) \
+            or _token_ok(request.cookies.get(_TOKEN_COOKIE)):
+        response = await call_next(request)
+        if _token_ok(from_query):
+            response.set_cookie(_TOKEN_COOKIE, ACCESS_TOKEN, httponly=True, samesite="lax")
+        return response
+
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"detail": "Cần mã truy cập khi truy cập từ máy khác."},
+                            status_code=401)
+    return PlainTextResponse(
+        "Cần mã truy cập. Mở lại bằng đường dẫn có ?token=… do người chạy máy chủ cung cấp.",
+        status_code=401)
+
+
+@app.on_event("startup")
+def _announce_token() -> None:
+    # In ra console của máy chủ — chỉ người đang chạy máy chủ thấy được.
+    fixed = settings.access_token or os.environ.get("ACCESS_TOKEN")
+    print(f"  Mã truy cập từ máy khác: ?token={ACCESS_TOKEN}"
+          + ("" if fixed else "  (tự sinh — đặt ACCESS_TOKEN trong .env để cố định)"))
 
 
 # ------------------------------------------------------------------ nạp chậm
@@ -279,10 +357,17 @@ TOOL_META = {
     "lookup_financials": {"label": "Tra số liệu XBRL", "icon": "table", "source": "Neo4j · XBRL"},
     "compare_financials": {"label": "So sánh doanh nghiệp", "icon": "scale", "source": "Neo4j · XBRL"},
     "screen_companies": {"label": "Sàng lọc toàn thị trường", "icon": "filter", "source": "Neo4j · XBRL"},
-    "search_filings": {"label": "Tìm trong báo cáo 10-K", "icon": "search", "source": "Qdrant · vector"},
+    # Không ghi "10-K": công cụ này còn tìm cả báo cáo thường niên tiếng Việt.
+    "search_filings": {"label": "Tìm trong báo cáo thường niên", "icon": "search", "source": "Qdrant · vector"},
     "graph_neighbors": {"label": "Duyệt đồ thị tri thức", "icon": "graph", "source": "Neo4j · đồ thị"},
     "graph_path": {"label": "Tìm chuỗi liên kết", "icon": "path", "source": "Neo4j · đồ thị"},
     "company_coverage": {"label": "Kiểm tra độ phủ", "icon": "info", "source": "Neo4j"},
+    # Năm công cụ thêm sau. Thiếu ở đây thì dấu vết hiện tên hàm tiếng Anh trần trụi.
+    "company_brief": {"label": "Dựng hồ sơ phân tích", "icon": "info", "source": "Neo4j · Qdrant"},
+    "investment_suggestion": {"label": "Chấm điểm gợi ý đầu tư", "icon": "scale", "source": "Neo4j · FRED"},
+    "peer_benchmark": {"label": "So sánh với nhóm cùng ngành", "icon": "scale", "source": "Neo4j · XBRL/VCI"},
+    "ownership_network": {"label": "Lần mạng lưới sở hữu", "icon": "graph", "source": "Neo4j · cổ đông"},
+    "recent_changes": {"label": "Xem dữ liệu đã đổi gì", "icon": "info", "source": "Danh sách theo dõi"},
 }
 
 STEP_META = {
@@ -344,6 +429,14 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
         started = time.time()
         acquired = False
         counted = False
+        # ⚠️ PHẢI CÓ GIÁ TRỊ TRƯỚC KHI VÀO `try`. Khối `finally` bên dưới dùng nó đầu tiên.
+        # Bản trước chỉ gán ở giữa thân hàm, nên mọi đường thoát sớm — chờ cổng quá 600
+        # giây, hay `backend()` hỏng — làm `finally` ném UnboundLocalError ngay dòng đầu.
+        # Ba việc dọn dẹp phía sau không bao giờ chạy: cổng LLM không được nhả (máy chủ kẹt
+        # vĩnh viễn), bộ đếm hàng đợi không giảm, và dấu kết thúc không được đẩy nên kết
+        # nối SSE treo mãi. Gán sẵn mã vết ở đây để mọi dòng log của lượt này nối được nhau.
+        trace_id = logs.new_trace_id()
+        final: Dict[str, Any] = {}
         try:
             with _waiting:
                 _queue_depth["n"] += 1
@@ -369,19 +462,18 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
 
             # Lịch sử đọc TRƯỚC khi ghi câu hỏi này vào, nếu không agent sẽ thấy chính
             # câu đang hỏi nằm trong phần "các lượt trước".
-            trace_id = logs.new_trace_id()
             history = chat_store.history_for(session_id) if session_id else []
             if session_id:
                 chat_store.add_message(session_id, "user", question)
 
             sent = 0
-            final: Dict[str, Any] = {}
             for update in agent.stream(
                 {
                     "question": question, "round": 0, "observations": [], "trace": [],
                     "history": history,
                     "trace_id": trace_id,
                     "on_token": lambda piece: events.put(("token", piece)),
+                    "on_event": lambda ev: events.put(("rewrite", ev.get("count", 0))),
                 },
                 stream_mode="updates",
             ):
@@ -415,26 +507,34 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             # Chỉ ghi khi CÓ nội dung. Agent hỏng giữa chừng thì phiên giữ nguyên câu
             # hỏi của người dùng và không có câu trả lời rỗng nào chen vào lịch sử —
             # một câu trả lời rỗng sẽ theo vào ngữ cảnh của mọi lượt sau.
-            logs.log_turn(
-                question,
-                {**final, "seconds": round(time.time() - started, 1),
-                 "rounds": final.get("round", 0),
-                 "number_check": final.get("number_check")},
-                trace_id, session_id=session_id, source="web",
-            )
-            if session_id and (final.get("answer") or "").strip():
-                chat_store.add_message(
-                    session_id, "assistant", final["answer"],
-                    {"seconds": round(time.time() - started, 1),
+            #
+            # Ghi log và ghi lịch sử là việc PHỤ; nhả cổng và đóng luồng SSE là việc SỐNG
+            # CÒN. Việc phụ hỏng (đĩa đầy, SQLite bị khóa) không được kéo việc sống còn
+            # chết theo — nên việc sống còn nằm trong một `finally` riêng của nó.
+            try:
+                logs.log_turn(
+                    question,
+                    {**final, "seconds": round(time.time() - started, 1),
                      "rounds": final.get("round", 0),
                      "number_check": final.get("number_check")},
+                    trace_id, session_id=session_id, source="web",
                 )
-            if acquired:
-                _llm_gate.release()
-            if counted:
-                with _waiting:
-                    _queue_depth["n"] -= 1
-            events.put(None)
+                if session_id and (final.get("answer") or "").strip():
+                    chat_store.add_message(
+                        session_id, "assistant", final["answer"],
+                        {"seconds": round(time.time() - started, 1),
+                         "rounds": final.get("round", 0),
+                         "number_check": final.get("number_check")},
+                    )
+            except Exception:  # noqa: BLE001
+                logs.get("web").exception("web.cleanup_failed", extra={"trace_id": trace_id})
+            finally:
+                if acquired:
+                    _llm_gate.release()
+                if counted:
+                    with _waiting:
+                        _queue_depth["n"] -= 1
+                events.put(None)
 
     threading.Thread(target=worker, daemon=True, name="agent-run").start()
 
@@ -450,6 +550,8 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             yield _sse({"type": "step", "data": item[1]})
         elif kind == "queued":
             yield _sse({"type": "queued", "position": item[1]})
+        elif kind == "rewrite":
+            yield _sse({"type": "rewrite", "count": item[1]})
         elif kind == "start":
             yield _sse({"type": "start", "question": item[1]})
         elif kind == "answer":
@@ -489,19 +591,34 @@ def ask_sync(req: AskRequest) -> Dict[str, Any]:
     """Bản không streaming — cho tích hợp máy-với-máy và cho script chấm điểm."""
     from src.agent.graph_agent import ask as agent_ask
 
-    with _llm_gate:
-        try:
-            history = chat_store.history_for(req.session_id) if req.session_id else []
-            if req.session_id:
-                chat_store.add_message(req.session_id, "user", req.question.strip())
-            result = agent_ask(req.question.strip(), history=history,
-                               session_id=req.session_id, source="api")
-            if req.session_id and (result.get("answer") or "").strip():
-                chat_store.add_message(req.session_id, "assistant", result["answer"],
-                                       {"seconds": result.get("seconds")})
-        except Exception as exc:  # noqa: BLE001
-            raise HTTPException(503, str(exc)[:300])
+    # Đếm vào hàng đợi y như luồng SSE. Bản trước giữ cổng mà không đếm, nên khi bộ đánh
+    # giá chạy qua điểm cuối này thì người dùng web vẫn được báo "không có ai phía trước"
+    # rồi ngồi chờ không lời giải thích.
+    with _waiting:
+        _queue_depth["n"] += 1
+    try:
+        with _llm_gate:
+            result = _ask_sync_locked(req, agent_ask)
+    finally:
+        with _waiting:
+            _queue_depth["n"] -= 1
     result["trace"] = [_enrich(t) for t in result.get("trace", [])]
+    return result
+
+
+def _ask_sync_locked(req: AskRequest, agent_ask) -> Dict[str, Any]:
+    """Phần chạy khi đã giữ cổng LLM."""
+    try:
+        history = chat_store.history_for(req.session_id) if req.session_id else []
+        if req.session_id:
+            chat_store.add_message(req.session_id, "user", req.question.strip())
+        result = agent_ask(req.question.strip(), history=history,
+                           session_id=req.session_id, source="api")
+        if req.session_id and (result.get("answer") or "").strip():
+            chat_store.add_message(req.session_id, "assistant", result["answer"],
+                                   {"seconds": result.get("seconds")})
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(503, str(exc)[:300])
     return result
 
 

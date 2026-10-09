@@ -2,7 +2,8 @@
 
 Bộ này khoá lại HAI hành vi ngược nhau, và cả hai đều quan trọng như nhau:
 
-  PHẢI BẮT     con số mô hình tự sinh ra — chép sai, sai bậc độ lớn, hoặc bịa hẳn
+  PHẢI BẮT     con số mô hình tự sinh ra — chép sai, sai bậc độ lớn, bịa hẳn, hoặc
+               GÁN NHẦM (số có thật nhưng của năm khác / chỉ tiêu khác)
   KHÔNG ĐƯỢC BÁO  con số hợp lệ được viết theo cách khác — làm tròn, đổi bậc, số âm,
                   hoặc nhắc lại điều kiện trong chính câu hỏi
 
@@ -20,6 +21,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config.settings import settings  # noqa: F401 — chỉnh stdout sang UTF-8 cho Windows
 from src.agent.verify import check_answer
+
+# Kết quả `compare_financials` thật cho Apple / Microsoft năm 2024 — dùng cho nhiều ca.
+_CMP_APPLE_MSFT = {"metric": "revenue", "rows": [
+    {"ticker": "AAPL", "company": "Apple Inc.", "fiscal_year": 2024, "value": 391035000000.0},
+    {"ticker": "MSFT", "company": "MICROSOFT CORP", "fiscal_year": 2024, "value": 245122000000.0},
+]}
+
+# Doanh thu 2024 thật của Walmart và Amazon — chênh nhau 0,73%, trong sai số 1%.
+_WMT_AMZN = {"metric": "revenue", "rows": [
+    {"ticker": "WMT", "company": "Walmart Inc.", "fiscal_year": 2024, "value": 642637000000.0},
+    {"ticker": "AMZN", "company": "AMAZON COM INC", "fiscal_year": 2024, "value": 637959000000.0},
+]}
 
 # ---------------------------------------------------------------- PHẢI BẮT
 
@@ -87,6 +100,169 @@ MUST_FLAG = [
         [{"net_income": -18756000000.0}],
         "",
         "18.756.000.000",
+    ),
+    # --- GÁN NHẦM: con số có thật, nhưng của năm khác / chỉ tiêu khác ---
+    # Bản trước chỉ hỏi "con số có trong nguồn không", nên cả ba ca dưới đều lọt 100%. Đo
+    # trên dữ liệu thật, cách kiểm đó còn để lọt 33–46% số bị làm lệch 3–30%.
+    (
+        "GÁN NHẦM NĂM — doanh thu 2023 được nói là của 2024",
+        "Doanh thu của Apple năm tài chính 2024 là 383,29 tỷ USD.",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0}]}],
+        "",
+        "383,29",
+    ),
+    (
+        "GÁN NHẦM CHỈ TIÊU — lợi nhuận hoạt động được gọi là lợi nhuận sau thuế",
+        "Lợi nhuận sau thuế năm 2024 của Apple đạt 123,22 tỷ USD.",
+        [{"years": [{"fiscal_year": 2024, "operating_income": 123216000000.0,
+                     "net_income": 93736000000.0}]}],
+        "",
+        "123,22",
+    ),
+    (
+        # Bậc "tỷ" nằm ở tiêu đề cột, ô chỉ ghi "380,00" — trước đây nhỏ hơn ngưỡng một
+        # triệu nên KHÔNG được đối chiếu gì cả.
+        "BẢNG ghi bậc ở tiêu đề cột — số sai trong ô",
+        "| Năm | Doanh thu (tỷ USD) |\n|---|---|\n| 2024 | 391,04 |\n| 2023 | 370,00 |",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0}]}],
+        "",
+        "370,00",
+    ),
+    (
+        # Hai khuôn dưới là khuôn mô hình hay dùng nhất, lấy từ câu trả lời thật: năm / chỉ
+        # tiêu nằm ở dòng tiêu đề, con số nằm ở gạch đầu dòng bên dưới.
+        "TIÊU ĐỀ NĂM — gạch đầu dòng bên dưới mang số của năm khác",
+        "**1. Năm tài chính 2023:**\n*   Doanh thu: 391.035.000.000 USD\n",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0}]}],
+        "",
+        "391.035.000.000",
+    ),
+    (
+        "CÂU DẪN — danh sách xếp hạng doanh thu mang số lợi nhuận",
+        "Các doanh nghiệp có doanh thu lớn nhất năm 2024:\n\n"
+        "1.  **Walmart Inc. (WMT):** 15,51 tỷ USD\n",
+        [{"fiscal_year": 2024, "rows": [{"ticker": "WMT", "revenue": 642637000000.0,
+                                         "net_income": 15511000000.0}]}],
+        "",
+        "15,51",
+    ),
+    (
+        # Bắt được khi chạy thật: hỏi Amazon 2024, mô hình đem số 2025 trong `trend` của hồ
+        # sơ tự động viết thành 2024. Năm nằm ở khóa CẶP ĐÔI `last_year`.
+        "năm ở khóa cặp đôi (`last_value` ↔ `last_year`) — gán nhầm năm",
+        "**Năm 2024:**\n*   Doanh thu: 716.924.000.000 USD",
+        [{"trend": {"revenue": {"first_year": 2021, "first_value": 469822000000.0,
+                                "last_year": 2025, "last_value": 716924000000.0}}}],
+        "",
+        "716.924.000.000",
+    ),
+    (
+        # Cách đọc nhỏ chỉ được khớp với EPS có cấu trúc — không được "trùng" tỷ lệ 3,5%.
+        "cổ tức bịa không được lọt nhờ trùng một số nhỏ bất kỳ trong nguồn",
+        "Tạm ứng cổ tức đợt 1 với mức 3.500 đồng mỗi cổ phiếu.",
+        [{"dividend_per_share": 2500, "trend": {"revenue": {"cagr_pct": 3.5}}}],
+        "",
+        "3.500",
+    ),
+    # --- GÁN NHẦM DOANH NGHIỆP: đúng năm, đúng chỉ tiêu, sai chủ thể ---
+    (
+        "so sánh hai doanh nghiệp — số của Microsoft gán cho Apple",
+        "Doanh thu năm 2024: Apple đạt 245,12 tỷ USD; Microsoft đạt 391,04 tỷ USD.",
+        [_CMP_APPLE_MSFT],
+        "",
+        "245,12",
+    ),
+    (
+        "bảng so sánh — hai hàng bị đảo số",
+        "| Doanh nghiệp | Doanh thu 2024 (tỷ USD) |\n|---|---|\n"
+        "| Apple | 245,12 |\n| Microsoft | 391,04 |",
+        [_CMP_APPLE_MSFT],
+        "",
+        "245,12",
+    ),
+    (
+        # (Walmart 642,64 và Amazon 637,96 tỷ chênh 0,73% — nằm trong sai số 1%, nên
+        # KHÔNG phân biệt được; ca này dùng hai doanh nghiệp có số cách xa nhau.)
+        "danh sách xếp hạng — số của UnitedHealth ghi cho Walmart",
+        "Các doanh nghiệp có doanh thu lớn nhất năm 2024:\n\n"
+        "1.  **Walmart Inc. (WMT):** 400,28 tỷ USD\n"
+        "2.  **UNITEDHEALTH GROUP INC (UNH):** 642,64 tỷ USD",
+        [{"fiscal_year": 2024, "rows": [
+            {"ticker": "WMT", "company": "Walmart Inc.", "revenue": 642637000000.0},
+            {"ticker": "UNH", "company": "UNITEDHEALTH GROUP INC", "revenue": 400278000000.0}]}],
+        "",
+        "400,28",
+    ),
+    (
+        "tiêu đề doanh nghiệp — gạch đầu dòng bên dưới mang số của doanh nghiệp kia",
+        "### NVIDIA\n- Doanh thu năm 2024: 25,79 tỷ USD\n\n"
+        "### AMD\n- Doanh thu năm 2024: 60,92 tỷ USD",
+        [{"metric": "revenue", "rows": [
+            {"ticker": "NVDA", "company": "NVIDIA CORP", "fiscal_year": 2024, "value": 60922000000.0},
+            {"ticker": "AMD", "company": "ADVANCED MICRO DEVICES INC", "fiscal_year": 2024,
+             "value": 25785000000.0}]}],
+        "",
+        "25,79",
+    ),
+    (
+        # Tên viết tắt chỉ có trong bảng viết tắt của ontology, không có trong dữ liệu.
+        "viết tắt TSMC — số của TSMC gán cho NVIDIA",
+        "Năm 2024, doanh thu của NVIDIA là 2.894,31 tỷ TWD. TSMC có doanh thu 60,92 tỷ USD.",
+        [{"metric": "revenue", "rows": [
+            {"ticker": "NVDA", "company": "NVIDIA CORP", "fiscal_year": 2024, "value": 60922000000.0},
+            {"ticker": "TSM", "company": "Taiwan Semiconductor Manufacturing Company",
+             "fiscal_year": 2024, "value": 2894307700000.0}]}],
+        "",
+        "2.894,31",
+    ),
+    # --- Ba giới hạn của bản đầu kiểm nhầm doanh nghiệp ---
+    (
+        # Walmart 642,64 tỷ và Amazon 637,96 tỷ chênh 0,73% — trong sai số 1%. Khớp theo độ
+        # chính xác của con số được viết (0,01 tỷ) thì chỉ Amazon khớp.
+        "số gần nhau dưới 1% — Walmart / Amazon bị tráo",
+        "Năm 2024: Walmart đạt doanh thu 637,96 tỷ USD; Amazon đạt 642,64 tỷ USD.",
+        [_WMT_AMZN],
+        "",
+        "637,96",
+    ),
+    (
+        "'lần lượt' — tráo số giữa hai doanh nghiệp trong CÙNG mệnh đề",
+        "Apple và Microsoft có doanh thu năm 2024 lần lượt là 245,12 tỷ và 391,04 tỷ USD.",
+        [_CMP_APPLE_MSFT],
+        "",
+        "245,12",
+    ),
+    (
+        "số trong ngoặc ngay sau tên — tráo trong cùng mệnh đề",
+        "Doanh thu năm 2024 của Apple (245,12 tỷ USD) và Microsoft (391,04 tỷ USD).",
+        [_CMP_APPLE_MSFT],
+        "",
+        "245,12",
+    ),
+    (
+        # Câu trả lời chỉ nói về FPT; con số của một doanh nghiệp trong nhóm so sánh được
+        # viết dưới tiêu đề năm, không có tên nào khác ở gần.
+        "chủ thể mặc định — số của doanh nghiệp cùng nhóm ghi cho FPT",
+        "FPT là doanh nghiệp công nghệ lớn nhất Việt Nam.\n\n"
+        "**Số liệu năm 2025:**\n*   Doanh thu: 30.187.223.919.710 VND",
+        [{"ticker": "FPT.VN", "company": "FPT Corporation", "nam": 2025,
+          "revenue": 70112825100710.0,
+          "bang_cung_loai": [{"ticker": "TMB.VN", "company": "Than Mien Bac",
+                              "revenue": 30187223919710.0}]}],
+        "",
+        "30.187.223.919.710",
+    ),
+    (
+        "BẢNG xoay chiều (năm ở tiêu đề cột) — gán nhầm năm",
+        "| Chỉ tiêu | 2023 | 2024 |\n|---|---|---|\n"
+        "| Doanh thu (tỷ USD) | 391,04 | 383,29 |",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0}]}],
+        "",
+        "383,29",
     ),
 ]
 
@@ -189,6 +365,243 @@ MUST_PASS = [
         "dấu gạch nối là KHOẢNG giá trị, không phải số âm",
         "Doanh thu dự kiến 150-200 tỷ USD.",
         [{"low": 150000000000.0, "high": 200000000000.0}],
+        "",
+    ),
+    # --- Các ca dưới khóa lại phần gắn NĂM / CHỈ TIÊU: mỗi ca là một cách viết đúng mà
+    # một bộ kiểm ngữ cảnh ngây thơ sẽ báo nhầm ---
+    (
+        "'so với năm trước' — số trong ngoặc là của năm liền trước",
+        "Doanh thu năm 2024 đạt 391,04 tỷ USD, tăng 2% so với năm trước (383,29 tỷ USD).",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0}]}],
+        "",
+    ),
+    (
+        "năm nằm ở mệnh đề khác: 'Năm 2024, doanh thu đạt X'",
+        "Năm 2024, doanh thu đạt 391,04 tỷ USD.",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0}]}],
+        "",
+    ),
+    (
+        "khoảng năm: số đầu kỳ và cuối kỳ cùng một câu",
+        "Doanh thu FPT tăng từ 35,66 nghìn tỷ đồng (2021) lên 70,11 nghìn tỷ đồng (2025).",
+        [{"years": [{"fiscal_year": 2025, "revenue": 70112825100710.0},
+                    {"fiscal_year": 2021, "revenue": 35657262545027.0}]}],
+        "",
+    ),
+    (
+        "hai chỉ tiêu, hai mệnh đề — mỗi số đúng với mệnh đề của nó",
+        "Năm 2024, doanh thu đạt 391,04 tỷ USD, lợi nhuận sau thuế đạt 93,74 tỷ USD.",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0,
+                     "net_income": 93736000000.0}]}],
+        "",
+    ),
+    (
+        "'lần lượt' — hai chỉ tiêu trong cùng mệnh đề",
+        "Doanh thu và lợi nhuận sau thuế năm 2024 lần lượt là 391,04 tỷ và 93,74 tỷ USD.",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0,
+                     "net_income": 93736000000.0}]}],
+        "",
+    ),
+    (
+        "'lợi nhuận' trần — có thể là bất kỳ loại lợi nhuận nào",
+        "Năm 2024 Apple có lợi nhuận 93,74 tỷ USD.",
+        [{"years": [{"fiscal_year": 2024, "net_income": 93736000000.0}]}],
+        "",
+    ),
+    (
+        "bảng đúng, bậc ở tiêu đề cột",
+        "| Năm | Doanh thu (tỷ USD) | Lợi nhuận sau thuế (tỷ USD) |\n|---|---|---|\n"
+        "| 2024 | 391,04 | 93,74 |\n| 2023 | 383,29 | 97,00 |",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0, "net_income": 93736000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0, "net_income": 96995000000.0}]}],
+        "",
+    ),
+    (
+        "tiêu đề năm, các gạch đầu dòng đúng năm",
+        "**1. Năm tài chính 2023:**\n*   Doanh thu: 383.285.000.000 USD\n"
+        "**2. Năm tài chính 2024:**\n*   Doanh thu: 391.035.000.000 USD\n",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0}]}],
+        "",
+    ),
+    (
+        # Đoạn kết luận sau một danh sách theo năm KHÔNG thuộc tiêu đề năm của danh sách.
+        "đoạn văn sau danh sách không thừa hưởng năm của tiêu đề",
+        "**Năm tài chính 2023:**\n*   Doanh thu: 383.285.000.000 USD\n\n"
+        "Nhìn chung doanh thu đã đạt 391.035.000.000 USD.",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0}]}],
+        "",
+    ),
+    (
+        "danh sách lồng nhau — năm ở mục cha",
+        "- Năm 2024\n  - Doanh thu: 391.035.000.000 USD\n  - Lợi nhuận sau thuế: 93.736.000.000 USD",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0,
+                     "net_income": 93736000000.0}]}],
+        "",
+    ),
+    # Ba ca dưới là báo nhầm THẬT của bản đầu lớp gắn ngữ cảnh, tìm ra khi tự rà lại code
+    # (bộ 92 câu trả lời thật tình cờ không chạm tới chúng).
+    (
+        "cột ghi '(tỷ USD)' nhưng ô vẫn có số đầy đủ trong ngoặc",
+        "| Năm | Doanh thu (tỷ USD) |\n|---|---|\n| 2026 | 215,94 (215.938.000.000 USD) |",
+        [{"years": [{"fiscal_year": 2026, "revenue": 215938000000.0}]}],
+        "",
+    ),
+    (
+        "'tổng nguồn vốn' là tổng tài sản theo kế toán Việt Nam",
+        "Tổng nguồn vốn năm 2025 đạt 88,14 nghìn tỷ đồng, trong đó vốn chủ sở hữu chiếm một nửa.",
+        [{"years": [{"fiscal_year": 2025, "total_assets": 88141991634625.0}]}],
+        "",
+    ),
+    (
+        "'tăng từ X' không nêu năm cũ — X là của năm trước",
+        "Năm 2024 doanh thu đạt 391,04 tỷ USD, tăng từ 383,29 tỷ USD.",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0},
+                    {"fiscal_year": 2023, "revenue": 383285000000.0}]}],
+        "",
+    ),
+    (
+        "bảng có cột năm ở giữa, tiêu đề phía trên nêu năm khác",
+        "**So sánh với năm 2023:**\n\n| Doanh nghiệp | Năm | Doanh thu (tỷ USD) |\n"
+        "|---|---|---|\n| Apple | 2024 | 391,04 |",
+        [{"years": [{"fiscal_year": 2024, "revenue": 391035000000.0}]}],
+        "",
+    ),
+    (
+        # Báo nhầm có từ bản đầu: "7,17" đọc thành {717; 7,17}, chỉ 717 vượt ngưỡng nên chỉ
+        # nó được so. Bắt được khi chạy thật với Amazon.
+        "EPS nhỏ có đơn vị tiền — cách đọc thập phân mới là cách đúng",
+        "Lãi trên mỗi cổ phiếu (EPS) pha loãng năm 2025 là 7,17 USD.",
+        [{"years": [{"fiscal_year": 2025, "eps_diluted": 7.17}]}],
+        "",
+    ),
+    (
+        "năm ở khóa cặp đôi — số đầu kỳ đúng với năm đầu kỳ",
+        "Doanh thu năm 2021 là 469,82 tỷ USD, năm 2025 là 716,92 tỷ USD.",
+        [{"trend": {"revenue": {"first_year": 2021, "first_value": 469822000000.0,
+                                "last_year": 2025, "last_value": 716924000000.0}}}],
+        "",
+    ),
+    # --- Doanh nghiệp: các cách viết đúng mà một bộ kiểm ngây thơ sẽ báo nhầm ---
+    (
+        "so sánh đúng, mỗi doanh nghiệp một câu",
+        "Doanh thu năm 2024: Apple đạt 391,04 tỷ USD; Microsoft đạt 245,12 tỷ USD.",
+        [_CMP_APPLE_MSFT],
+        "",
+    ),
+    (
+        "'lần lượt' — hai doanh nghiệp trong cùng mệnh đề",
+        "Apple và Microsoft có doanh thu năm 2024 lần lượt là 391,04 tỷ và 245,12 tỷ USD.",
+        [_CMP_APPLE_MSFT],
+        "",
+    ),
+    (
+        # CHỐT AN TOÀN: "Vinamilk" không có trong dữ liệu (tên chính thức là Vietnam Dairy
+        # Products) và người dùng không gõ chữ đó — bộ kiểm không nhận ra chủ thật của số
+        # thứ nhất, nên KHÔNG được coi nó là số gán cho FPT.
+        "tên lạ không nhận ra — không đủ căn cứ, không được báo",
+        "Năm 2024 Vinamilk đạt doanh thu 61,78 nghìn tỷ đồng trong khi FPT đạt 62,85 nghìn tỷ đồng.",
+        [{"metric": "revenue", "rows": [
+            {"ticker": "VNM.VN", "company": "Vietnam Dairy Products Joint Stock Company",
+             "fiscal_year": 2024, "value": 61783000000000.0},
+            {"ticker": "FPT.VN", "company": "FPT Corporation", "fiscal_year": 2024,
+             "value": 62849000000000.0}]}],
+        "",
+    ),
+    (
+        # Tên người dùng gõ khi gọi công cụ ("Vinamilk") được học làm bí danh.
+        "tên học từ tham số công cụ — đúng chủ thể",
+        "Doanh thu năm 2024 của Vinamilk là 61,78 nghìn tỷ đồng; của FPT là 62,85 nghìn tỷ đồng.",
+        [{"tool": "lookup_financials", "args": {"company": "Vinamilk"},
+          "result": {"ticker": "VNM.VN", "company": "Vietnam Dairy Products Joint Stock Company",
+                     "years": [{"fiscal_year": 2024, "revenue": 61783000000000.0}]}},
+         {"tool": "lookup_financials", "args": {"company": "FPT"},
+          "result": {"ticker": "FPT.VN", "company": "FPT Corporation",
+                     "years": [{"fiscal_year": 2024, "revenue": 62849000000000.0}]}}],
+        "",
+    ),
+    (
+        # Trung vị nhóm nằm DƯỚI dict của FPT trong `peer_benchmark` nên mang nhãn FPT —
+        # câu nói về nhóm lẫn FPT phải qua.
+        "trung vị nhóm ngành đứng cạnh tên doanh nghiệp đang xét",
+        "FPT đứng đầu nhóm với doanh thu 70,11 nghìn tỷ đồng, trong khi trung vị nhóm chỉ "
+        "522,91 tỷ đồng.",
+        [{"ticker": "FPT.VN", "company": "FPT Corporation", "nam": 2025,
+          "xep_hang": {"revenue": {"gia_tri": 70112825100710.0,
+                                   "trung_vi_nhom": 522909547513.0}}}],
+        "",
+    ),
+    (
+        "viết tắt TSMC — đúng chủ thể",
+        "Năm 2024, doanh thu của TSMC là 2.894,31 tỷ TWD. NVIDIA có doanh thu 60,92 tỷ USD.",
+        [{"metric": "revenue", "rows": [
+            {"ticker": "NVDA", "company": "NVIDIA CORP", "fiscal_year": 2024, "value": 60922000000.0},
+            {"ticker": "TSM", "company": "Taiwan Semiconductor Manufacturing Company",
+             "fiscal_year": 2024, "value": 2894307700000.0}]}],
+        "",
+    ),
+    (
+        "số gần nhau dưới 1% — viết đúng thì qua",
+        "Năm 2024: Walmart đạt doanh thu 642,64 tỷ USD; Amazon đạt 637,96 tỷ USD.",
+        [_WMT_AMZN],
+        "",
+    ),
+    (
+        # Làm tròn thô thì không còn phân biệt được hai bên — phải lùi về sai số 1%, không
+        # được báo nhầm.
+        "làm tròn thô 'khoảng 640 tỷ' — không đủ chính xác để kết luận, phải qua",
+        "Năm 2024, doanh thu của Amazon khoảng 640 tỷ USD.",
+        [_WMT_AMZN],
+        "",
+    ),
+    (
+        "số trong ngoặc ngay sau tên — đúng chủ thể",
+        "Doanh thu năm 2024 của Apple (391,04 tỷ USD) và Microsoft (245,12 tỷ USD).",
+        [_CMP_APPLE_MSFT],
+        "",
+    ),
+    (
+        # "vượt Microsoft đạt 391,04 tỷ": tên đứng sau từ so sánh là đối tượng được so,
+        # con số thuộc về bên VƯỢT — không được gắn số vào tên đứng sát nó.
+        "từ so sánh — con số thuộc về bên vượt, không phải tên đứng sát",
+        "Năm 2024, Apple vượt Microsoft đạt doanh thu 391,04 tỷ USD.",
+        [_CMP_APPLE_MSFT],
+        "",
+    ),
+    (
+        # Câu nói ĐÚNG về một doanh nghiệp không nêu tên — không được gán chủ thể mặc định.
+        "chủ thể mặc định không áp cho câu ám chỉ doanh nghiệp khác",
+        "FPT là doanh nghiệp công nghệ lớn nhất Việt Nam.\n\n"
+        "**Số liệu năm 2025:**\n*   Doanh nghiệp đứng thứ hai trong nhóm có doanh thu "
+        "30.187.223.919.710 VND",
+        [{"ticker": "FPT.VN", "company": "FPT Corporation", "nam": 2025,
+          "revenue": 70112825100710.0,
+          "bang_cung_loai": [{"ticker": "TMB.VN", "company": "Than Mien Bac",
+                              "revenue": 30187223919710.0}]}],
+        "",
+    ),
+    (
+        "'tỷ lệ' trong tiêu đề cột không phải bậc 'tỷ'",
+        "| Chỉ tiêu | Tỷ lệ (%) |\n|---|---|\n| Biên lợi nhuận gộp | 46,21 |",
+        [{"gross_margin_pct": 46.21}],
+        "",
+    ),
+    (
+        # Chỉ tiêu nằm ở KHÓA CHA, năm không có — kiểu `company_brief.financials.trend`.
+        "chỉ tiêu ở khóa cha, nguồn không ghi năm",
+        "Doanh thu năm 2025 đạt 70,11 nghìn tỷ đồng.",
+        [{"trend": {"revenue": {"first_value": 35657262545027.0,
+                                "last_value": 70112825100710.0}}}],
+        "",
+    ),
+    (
+        # `compare_financials` ghi chỉ tiêu ở trường `metric`, các dòng chỉ có `value`.
+        "chỉ tiêu ghi ở trường `metric` của dict bao quanh",
+        "Doanh thu năm 2024 của Microsoft là 245,12 tỷ USD.",
+        [{"metric": "revenue", "rows": [{"ticker": "MSFT", "fiscal_year": 2024,
+                                         "value": 245122000000.0}]}],
         "",
     ),
 ]

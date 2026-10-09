@@ -970,10 +970,37 @@ def graph_path(source: str, target: str, max_hops: int = 3) -> Dict[str, Any]:
         return {"status": "entity_not_found",
                 "missing": source if not src else target}
 
-    paths = graph().path_between(src[0]["name"], tgt[0]["name"], max_hops=max_hops)
+    found = graph().path_between(src[0]["name"], tgt[0]["name"], max_hops=max_hops)
+    for kind in ("business", "ownership"):
+        for path in found[kind]:
+            for edge in path["edges"]:
+                if edge.get("evidence"):
+                    edge["evidence"] = edge["evidence"][:200]
+                # Đồ thị lưu tỷ lệ sở hữu dạng PHÂN SỐ (0.0885 = 8,85%). Trả thẳng ra thì
+                # mô hình có thể viết "0,09%", và nếu nó quy đổi đúng thành "8,85%" thì
+                # lớp đối chiếu số lại không thấy 8,85 trong nguồn. Đổi sẵn ở đây.
+                fraction = edge.pop("percent", None)
+                if fraction is None:
+                    edge.pop("as_of", None)
+                else:
+                    edge["ty_le_so_huu_pct"] = round(float(fraction) * 100, 2)
+    business, ownership = found["business"], found["ownership"]
     return {
-        "status": "ok" if paths else "no_path",
-        "source": src[0]["name"], "target": tgt[0]["name"], "paths": paths,
+        "status": "ok" if (business or ownership) else "no_path",
+        "source": src[0]["name"], "target": tgt[0]["name"],
+        # Đọc trường `edges`, không đọc thứ tự node: mỗi cạnh ghi rõ ai là `source`, ai là
+        # `target`. Đi dọc đường thì nhiều cạnh NGƯỢC chiều đi — xem `_chain_text`.
+        "how_to_read": ("Mỗi cạnh: `source` —relation→ `target` là chiều thật của quan hệ. "
+                        "Ví dụ NVIDIA —SUPPLIED_BY→ TSMC nghĩa là NVIDIA được TSMC cung "
+                        "cấp, KHÔNG phải ngược lại. Trong `chain`, mũi tên ← nghĩa là cạnh "
+                        "đó ngược chiều đọc."),
+        # Hai danh sách RIÊNG: đường qua quan hệ kinh doanh trích từ hồ sơ, và đường chỉ
+        # gồm cạnh sở hữu. Cái sau chỉ nói hai bên có chung cổ đông — luật 4c.
+        "business_paths": business,
+        "ownership_paths": ownership,
+        "ownership_note": ("Đường trong `ownership_paths` chỉ gồm cạnh OWNED_BY: hai doanh "
+                           "nghiệp có CHUNG cổ đông (thường là quỹ), KHÔNG phải quan hệ làm "
+                           "ăn.") if ownership else None,
     }
 
 

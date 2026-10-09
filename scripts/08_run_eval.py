@@ -49,6 +49,13 @@ def collect_contexts(observations) -> list:
         for rel in result.get("relations", []) or []:
             if rel.get("evidence"):
                 contexts.append(f"{rel['source']} -[{rel['relation']}]-> {rel['target']}: {rel['evidence']}")
+        # Kết quả graph_path — trước đây không được gom nên RAGAS chấm câu bắc cầu như
+        # thể agent không có căn cứ nào.
+        for key in ("business_paths", "ownership_paths"):
+            for path in result.get(key, []) or []:
+                for edge in path.get("edges", []):
+                    contexts.append(f"{edge['source']} -[{edge['relation']}]-> "
+                                    f"{edge['target']}: {edge.get('evidence') or ''}")
         # Số liệu tài chính cũng là ngữ cảnh — nếu không đưa vào, RAGAS sẽ chấm mọi câu
         # trả lời tra số là "không có căn cứ", một kết luận sai hoàn toàn.
         for year in result.get("years", []) or []:
@@ -69,6 +76,9 @@ def main() -> None:
     ap.add_argument("--all", action="store_true", help="chay ca hai bo")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--tolerance", type=float, default=0.01, help="sai số cho phép khi dò số")
+    # Cấu hình đối chứng C1–C4 (src/agent/graph_agent.py, CONFIGS). Mặc định C4 = hệ đầy đủ.
+    ap.add_argument("--config", default="C4", choices=["C1", "C2", "C3", "C4"],
+                    help="C1 LLM thuần · C2 RAG thuần · C3 GraphRAG kiểm số chỉ đo · C4 đầy đủ")
     args = ap.parse_args()
 
     if args.vietnam or args.all:
@@ -81,7 +91,7 @@ def main() -> None:
         questions = questions[: args.limit]
 
     console.print(
-        f"[cyan]Chạy đánh giá {len(questions)} câu hỏi[/] · "
+        f"[cyan]Chạy đánh giá {len(questions)} câu hỏi[/] · cấu hình [bold]{args.config}[/] · "
         f"model suy luận: {settings.llm_reasoning_model}"
     )
 
@@ -97,7 +107,7 @@ def main() -> None:
         for q in questions:
             started = time.time()
             try:
-                out = ask(q.question, verbose=True)
+                out = ask(q.question, verbose=True, config=args.config)
                 answer = out["answer"]
                 observations = out["observations"]
                 tools_used = [t.get("tool") for t in out["trace"] if t["step"] == "thực thi"]
@@ -120,6 +130,7 @@ def main() -> None:
                 "numbers_bad_first_pass": guard.get("numbers_unverified_first_pass"),
                 "numbers_bad_final": guard.get("numbers_unverified"),
                 "answer_retried": guard.get("retried"),
+                "config": args.config,
             }
 
             if q.grading == "numeric" and q.expected_value is not None:
@@ -160,6 +171,10 @@ def main() -> None:
     table.add_column("Số câu", justify="right")
     table.add_column("Độ chính xác số", justify="right")
     table.add_column("Recall thực thể", justify="right")
+    # Chỉ số chính của RQ2: số con số trong câu trả lời CUỐI không truy được về dữ liệu
+    # công cụ. Ở C1–C3 lớp kiểm số chỉ đo nên đây là số mô hình tự sinh ra; ở C4 là phần
+    # còn sót sau khi viết lại (và đã mang cảnh báo).
+    table.add_column("Số chưa truy được nguồn", justify="right")
     table.add_column("Thời gian TB", justify="right")
 
     for cat, rows in by_category.items():
@@ -168,7 +183,8 @@ def main() -> None:
         ents = [r["entity_recall"] for r in rows if "entity_recall" in r]
         ent = f"{sum(ents) / len(ents) * 100:.0f}%" if ents else "—"
         avg = sum(r["seconds"] for r in rows) / len(rows)
-        table.add_row(cat, str(len(rows)), acc, ent, f"{avg:.1f}s")
+        bad = sum(r.get("numbers_bad_final") or 0 for r in rows)
+        table.add_row(cat, str(len(rows)), acc, ent, str(bad), f"{avg:.1f}s")
 
     console.print()
     console.print(table)
@@ -224,8 +240,10 @@ def main() -> None:
         except Exception as exc:  # noqa: BLE001
             console.print(f"[yellow]Bỏ qua RAGAS:[/] {str(exc)[:200]}")
 
-    RESULTS_PATH.write_text(json.dumps(records, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    console.print(f"\nĐã lưu chi tiết: {RESULTS_PATH}")
+    # Mỗi cấu hình một tệp — chạy C1 rồi C4 không được ghi đè kết quả của nhau.
+    path = RESULTS_PATH.with_name(f"eval_results_{args.config}.json")
+    path.write_text(json.dumps(records, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    console.print(f"\nĐã lưu chi tiết: {path}")
 
 
 if __name__ == "__main__":

@@ -242,8 +242,12 @@ async function submit(question) {
    * đậm có thể đang dở dang, phải dựng lại cả chuỗi mới ra đúng. */
   let streamed = '';
   let painting = false;
+  // Đặt khi máy chủ báo đang viết lại: một khung hình đã hẹn trước đó không được vẽ đè
+  // mất dòng thông báo "đang viết lại".
+  let frozen = false;
   const paint = () => {
     painting = false;
+    if (frozen) return;
     body.innerHTML = md(streamed);
     scrollDown();
   };
@@ -304,6 +308,15 @@ async function submit(question) {
           scrollDown();
         } else if (ev.type === 'token') {
           appendToken(ev.text);
+        } else if (ev.type === 'rewrite') {
+          /* Bản vừa chạy ra có số chưa khớp nguồn, máy chủ đang cho viết lại. Làm mờ bản
+           * cũ và nói rõ vì sao, để người đọc không chép một con số sắp bị thay. Bản mới
+           * tới ở sự kiện `answer` và thay cả khối này. */
+          frozen = true;
+          body.innerHTML = `<div class="rewriting" style="opacity:.45">${md(streamed)}</div>
+            <p class="err" style="margin-top:8px">Phát hiện ${Number(ev.count) || 0} con số chưa khớp
+            dữ liệu nguồn — đang viết lại câu trả lời…</p>`;
+          scrollDown();
         } else if (ev.type === 'answer') {
           // Toàn văn từ máy chủ là bản chuẩn — vẽ lại một lần cuối từ nó, để kết quả
           // không phụ thuộc vào việc ghép các mẩu có sót gì không.
