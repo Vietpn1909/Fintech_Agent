@@ -813,8 +813,9 @@ def investment_suggestion(company: Optional[str] = None, sector: Optional[str] =
 
     Hai chế độ: `company` cho một doanh nghiệp, `sector` để xếp hạng cả một ngành.
 
-    ⚠️ Mức gợi ý do BỘ CHẤM ĐIỂM trong `src/agent/advisor.py` quyết định — bảy nhóm yếu
-    tố, trọng số và ngưỡng công bố trong kết quả. Agent chỉ được chép lại mức đó, không
+    ⚠️ Mức gợi ý do BỘ CHẤM ĐIỂM trong `src/agent/advisor.py` quyết định — năm nhóm của
+    chính doanh nghiệp (vĩ mô và ngành Mỹ chỉ là bối cảnh, không tính điểm), trọng số và
+    ngưỡng công bố trong kết quả. Agent chỉ được chép lại mức đó, không
     được tự đặt mức. Câu cảnh báo được khối trả lời tự gắn vào cuối, xem `node_answer`.
     """
     from src.agent import advisor

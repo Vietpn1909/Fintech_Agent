@@ -218,6 +218,36 @@ MUST_FLAG = [
         "",
         "2.894,31",
     ),
+    # --- Hai ca dưới vá lỗ do mutation testing chỉ ra: cài lỗi vào verify.py mà bộ kiểm
+    # thử không phát hiện ---
+    (
+        # Lỗi cài "nâng ngưỡng xét từ 1 triệu lên 1 tỷ" lọt vì không có ca nào cỡ triệu.
+        "số cỡ TRIỆU bị chép sai",
+        "Lợi nhuận sau thuế năm 2024 của công ty đạt 850 triệu đồng.",
+        [{"years": [{"fiscal_year": 2024, "net_income": 650000000.0}]}],
+        "",
+        "850",
+    ),
+    (
+        # Lỗi cài "cho suy phần trăm từ mọi con số trong câu" lọt vì không có câu dài. Ở
+        # đây 16,3% chỉ suy ra được từ hai số ở ĐẦU câu (100 và 86), không từ bốn số gần nó.
+        "phần trăm bịa chỉ 'suy ra được' từ những số ở xa trong câu dài",
+        "Doanh thu các năm lần lượt là 100.000.000.000, 86.000.000.000, 410.000.000.000, "
+        "470.000.000.000, 530.000.000.000 và 590.000.000.000 đồng, tăng 16,3%.",
+        [{"a": 100000000000.0, "b": 86000000000.0, "c": 410000000000.0,
+          "d": 470000000000.0, "e": 530000000000.0, "f": 590000000000.0}],
+        "",
+        "16,3%",
+    ),
+    (
+        # Chốt ngược của việc nới "nửa đơn vị chữ số cuối": 0,30 tỷ cho giá trị thật 267
+        # triệu lệch 33 triệu — vượt xa nửa đơn vị (5 triệu) — vẫn phải bị bắt.
+        "số nhỏ làm tròn SAI vẫn bị bắt dù có nới nửa đơn vị",
+        "Lợi nhuận sau thuế năm 2025 của Intel là -0,30 tỷ USD.",
+        [{"ticker": "INTC", "years": [{"fiscal_year": 2025, "net_income": -267000000.0}]}],
+        "",
+        "0,30",
+    ),
     # --- Ba giới hạn của bản đầu kiểm nhầm doanh nghiệp ---
     (
         # Walmart 642,64 tỷ và Amazon 637,96 tỷ chênh 0,73% — trong sai số 1%. Khớp theo độ
@@ -254,6 +284,16 @@ MUST_FLAG = [
                               "revenue": 30187223919710.0}]}],
         "",
         "30.187.223.919.710",
+    ),
+    (
+        # Chốt ngược của việc bỏ năm trong trích dẫn: "(FY2023)" đứng một mình là năm của
+        # CHÍNH con số, không phải trích dẫn — vẫn phải bắt khi gán nhầm.
+        "'(FY2023)' đứng một mình vẫn là năm của con số",
+        "Doanh thu của NVIDIA là 60,92 tỷ USD (FY2023).",
+        [{"ticker": "NVDA", "years": [{"fiscal_year": 2024, "revenue": 60922000000.0},
+                                      {"fiscal_year": 2023, "revenue": 26974000000.0}]}],
+        "",
+        "60,92",
     ),
     (
         "BẢNG xoay chiều (năm ở tiêu đề cột) — gán nhầm năm",
@@ -540,6 +580,45 @@ MUST_PASS = [
             {"ticker": "NVDA", "company": "NVIDIA CORP", "fiscal_year": 2024, "value": 60922000000.0},
             {"ticker": "TSM", "company": "Taiwan Semiconductor Manufacturing Company",
              "fiscal_year": 2024, "value": 2894307700000.0}]}],
+        "",
+    ),
+    # --- Hai ca dưới vá lỗ do mutation testing chỉ ra ---
+    (
+        # Lỗi cài "bỏ việc chấp nhận năm ở giữa khoảng" lọt vì không có ca nào nêu số của
+        # năm GIỮA khi câu chỉ ghi năm đầu và năm cuối.
+        "khoảng năm — số của năm ở GIỮA khoảng",
+        "Từ năm 2021 đến năm 2025, doanh thu FPT liên tục tăng, có năm đạt 52,62 nghìn tỷ đồng.",
+        [{"years": [{"fiscal_year": 2021, "revenue": 35657262545027.0},
+                    {"fiscal_year": 2023, "revenue": 52617900827385.0},
+                    {"fiscal_year": 2025, "revenue": 70112825100710.0}]}],
+        "",
+    ),
+    (
+        # Báo nhầm THẬT từng gặp khi dựng hồ sơ tự động: "96,62985909861554%" cũng đọc
+        # được thành 9.662.985.909.861.554 (dấu phẩy là ngăn nghìn) — vượt ngưỡng một triệu
+        # và bị báo là số bịa. Lỗi cài "bỏ nhánh phần trăm riêng" lọt vì chưa có ca này.
+        "phần trăm nhiều chữ số thập phân",
+        "Tỷ lệ thanh toán đạt 96,62985909861554%.",
+        [{"ty_le_pct": 96.62985909861554}],
+        "",
+    ),
+    (
+        # Bắt được khi chấm lại thực nghiệm đối chứng: năm trong TRÍCH DẪN là năm của tài
+        # liệu (10-K năm 2025 trình bày số năm 2024 để so sánh), không phải năm của con số.
+        "năm trong trích dẫn nguồn không phải năm của con số",
+        "Doanh thu thuần năm tài chính 2024 được ghi nhận như sau:\n\n"
+        "*   **Tổng doanh thu thuần:** 60,92 tỷ USD (Nguồn: NVDA FY2025, Item 15).",
+        [{"ticker": "NVDA", "years": [{"fiscal_year": 2024, "revenue": 60922000000.0},
+                                      {"fiscal_year": 2025, "revenue": 130497000000.0}]}],
+        "",
+    ),
+    (
+        # Báo nhầm thật trên bộ câu khó: làm tròn đúng quy ước hai chữ số ở hàng "tỷ" làm số
+        # nhỏ lệch hơn 1% (0,27 so với 0,267). "0,27 tỷ" chỉ khẳng định chính xác tới ±0,005
+        # tỷ — nên khớp. Trước khi sửa, câu trả lời đúng này bị buộc viết lại.
+        "số nhỏ làm tròn đúng hai chữ số ở hàng tỷ",
+        "Lợi nhuận sau thuế năm 2025 của Intel là -0,27 tỷ USD.",
+        [{"ticker": "INTC", "years": [{"fiscal_year": 2025, "net_income": -267000000.0}]}],
         "",
     ),
     (

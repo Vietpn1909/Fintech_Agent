@@ -354,13 +354,24 @@ def group_configs() -> None:
         out = run("C2")
         prompt, schema = seen["router"][0]
         enum = schema["properties"]["calls"]["items"]["properties"]["tool"]["enum"]
-        check("C2: lời nhắc định tuyến riêng, schema chỉ cho phép search_filings",
-              prompt is ga.RAG_ROUTER_PROMPT and enum == ["search_filings"])
+        check("C2: lời nhắc dựng từ CÙNG khuôn, schema chỉ cho phép search_filings",
+              prompt == ga._router_prompt(("search_filings",)) and enum == ["search_filings"]
+              and "graph_path" not in prompt and "lookup_financials" not in prompt)
         check("C2: công cụ ngoài cấu hình bị chặn ở khối thực thi (lớp chặn cuối)",
               seen["tools_run"] == ["search_filings"])
         check("C2: schema gốc của C4 KHÔNG bị sửa theo",
               ga.ROUTER_SCHEMA["properties"]["calls"]["items"]["properties"]["tool"]["enum"]
               == list(ga.TOOL_SPECS))
+
+        # --- C2b: văn bản + số liệu có cấu trúc, KHÔNG công cụ đồ thị ---
+        out = run("C2b")
+        prompt, schema = seen["router"][0]
+        enum = schema["properties"]["calls"]["items"]["properties"]["tool"]["enum"]
+        check("C2b: có tra số liệu, KHÔNG có công cụ đồ thị nào",
+              "lookup_financials" in enum and not (set(enum) & ga.GRAPH_TOOLS)
+              and "graph_path or graph_neighbors" not in prompt)
+        check("C2b: chạy được tra số liệu như C3",
+              sorted(seen["tools_run"]) == ["lookup_financials", "search_filings"])
 
         # --- C3: đủ công cụ, kiểm số chỉ đo ---
         out = run("C3")
@@ -375,6 +386,17 @@ def group_configs() -> None:
         ga.TOOL_FUNCTIONS.clear()
         ga.TOOL_FUNCTIONS.update(saved[3])
 
+    # Dây báo động cho lời nhắc định tuyến của C4: nó đổi dù chỉ một dấu cách thì ca này
+    # hỏng, buộc người sửa CỐ Ý cập nhật mã băm — "C4 giữ nguyên hành vi" không được phép
+    # bị phá mà không ai biết. Mã băm hiện tại tính sau khi đổi mô tả investment_suggestion
+    # (5 nhóm + bối cảnh ngành); khuôn đã được đối chiếu từng byte với bản trước đó.
+    import hashlib
+    digest = hashlib.sha256(ga.ROUTER_PROMPT.encode("utf-8")).hexdigest()[:16]
+    check("lời nhắc định tuyến C4 không đổi ngoài ý muốn (mã băm)",
+          digest == "f5164b493bae3a50", f"mã băm hiện tại {digest} — nếu cố ý đổi thì cập nhật ca này")
+    check("khuôn với đủ công cụ trùng đúng ROUTER_PROMPT",
+          ga._router_prompt(ga.TOOL_SPECS) == ga.ROUTER_PROMPT)
+
     try:
         ga.ask("x?", config="C9")
         check("cấu hình không hợp lệ bị từ chối", False)
@@ -382,9 +404,63 @@ def group_configs() -> None:
         check("cấu hình không hợp lệ bị từ chối", True)
 
 
+# ---------------------------------------------------------------- bộ chấm chặt
+
+def group_strict_grader() -> None:
+    print("NHÓM 7 — bộ chấm số CHẶT của bộ đánh giá")
+    from src.eval.grader import grade_numeric, grade_numeric_strict
+
+    exp = 391035000000.0
+    meta = {"ticker": "AAPL", "metric": "revenue", "fiscal_year": 2024}
+    must_fail = {
+        "gán nhầm năm": "Doanh thu Apple năm 2023 là 391,04 tỷ USD, năm 2024 là 383,29 tỷ USD.",
+        "gán nhầm chỉ tiêu": "Lợi nhuận gộp của Apple năm 2024 là 391,04 tỷ USD.",
+        "đoán nhiều phương án": "Doanh thu Apple khoảng 380 tỷ, 385 tỷ, 391,04 tỷ hoặc 400 tỷ USD.",
+        "nói ngược": "Doanh thu Apple năm 2024 không phải 391,04 tỷ USD.",
+    }
+    for why, answer in must_fail.items():
+        # Bộ chấm CŨ cho cả bốn câu này ĐẠT — đó là lý do có bộ chấm chặt.
+        check(f"chặt đánh trượt: {why} (bộ chấm cũ cho ĐẠT)",
+              grade_numeric(answer, exp).correct
+              and grade_numeric_strict(answer, exp, meta)["correct"] is False)
+
+    must_pass = {
+        "đúng": "Doanh thu Apple năm 2024 là 391,04 tỷ USD.",
+        "đúng, không nêu năm": "Doanh thu của Apple là 391,04 tỷ USD.",
+        "đúng, dạng bảng (bộ chấm cũ đánh TRƯỢT)":
+            "| Năm | Doanh thu (tỷ USD) |\n|---|---|\n| 2024 | 391,04 |\n| 2023 | 383,29 |",
+        "đúng, có 'so với năm trước'":
+            "Doanh thu năm 2024 đạt 391,04 tỷ USD, tăng 2% so với năm trước (383,29 tỷ USD).",
+        # Báo nhầm thật của bản đầu bộ chấm chặt: năm trong TRÍCH DẪN là năm của tài liệu.
+        "đúng, trích dẫn tài liệu năm sau":
+            "Doanh thu năm tài chính 2024 được ghi nhận như sau:\n\n"
+            "*   **Tổng doanh thu:** 391,04 tỷ USD (Nguồn: AAPL FY2025, Item 8).",
+    }
+    for why, answer in must_pass.items():
+        result = grade_numeric_strict(answer, exp, meta)
+        check(f"chặt cho ĐẠT: {why}", result["correct"] is True, result["reason"])
+
+    # Bắt được trên bộ câu khó: C3 viết sai bậc ở cả 3 lượt mà bộ chấm vẫn cho ĐẠT, vì số
+    # đầy đủ đúng nằm trong ngoặc ngay cạnh.
+    tsm = {"ticker": "TSM", "metric": "revenue", "fiscal_year": 2024}
+    check("chặt đánh trượt: SAI BẬC 1.000 lần ngay cạnh số đúng trong ngoặc",
+          grade_numeric_strict("**Năm 2024:**\n*   Doanh thu thuần: 2.894.307,70 tỷ TWD "
+                               "(2.894.307.700.000 TWD)", 2894307700000.0, tsm)["correct"] is False)
+    check("chặt cho ĐẠT: số đúng kèm số đầy đủ trong ngoặc (không phải sai bậc)",
+          grade_numeric_strict("**Năm 2024:**\n*   Doanh thu thuần: 2.894,31 tỷ TWD "
+                               "(2.894.307.700.000 TWD)", 2894307700000.0, tsm)["correct"] is True)
+    check("chặt cho ĐẠT: số nhỏ làm tròn đúng hai chữ số ('-0,27 tỷ' cho -267 triệu)",
+          grade_numeric_strict("Lợi nhuận sau thuế năm 2025: -0,27 tỷ USD.", -267000000.0,
+                               {"ticker": "INTC", "metric": "net_income",
+                                "fiscal_year": 2025})["correct"] is True)
+
+    check("thiếu năm/chỉ tiêu thì báo không chấm chặt được, không tự cho đúng/sai",
+          grade_numeric_strict("391,04 tỷ", exp, {})["applicable"] is False)
+
+
 def main() -> int:
     for group in (group_compact, group_direction, group_server, group_stream_rewrite,
-                  group_remote_access, group_configs):
+                  group_remote_access, group_configs, group_strict_grader):
         print("=" * 78)
         group()
         print()

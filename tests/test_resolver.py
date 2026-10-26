@@ -70,6 +70,11 @@ MUST_ACCEPT = [
     ("Alphabet", "GOOGL"), ("Google", "GOOGL"),           # qua bảng viết tắt
     ("TSMC", "TSM"), ("Taiwan Semiconductor", "TSM"),     # qua bảng viết tắt
     ("Tesla", "TSLA"), ("teslla", "TSLA"),                # gõ thừa một ký tự
+    # Hậu tố viết tắt có dấu chấm. "ASML Holding N.V" là tên ĐỒ THỊ CỦA HỆ THỐNG tự hiển
+    # thị, vậy mà từng bị từ chối là "không có trong dữ liệu SEC" — bắt được khi chạy bộ câu
+    # khó, câu ASML trượt ở mọi lượt, mọi cấu hình.
+    ("ASML Holding N.V", "ASML"), ("ASML Holding N.V.", "ASML"),
+    ("Koninklijke Philips N.V.", "PHG"), ("Banco Santander, S.A.", "SAN"),
     ("Coca Cola", "KO"),
     ("Walmart", "WMT"),
     ("Amazon", "AMZN"),

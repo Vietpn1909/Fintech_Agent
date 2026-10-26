@@ -70,9 +70,20 @@ def _fold(text: str) -> str:
 _PAREN_SPLIT = re.compile(r"[()\[\]]|\s+[–—]\s+")
 
 
+# Chữ viết tắt có dấu chấm: "N.V", "S.A.", "A.G.", "U.S." -> "NV", "SA", "AG", "US".
+_DOTTED_ABBR = re.compile(r"\b((?:[A-Za-z]\.){1,3}[A-Za-z])\.?(?![A-Za-z])")
+
+
 def _simplify(text: str) -> str:
+    # ⚠️ GỘP CHỮ VIẾT TẮT CÓ DẤU CHẤM TRƯỚC KHI BỎ HẬU TỐ. Bản trước tách "N.V" thành hai
+    # chữ "n v", nên nó không khớp mẫu hậu tố "nv" mà cũng không bị bỏ: "ASML Holding N.V"
+    # thành "asml n v" ≠ "asml", và bị từ chối là "không có trong dữ liệu SEC" — trong khi
+    # đó chính là TÊN MÀ ĐỒ THỊ CỦA HỆ THỐNG TỰ HIỂN THỊ, và số liệu ASML nằm sẵn trong kho.
+    # Bắt được khi chạy bộ câu khó: câu ASML trượt ở MỌI lượt, mọi cấu hình. Cùng lỗi với
+    # mọi tên có hậu tố viết tắt kiểu "S.A.", "A.G.", "P.L.C.".
+    text = _DOTTED_ABBR.sub(lambda m: m.group(1).replace(".", ""), text)
     text = _SUFFIX.sub("", _fold(text))
-    return re.sub(r"[^a-z0-9 ]", " ", text).strip()
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", text)).strip()
 
 
 def _head(simplified: str) -> str:

@@ -134,9 +134,10 @@ TOOL_SPECS = {
     "investment_suggestion": {
         "desc": ("Investment suggestion for VIETNAMESE listed companies: level 'Nên mua' "
                  "(buy) / 'Theo dõi' (watch) / 'Tránh' (avoid), from a published scorecard "
-                 "of 7 factor groups — growth, profitability with sector percentile, "
-                 "financial health, earnings quality, stability, US peers in the same "
-                 "industry, and world macro from FRED. Use for 'có nên đầu tư/mua X không', "
+                 "of 5 company factor groups — growth, profitability with sector "
+                 "percentile, financial health, earnings quality, stability — plus industry "
+                 "CONTEXT (US peers, world macro from FRED) that is shown but NOT scored. "
+                 "Use for 'có nên đầu tư/mua X không', "
                  "'nên đầu tư vào doanh nghiệp nào ngành Y', 'X có đáng mua không'. Pass "
                  "`company` for one firm OR `sector` (e.g. 'ngân hàng', 'bất động sản', "
                  "'Technology') to rank a whole sector. US companies are NOT rated. Repeat "
@@ -222,40 +223,70 @@ ROUTER_SCHEMA = {
     "required": ["reasoning", "calls"],
 }
 
-_TOOL_MENU = "\n".join(
-    f"- {name}({', '.join(f'{k}: {v}' for k, v in spec['args'].items())})\n    {spec['desc']}"
-    for name, spec in TOOL_SPECS.items()
-)
+def _menu(tools) -> str:
+    """Danh sách công cụ (tên, tham số, mô tả) đưa vào lời nhắc."""
+    return "\n".join(
+        f"- {name}({', '.join(f'{k}: {v}' for k, v in TOOL_SPECS[name]['args'].items())})\n"
+        f"    {TOOL_SPECS[name]['desc']}"
+        for name in tools
+    )
 
-ROUTER_PROMPT = f"""You are the routing brain of a financial analysis agent over SEC filings.
+
+_TOOL_MENU = _menu(TOOL_SPECS)
+
+# Luật định tuyến, mỗi luật gắn với các công cụ nó nhắc tới. Lời nhắc của một cấu hình đối
+# chứng chỉ chứa những luật có công cụ trong cấu hình đó — để giữa hai cấu hình, thứ DUY
+# NHẤT khác nhau là tập công cụ, không phải câu chữ của lời nhắc.
+_FINANCIAL_TOOLS = {"lookup_financials", "compare_financials", "screen_companies"}
+_ROUTING_RULES = [
+    ("- Question mentions a specific number, figure, revenue, profit, growth  -> lookup_financials",
+     {"lookup_financials"}),
+    ("- Question compares named companies                                     -> compare_financials",
+     {"compare_financials"}),
+    ("- Question asks \"which companies...\" with numeric criteria              -> screen_companies",
+     {"screen_companies"}),
+    ("- Question is about VIETNAMESE companies (Việt Nam, VN30, HOSE, HNX, UPCOM, or a\n"
+     "  Vietnamese company name) and asks \"which companies\"                   -> screen_companies\n"
+     "  with currency='VND'. Vietnamese figures are in dong, and the tool ranks ONE currency\n"
+     "  at a time — without currency='VND' the result contains no Vietnamese company at all.",
+     {"screen_companies"}),
+    ("- Question about strategy, risk, competition, management commentary     -> search_filings",
+     {"search_filings"}),
+    ("- Question asks how two things are connected, or asks about supply chain\n"
+     "  / competitors / partners as a network                                 -> graph_path or graph_neighbors",
+     {"graph_path", "graph_neighbors"}),
+    ("- A question can need SEVERAL tools. Issue them all at once.", None),
+    ("- Keep it to at most 3 calls per round.", None),
+    ("- search_filings: write the `query` in ENGLISH even when the user asks in Vietnamese —\n"
+     "  the filings and the embedding model are English. Pass `items` as strings like [\"1A\"].",
+     {"search_filings"}),
+]
+
+
+def _router_prompt(tools) -> str:
+    """Lời nhắc định tuyến cho một tập công cụ. Với ĐỦ công cụ, kết quả phải trùng từng
+    byte với lời nhắc cũ — có ca kiểm thử so với bản trong git."""
+    tools = set(tools)
+    rules = "\n".join(text for text, needs in _ROUTING_RULES
+                      if needs is None or needs & tools)
+    metrics = (f"Valid metric names for financial tools:\n{', '.join(METRIC_LABELS.keys())}\n\n"
+               if _FINANCIAL_TOOLS & tools else "")
+    return f"""You are the routing brain of a financial analysis agent over SEC filings.
 
 Your ONLY job is to choose which tools to call and with what arguments.
 You must NEVER answer from your own knowledge — you have no reliable memory of financial
 figures. Every fact must come from a tool.
 
 Available tools:
-{_TOOL_MENU}
+{_menu([t for t in TOOL_SPECS if t in tools])}
 
-Valid metric names for financial tools:
-{', '.join(METRIC_LABELS.keys())}
-
-Routing rules:
-- Question mentions a specific number, figure, revenue, profit, growth  -> lookup_financials
-- Question compares named companies                                     -> compare_financials
-- Question asks "which companies..." with numeric criteria              -> screen_companies
-- Question is about VIETNAMESE companies (Việt Nam, VN30, HOSE, HNX, UPCOM, or a
-  Vietnamese company name) and asks "which companies"                   -> screen_companies
-  with currency='VND'. Vietnamese figures are in dong, and the tool ranks ONE currency
-  at a time — without currency='VND' the result contains no Vietnamese company at all.
-- Question about strategy, risk, competition, management commentary     -> search_filings
-- Question asks how two things are connected, or asks about supply chain
-  / competitors / partners as a network                                 -> graph_path or graph_neighbors
-- A question can need SEVERAL tools. Issue them all at once.
-- Keep it to at most 3 calls per round.
-- search_filings: write the `query` in ENGLISH even when the user asks in Vietnamese —
-  the filings and the embedding model are English. Pass `items` as strings like ["1A"].
+{metrics}Routing rules:
+{rules}
 
 Output JSON only."""
+
+
+ROUTER_PROMPT = _router_prompt(TOOL_SPECS)
 
 REFLECT_SCHEMA = {
     "type": "object",
@@ -352,7 +383,17 @@ Quy tắc bắt buộc:
 #
 #     C1  LLM thuần          không công cụ nào, mô hình trả lời bằng hiểu biết của nó
 #     C2  RAG thuần          chỉ `search_filings` — không đồ thị, không tra số liệu
+#     C2b RAG + số liệu      văn bản + tra số liệu có cấu trúc — KHÔNG công cụ đồ thị
 #     C3  GraphRAG           đủ công cụ, lớp kiểm số CHỈ ĐO
+#
+# C2b sinh ra sau lần chạy đầu: C2 -> C3 tăng 37% -> 100%, nhưng bước nhảy đó đến chủ yếu
+# từ tra số liệu XBRL/VCI chứ không phải từ đồ thị — C2 tra số Việt Nam chỉ đúng 7% vì số
+# VCI không nằm trong văn bản nào. Không tách thì RQ1 ("đồ thị đóng góp bao nhiêu") đang đo
+# lẫn hai thứ. Giờ C2 -> C2b là phần của số liệu có cấu trúc, C2b -> C3 là phần của đồ thị.
+#
+# Lời nhắc định tuyến của MỌI cấu hình dựng từ cùng một khuôn (`_router_prompt`), chỉ bỏ
+# những luật nhắc tới công cụ không có — giữa hai cấu hình, thứ khác nhau duy nhất là tập
+# công cụ.
 #     C4  hệ đầy đủ          đủ công cụ, lớp kiểm số THỰC THI (viết lại + cảnh báo)
 #
 # ⚠️ MẶC ĐỊNH LÀ C4, VÀ C4 PHẢI GIỮ NGUYÊN TỪNG BYTE HÀNH VI CŨ. Nó dùng lại đúng các hằng
@@ -367,10 +408,17 @@ Quy tắc bắt buộc:
 # ⚠️ C2 VẪN CÓ BỘ ĐỊNH TUYẾN, chỉ bị giới hạn ở `search_filings`. Nhúng thẳng câu hỏi tiếng
 # Việt để tìm trong kho 10-K tiếng Anh thì C2 thua vì lệch ngôn ngữ chứ không phải vì thiếu
 # đồ thị — một đối chứng dựng sẵn để thua, và hội đồng sẽ chỉ ra ngay.
+# Công cụ đọc CẠNH của đồ thị tri thức / đồ thị sở hữu — thứ duy nhất C2b không có so với C3.
+GRAPH_TOOLS = frozenset({"graph_neighbors", "graph_path", "ownership_network",
+                         "company_brief", "peer_benchmark"})
 CONFIGS: Dict[str, Dict[str, Any]] = {
     "C1": {"tools": (), "verify": "measure", "label": "LLM thuần — không công cụ"},
     "C2": {"tools": ("search_filings",), "verify": "measure",
            "label": "RAG thuần — chỉ tìm kiếm văn bản"},
+    # Bỏ đúng những công cụ đọc CẠNH của đồ thị: duyệt / tìm đường / mạng lưới sở hữu, hồ
+    # sơ tự động (có mục quan hệ và sở hữu), so sánh ngành (dùng cạnh COMPETES_WITH).
+    "C2b": {"tools": tuple(t for t in TOOL_SPECS if t not in GRAPH_TOOLS), "verify": "measure",
+            "label": "RAG + số liệu có cấu trúc — không đồ thị"},
     "C3": {"tools": tuple(TOOL_SPECS), "verify": "measure",
            "label": "GraphRAG — lớp kiểm số chỉ đo"},
     "C4": {"tools": tuple(TOOL_SPECS), "verify": "enforce", "label": "Hệ đầy đủ"},
@@ -393,29 +441,10 @@ def _restricted_schema(base: Dict[str, Any], tools: tuple) -> Dict[str, Any]:
     return schema
 
 
-_RAG_MENU = "\n".join(
-    f"- {name}({', '.join(f'{k}: {v}' for k, v in TOOL_SPECS[name]['args'].items())})\n"
-    f"    {TOOL_SPECS[name]['desc']}"
-    for name in CONFIGS["C2"]["tools"]
-)
-
-# Lời nhắc định tuyến cho C2: cùng chỉ dẫn viết truy vấn như C4 (tiếng Anh, giữ nguyên tên
-# doanh nghiệp người dùng gõ), chỉ khác là chỉ có một công cụ.
-RAG_ROUTER_PROMPT = f"""You are the retrieval step of a question-answering system over annual reports.
-
-Your ONLY job is to call the search tool with good arguments.
-You must NEVER answer from your own knowledge. Every fact must come from the tool.
-
-Available tool:
-{_RAG_MENU}
-
-Rules:
-- Write the `query` in ENGLISH even when the user asks in Vietnamese — the filings and the
-  embedding model are English. Pass `items` as strings like ["1A"].
-- Copy company names exactly as the user wrote them into `companies`.
-- You may issue up to 3 searches with different queries.
-
-Output JSON only."""
+def _router_prompt_for(cfg: Dict[str, Any]) -> str:
+    """Lời nhắc định tuyến của một cấu hình. Đủ công cụ thì trả về ĐÚNG đối tượng
+    ROUTER_PROMPT (có ca kiểm thử so trùng đối tượng); thiếu thì dựng từ cùng khuôn."""
+    return ROUTER_PROMPT if _full_toolset(cfg) else _router_prompt(cfg["tools"])
 
 # Lời nhắc trả lời cho C1. KHÔNG dùng ANSWER_PROMPT: nó bảo mô hình "dựa HOÀN TOÀN vào dữ
 # liệu công cụ", nên khi không có công cụ mô hình chỉ từ chối — và C1 không đo được đúng
@@ -643,7 +672,7 @@ def node_route(state: AgentState) -> AgentState:
     full = _full_toolset(cfg)
     result = chat_json(
         [
-            {"role": "system", "content": ROUTER_PROMPT if full else RAG_ROUTER_PROMPT},
+            {"role": "system", "content": _router_prompt_for(cfg)},
             {"role": "user", "content": _routing_input(state)},
         ],
         json_schema=ROUTER_SCHEMA if full else _restricted_schema(ROUTER_SCHEMA, cfg["tools"]),
@@ -858,7 +887,7 @@ def node_reflect(state: AgentState) -> AgentState:
                 "Decide whether the tool results are enough to answer the question. "
                 "If not, propose at most 2 more tool calls. Be strict: if the data is "
                 "already there, say sufficient=true. Do not loop for polish.\n\n"
-                f"Available tools:\n{_TOOL_MENU if full else _RAG_MENU}"},
+                f"Available tools:\n{_TOOL_MENU if full else _menu(cfg['tools'])}"},
             {"role": "user", "content":
                 f"Question: {state['question']}\n\n"
                 f"Tool results so far:\n{_truncate(state.get('observations', []), 5000)}"},

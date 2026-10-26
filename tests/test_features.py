@@ -455,11 +455,27 @@ def group_6() -> None:
     check("đang lỗ năm gần nhất thì KHÔNG BAO GIỜ được 'Nên mua'",
           r["muc"] != "Nên mua", f"{r['muc']} {r['diem_tong']}")
 
-    # Nhóm thiếu dữ liệu có trọng số 0, KHÔNG được tính như 50 trung tính
+    # ⚠️ Vĩ mô và doanh nghiệp Mỹ cùng ngành là BỐI CẢNH, không tính vào điểm. Hai nhóm này
+    # giống hệt nhau cho mọi doanh nghiệp trong một ngành — tính vào điểm thì một đợt FRED
+    # cập nhật đẩy cả ngành qua ngưỡng mà không doanh nghiệp nào thay đổi gì (đo thật: ngân
+    # hàng "Nên mua" từ 7 lên 10 khi điểm vĩ mô +20).
+    cold, hot = _ctx(), _ctx()
+    cold["macro"]["diem"] = cold["global"]["diem"] = 0.0
+    hot["macro"]["diem"] = hot["global"]["diem"] = 100.0
+    r_cold = advisor.score_company(_fake_company(strong), cold)
+    r_hot = advisor.score_company(_fake_company(strong), hot)
+    check("vĩ mô / ngành Mỹ từ 0 lên 100: điểm tổng và mức KHÔNG đổi",
+          r_cold["diem_tong"] == r_hot["diem_tong"] and r_cold["muc"] == r_hot["muc"],
+          f"{r_cold['diem_tong']} {r_cold['muc']} / {r_hot['diem_tong']} {r_hot['muc']}")
+    check("bối cảnh ngành vẫn hiển thị, kèm đánh giá bằng lời",
+          r_hot["boi_canh"]["vi_mo"]["danh_gia"] == "thuận lợi"
+          and r_cold["boi_canh"]["vi_mo"]["danh_gia"] == "bất lợi"
+          and "vi_mo" not in r_hot["nhom"])
+
+    # Nhóm thiếu dữ liệu bị LOẠI, KHÔNG được tính như 50 trung tính
     r = advisor.score_company(_fake_company(strong), _ctx(macro_ok=False, global_ok=False))
-    check("nhóm thiếu dữ liệu có trọng số thực bằng 0",
-          r["nhom"]["vi_mo"]["trong_so_thuc"] == 0.0
-          and r["nhom"]["nganh_toan_cau"]["trong_so_thuc"] == 0.0)
+    check("thiếu bối cảnh ngành thì nói rõ là không có, không giả làm trung tính",
+          r["boi_canh"]["vi_mo"]["status"] != "ok" and r["boi_canh"]["vi_mo"]["diem"] is None)
     expected = sum(g["diem"] * advisor.WEIGHTS[k] for k, g in r["nhom"].items()
                    if g["status"] == "ok") / sum(advisor.WEIGHTS[k] for k, g in r["nhom"].items()
                                                   if g["status"] == "ok")
@@ -494,6 +510,20 @@ def group_6() -> None:
     check("tên ngành tiếng Việt được hiểu", advisor.normalize_sector("ngân hàng") == "Banks"
           and advisor.normalize_sector("Bất động sản") == "Real Estate"
           and advisor.normalize_sector("không có ngành này") is None)
+
+    # Doanh nghiệp quá nhỏ: hỏi riêng một mã cũng KHÔNG gắn mức — cùng luật với chế độ
+    # xếp hạng ngành. Điểm từng nhóm vẫn giữ để người đọc tham khảo.
+    tiny = advisor._apply_size_floor({"status": "ok", "muc": "Nên mua", "diem_tong": 82.0,
+                                      "doanh_thu_gan_nhat": 120e9, "ly_do_khong_xep_muc": [],
+                                      "nhom": {"tang_truong": {"diem": 90}}})
+    check("doanh nghiệp dưới 500 tỷ: không gắn mức, nêu rõ lý do quy mô",
+          tiny["muc"] is None and tiny["status"] == "khong_xep_muc"
+          and any("dưới ngưỡng" in x for x in tiny["ly_do_khong_xep_muc"]))
+    check("doanh nghiệp dưới 500 tỷ: điểm từng nhóm vẫn giữ để tham khảo",
+          tiny["diem_tong"] == 82.0 and tiny["nhom"])
+    big = advisor._apply_size_floor({"status": "ok", "muc": "Nên mua",
+                                     "doanh_thu_gan_nhat": 70e12})
+    check("doanh nghiệp đủ quy mô: giữ nguyên mức", big["muc"] == "Nên mua")
 
 
 # ======================================================================================

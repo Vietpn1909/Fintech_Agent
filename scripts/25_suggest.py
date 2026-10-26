@@ -65,8 +65,16 @@ def render_one(r: Dict[str, Any]) -> str:
                    f"{g['trong_so_thuc']:g}% |")
     out.append("")
 
+    # Bối cảnh ngành: vĩ mô và doanh nghiệp Mỹ cùng ngành — KHÔNG tính vào điểm (xem
+    # WEIGHTS trong src/agent/advisor.py), nên để bảng riêng, không cột trọng số.
+    out += ["## Bối cảnh ngành (không tính vào điểm)", "", "| Bối cảnh | Điểm | Đánh giá |",
+            "|---|---:|---|"]
+    for g in r.get("boi_canh", {}).values():
+        out.append(f"| {g['ten']} | {_fmt(g['diem'])} | {g.get('danh_gia') or 'không có dữ liệu'} |")
+    out.append("")
+
     out += ["## Chi tiết", ""]
-    for g in r["nhom"].values():
+    for g in list(r["nhom"].values()) + list(r.get("boi_canh", {}).values()):
         if g["status"] != "ok":
             out.append(f"**{g['ten']}** — *không tính được: {g.get('ly_do', '')}*")
             out.append("")

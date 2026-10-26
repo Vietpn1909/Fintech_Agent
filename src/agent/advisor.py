@@ -12,15 +12,18 @@ trọng số công bố ở `WEIGHTS`, ngưỡng công bố ở `LEVELS`. LLM ch
 viết thành lời, và lời ấy vẫn qua lớp đối chiếu số. Người đọc không đồng ý với phương
 pháp thì thấy ngay chỗ để không đồng ý — thay vì phải tin một con số do mô hình "cảm thấy".
 
-BẢY NHÓM YẾU TỐ
+NĂM NHÓM TÍNH ĐIỂM (của chính doanh nghiệp)
 
     tăng trưởng           CAGR doanh thu, CAGR lợi nhuận                         20
     sinh lời              ROE, biên ròng — kèm PHÂN VỊ TRONG NGÀNH               20
     sức khỏe tài chính    nợ phải trả/vốn chủ, tiền mặt/tổng tài sản             15
     chất lượng lợi nhuận  dòng tiền kinh doanh/lợi nhuận, lợi nhuận cốt lõi      10
     ổn định               số năm lỗ, biến động biên lợi nhuận                    10
-    ngành toàn cầu        doanh nghiệp Mỹ cùng ngành (global_industry.py)        10
-    vĩ mô thế giới        chỉ số FRED qua bảng độ nhạy ngành (macro.py)          15
+
+HAI NHÓM BỐI CẢNH NGÀNH (hiển thị, KHÔNG tính điểm — xem chú thích ở WEIGHTS)
+
+    ngành toàn cầu        doanh nghiệp Mỹ cùng ngành (global_industry.py)
+    vĩ mô thế giới        chỉ số FRED qua bảng độ nhạy ngành (macro.py)
 
 ⚠️ NGÂN HÀNG VÀ BẢO HIỂM CHẤM BẰNG BẢNG RIÊNG
 
@@ -40,8 +43,8 @@ một lời đoán mang nhãn "Nên mua" là thứ nguy hiểm nhất hệ thố
 ⚠️ HAI CHỐT CHẶN CỨNG
 
 Doanh nghiệp LỖ năm gần nhất hoặc VỐN CHỦ ÂM thì không bao giờ được "Nên mua", dù điểm
-tổng cao tới đâu. Không có chốt này thì một doanh nghiệp đang lỗ trong một ngành được vĩ
-mô thuận lợi vẫn có thể leo lên "Nên mua" nhờ hai nhóm ngoại cảnh.
+tổng cao tới đâu. Từ khi vĩ mô và ngành Mỹ thôi tính vào điểm, điểm tổng tự nó đã khắt khe
+với doanh nghiệp lỗ — chốt chặn còn lại là lưới an toàn cuối cùng.
 """
 
 from __future__ import annotations
@@ -55,15 +58,28 @@ from src.agent.tools import _resolution_failure, _resolve, graph
 
 DISCLAIMER = (
     "⚠️ Đây là gợi ý do AI đưa ra, cần cân nhắc kỹ trước khi thực hiện theo. "
-    "Mức \"Nên mua / Theo dõi / Tránh\" dựa trên báo cáo tài chính năm, tình hình doanh "
-    "nghiệp Mỹ cùng ngành và chỉ số vĩ mô thế giới — KHÔNG dựa trên giá cổ phiếu hiện "
-    "tại: một doanh nghiệp tốt vẫn có thể là khoản đầu tư tệ nếu giá đã quá cao."
+    "Mức \"Nên mua / Theo dõi / Tránh\" dựa trên báo cáo tài chính năm của chính doanh "
+    "nghiệp; vĩ mô thế giới và doanh nghiệp Mỹ cùng ngành chỉ là bối cảnh tham khảo — "
+    "KHÔNG dựa trên giá cổ phiếu hiện tại: một doanh nghiệp tốt vẫn có thể là khoản đầu "
+    "tư tệ nếu giá đã quá cao."
 )
 
+# ⚠️ CHỈ NĂM NHÓM CỦA CHÍNH DOANH NGHIỆP ĐƯỢC TÍNH VÀO ĐIỂM VÀ MỨC.
+#
+# Bản trước cộng cả vĩ mô thế giới (15) và doanh nghiệp Mỹ cùng ngành (10) vào điểm tổng.
+# Hai nhóm đó GIỐNG HỆT nhau cho mọi doanh nghiệp trong một ngành — cả 28 ngân hàng cùng
+# nhận vĩ mô 38 điểm, ngành Mỹ 81,1 điểm — nên chúng không đổi thứ hạng trong ngành, nhưng
+# kéo cả ngành qua ngưỡng cùng lúc. Mô phỏng trên dữ liệu thật: điểm vĩ mô +20 sau một đợt
+# FRED cập nhật thì ngân hàng "Nên mua" từ 7 lên 10, trong khi không ngân hàng nào thay đổi
+# gì trong kinh doanh. Với backtest (điểm năm N có dự báo kết quả năm N+1 không), phần đó
+# là nhiễu chung của cả ngành.
+#
+# Nay hai nhóm ấy là BỐI CẢNH NGÀNH: vẫn tính, vẫn hiển thị (thuận lợi / bất lợi), nhưng
+# không cộng vào điểm. Mức gợi ý phản ánh đúng chất lượng của chính doanh nghiệp.
 WEIGHTS: Dict[str, float] = {
-    "tang_truong": 20, "sinh_loi": 20, "suc_khoe": 15, "chat_luong_ln": 10,
-    "on_dinh": 10, "nganh_toan_cau": 10, "vi_mo": 15,
+    "tang_truong": 20, "sinh_loi": 20, "suc_khoe": 15, "chat_luong_ln": 10, "on_dinh": 10,
 }
+CONTEXT_GROUPS = ("nganh_toan_cau", "vi_mo")
 GROUP_NAME = {
     "tang_truong": "Tăng trưởng", "sinh_loi": "Sinh lời", "suc_khoe": "Sức khỏe tài chính",
     "chat_luong_ln": "Chất lượng lợi nhuận", "on_dinh": "Ổn định",
@@ -342,11 +358,16 @@ def _stability(years: List[Dict[str, Any]]) -> Dict[str, Any]:
     return _group(items)
 
 
-def _external(result: Dict[str, Any], label: str) -> Dict[str, Any]:
+def _context(result: Dict[str, Any], label: str) -> Dict[str, Any]:
+    """Một nhóm bối cảnh ngành (vĩ mô, doanh nghiệp Mỹ cùng ngành) — hiển thị, không tính
+    vào điểm. Đánh giá bằng lời để người đọc không đem cộng nó với điểm doanh nghiệp."""
     if result.get("status") != "ok":
-        return {"status": "thieu_du_lieu", "diem": None, "chi_tiet": result,
+        return {"status": "thieu_du_lieu", "diem": None, "danh_gia": None, "chi_tiet": result,
                 "ly_do": result.get("ly_do", label + " không tính được")}
-    return {"status": "ok", "diem": result["diem"], "chi_tiet": result}
+    score = result["diem"]
+    verdict = "thuận lợi" if score >= 60 else ("bất lợi" if score <= 40 else "trung tính")
+    return {"status": "ok", "diem": score, "danh_gia": verdict, "chi_tiet": result,
+            "ghi_chu": "Bối cảnh chung của cả ngành — KHÔNG tính vào điểm và mức gợi ý."}
 
 
 # ----------------------------------------------------------------------- chấm điểm
@@ -368,9 +389,13 @@ def score_company(company: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any
         "sinh_loi": _profitability(last, profile, ctx),
         "suc_khoe": _health(last, profile),
         "on_dinh": _stability(years),
-        "nganh_toan_cau": _external(ctx["global"], "tín hiệu ngành toàn cầu"),
-        "vi_mo": _external(ctx["macro"], "vĩ mô"),
     }
+    # Bối cảnh ngành — KHÔNG cộng vào điểm, xem chú thích ở WEIGHTS.
+    context = {key: _context(ext, label) for key, ext, label in (
+        ("nganh_toan_cau", ctx["global"], "tín hiệu ngành toàn cầu"),
+        ("vi_mo", ctx["macro"], "vĩ mô"))}
+    for key, g in context.items():
+        g["ten"] = GROUP_NAME[key]
     if "chat_luong_ln" not in excluded:
         groups["chat_luong_ln"] = _earnings_quality(years)
 
@@ -421,6 +446,7 @@ def score_company(company: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any
         "chot_chan": (f"Điểm đủ mức 'Nên mua' nhưng bị hạ xuống 'Theo dõi' vì: "
                       f"{', '.join(caps)}.") if caps else None,
         "nhom": groups,
+        "boi_canh": context,
         "diem_manh": [GROUP_NAME[k] for k, g in ranked[:2] if g["diem"] >= 60],
         "diem_yeu": [GROUP_NAME[k] for k, g in ranked[-2:] if g["diem"] < 45],
         "doanh_thu_gan_nhat": last.get("revenue"),
@@ -440,6 +466,9 @@ def _not_considered(result: Optional[Dict[str, Any]] = None) -> List[str]:
         for key, g in result.get("nhom", {}).items():
             if g.get("status") != "ok":
                 out.append(f"Nhóm '{GROUP_NAME[key]}' không tính được: {g.get('ly_do', '')}")
+        for key, g in result.get("boi_canh", {}).items():
+            if g.get("status") != "ok":
+                out.append(f"Bối cảnh '{GROUP_NAME[key]}' không có: {g.get('ly_do', '')}")
         excluded = PROFILE_EXCLUDED.get(result.get("ho_so_cham", "thuong"), set())
         for key in excluded:
             out.append(f"Nhóm '{GROUP_NAME[key]}' không áp dụng cho ngành này theo thiết kế.")
@@ -449,6 +478,7 @@ def _not_considered(result: Optional[Dict[str, Any]] = None) -> List[str]:
 def _methodology() -> Dict[str, Any]:
     return {
         "trong_so": {GROUP_NAME[k]: w for k, w in WEIGHTS.items()},
+        "boi_canh_khong_tinh_diem": [GROUP_NAME[k] for k in CONTEXT_GROUPS],
         "nguong": {name: floor for floor, name in LEVELS},
         "chot_chan": "Lỗ năm gần nhất hoặc vốn chủ âm thì không bao giờ 'Nên mua'.",
         "do_phu_toi_thieu_pct": MIN_COVERAGE * 100,
@@ -489,10 +519,34 @@ def assess(company: str) -> Dict[str, Any]:
         return {"status": "no_data", "ticker": ticker, "company": best["name"],
                 "canh_bao": DISCLAIMER}
 
-    result = score_company(companies[ticker], ctx)
+    result = _apply_size_floor(score_company(companies[ticker], ctx))
     result["canh_bao"] = DISCLAIMER
     result["chua_xet"] = _not_considered(result)
     result["phuong_phap"] = _methodology()
+    return result
+
+
+def _apply_size_floor(result: Dict[str, Any],
+                      min_revenue: float = DEFAULT_MIN_REVENUE) -> Dict[str, Any]:
+    """Doanh nghiệp doanh thu dưới ngưỡng: vẫn hiện điểm từng nhóm, KHÔNG gắn mức.
+
+    ⚠️ HAI CHẾ ĐỘ PHẢI CÙNG MỘT LUẬT. Chế độ xếp hạng ngành (`suggest`) vốn đã bỏ doanh
+    nghiệp doanh thu dưới 500 tỷ đồng — không có dữ liệu thanh khoản, quy mô là chỉ dấu
+    thay thế. Nhưng hỏi riêng một mã thì bản trước vẫn chấm và gắn mức đầy đủ, nên một mã
+    UPCOM siêu nhỏ có tỷ lệ đẹp nhận "Nên mua" khi hỏi riêng trong khi không hề có mặt
+    trong danh sách của chính ngành nó.
+    """
+    revenue = result.get("doanh_thu_gan_nhat")
+    if revenue is None or revenue >= min_revenue:
+        return result
+    reason = (f"Doanh thu năm gần nhất {revenue / 1e9:,.0f} tỷ đồng, dưới ngưỡng "
+              f"{min_revenue / 1e9:,.0f} tỷ đồng. Hệ thống không có dữ liệu thanh khoản nên "
+              "không xếp mức cho doanh nghiệp quy mô quá nhỏ — điểm từng nhóm vẫn được nêu "
+              "để tham khảo.")
+    result["ly_do_khong_xep_muc"] = list(result.get("ly_do_khong_xep_muc") or []) + [reason]
+    result["muc"] = None
+    result["chot_chan"] = None
+    result["status"] = "khong_xep_muc"
     return result
 
 

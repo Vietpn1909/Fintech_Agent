@@ -51,6 +51,7 @@ Một cảnh báo sai làm người dùng mất tin vào cả những cảnh bá
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from typing import Any, Dict, Iterator, List, NamedTuple, Optional, Set, Tuple
 
 from src.ingest.xbrl import METRIC_LABELS
@@ -387,8 +388,46 @@ _PHRASE_RE = [(re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)"), keys)
               for p, keys in _METRIC_PHRASES]
 
 
+# ⚠️ NĂM TRONG TRÍCH DẪN NGUỒN LÀ NĂM CỦA TÀI LIỆU, KHÔNG PHẢI NĂM CỦA CON SỐ.
+#
+# "Doanh thu năm tài chính 2024: 60,92 tỷ USD (Nguồn: NVDA FY2025, Item 15)" — báo cáo
+# 10-K năm 2025 có trình bày số năm 2024 để so sánh, nên câu này ĐÚNG. Đọc "FY2025" như năm
+# của con số thì nó bị coi là gán nhầm năm. Bắt được khi chấm lại thực nghiệm đối chứng:
+# ba câu trả lời đúng của cấu hình RAG thuần bị chấm trượt vì đúng lý do này.
+#
+# Chỉ bỏ những đoạn CHẮC CHẮN là trích dẫn: ngoặc có dấu hiệu nguồn (Nguồn:, Item, trang,
+# BCTN, 10-K, bản khai…), và cụm "MÃ FY2025, Item 7". "(FY2024)" đứng một mình thì GIỮ —
+# đó là cách mô hình hay ghi năm của chính con số.
+_CITATIONS = [
+    re.compile(r"\([^()]*\b(?:nguồn|source|item|trang|page|bctn|10-k|20-f|bản khai|"
+               r"báo cáo thường niên|annual report)\b[^()]*\)", re.I),
+    re.compile(r"\b[A-Z]{1,6}(?:\.VN)?\s+FY\s?\d{4}\s*,?\s*Item\s*[\w.]+", re.I),
+    re.compile(r"\bFY\s?\d{4}\s*,\s*Item\s*[\w.]+", re.I),
+]
+
+
+def _strip_citations(text: str) -> str:
+    for pattern in _CITATIONS:
+        text = pattern.sub(" ", text)
+    return text
+
+
+@lru_cache(maxsize=64)
+def _mask_citations(text: str) -> str:
+    """Thay mọi trích dẫn bằng khoảng trắng CÙNG ĐỘ DÀI — vị trí ký tự giữ nguyên.
+
+    Phải che trên TOÀN văn bản trước khi cắt câu / mệnh đề: trích dẫn "(Nguồn: NVDA
+    FY2025, Item 15)" có dấu ", " ở giữa, nên cắt mệnh đề trước thì mỗi mệnh đề chỉ còn
+    nửa trích dẫn, mất dấu ngoặc đóng, và mẫu nhận diện trích dẫn không còn khớp.
+    """
+    for pattern in _CITATIONS:
+        text = pattern.sub(lambda m: " " * len(m.group()), text)
+    return text
+
+
 def _years_in(text: str) -> Set[int]:
     out = set()
+    text = _strip_citations(text)
     for m in _YEAR_IN_TEXT.finditer(text):
         if _scale_after(text, m.end()) is None:      # "2024 tỷ" là số tiền, không phải năm
             out.add(int(m.group(1)))
@@ -858,7 +897,10 @@ def _claim_context(text: str, start: int, end: int, cells: List[_Cell],
         c_low, c_high = _clause_bounds(text, start, low, high)
         clause = text[c_low:start] + " " + text[end:c_high]
         sentence = text[low:start] + " " + text[end:high]
-        years = _years_in(clause) or _years_in(sentence)
+        # Năm đọc trên bản ĐÃ CHE trích dẫn — xem `_mask_citations`.
+        masked = _mask_citations(text)
+        years = (_years_in(masked[c_low:start] + " " + masked[end:c_high])
+                 or _years_in(masked[low:start] + " " + masked[end:high]))
         metrics = _metrics_in(clause) or _metrics_in(sentence)
         entities, entity_text = set(), ""
         if lexicon:
@@ -949,9 +991,18 @@ def check_answer(answer: str, observations: Any, question: str = "") -> Dict[str
     facts = source_facts(observations)
     facts += [Fact(abs(v), 0, None, None) for v, _t in numbers_in(question)]
 
-    def matching(magnitude: float) -> List[Fact]:
+    def matching(magnitude: float, unit: float = 0.0) -> List[Fact]:
+        """Giá trị nguồn khớp `magnitude`, với sai số = max(1%, NỬA đơn vị chữ số cuối).
+
+        ⚠️ Nửa đơn vị là phần làm tròn mà chính con số tự khai. Đo thật trên bộ câu khó:
+        lợi nhuận Intel -267 triệu USD được viết "-0,27 tỷ USD" — đúng quy ước làm tròn
+        hai chữ số mà lời nhắc yêu cầu, nhưng lệch 1,1%, vượt sai số 1% — và bị báo là
+        số không có nguồn, buộc viết lại một câu trả lời đúng. Viết "0,27 tỷ" chỉ khẳng
+        định chính xác tới ±0,005 tỷ, nên −267 triệu là khớp.
+        """
         return [f for f in facts
-                if abs(magnitude - f.magnitude) <= TOLERANCE * max(f.magnitude, 1.0)]
+                if abs(magnitude - f.magnitude)
+                <= max(TOLERANCE * max(f.magnitude, 1.0), 0.5 * unit)]
 
     def signs_of(magnitude: float) -> Optional[Set[int]]:
         """Dấu của mọi giá trị nguồn khớp độ lớn này. None nghĩa là không khớp gì."""
@@ -1005,7 +1056,7 @@ def check_answer(answer: str, observations: Any, question: str = "") -> Dict[str
                                  "tight": [], "magnitude": abs(reading)}
             )
             occ["readings"].add(reading)
-            loose = matching(abs(reading))
+            loose = matching(abs(reading), unit)
             occ["facts"].extend(loose)
             # ⚠️ KHỚP THEO ĐÚNG ĐỘ CHÍNH XÁC CỦA CON SỐ ĐƯỢC VIẾT. Sai số 1% đủ để chấp nhận
             # một con số làm tròn, nhưng quá rộng để phân biệt hai giá trị nguồn gần nhau:
