@@ -1437,7 +1437,9 @@ dữ liệu bị sửa sai — nhưng **không chống được hỏng ổ đĩa
 ## Thực nghiệm đối chứng C1–C4
 
 Năm cấu hình chạy trên cùng bộ câu hỏi, cùng bộ chấm (`--config`, mặc định C4). Kết quả
-mỗi cấu hình lưu một tệp riêng `data/processed/eval_results_<C>.json`:
+mỗi cấu hình lưu một tệp riêng `data/processed/eval_results_<C>.json`. Các đợt dùng để báo
+cáo được chép, chấm lại và chụp kèm bộ đề vào [`experiments/`](experiments/) (xem
+`scripts/08b_regrade.py`), nên mọi bảng dưới đây kiểm lại được từ câu trả lời gốc.
 
 | Cấu hình | Công cụ | Lớp kiểm số | So với cấu hình liền trước, đo phần đóng góp của |
 |---|---|---|---|
@@ -1503,7 +1505,9 @@ trượt câu đúng viết dạng bảng có bậc "(tỷ USD)" ở tiêu đề
 báo cáo.
 
 Chấm lại lượt chạy đầu: C3/C4 vẫn 56/56, nghĩa là các câu trả lời đúng thật chứ không nhờ
-chấm lỏng. C1 mất một câu: mô hình nói rõ đó là số năm 2023 khi được hỏi năm 2024. Bản đầu
+chấm lỏng. Các cấu hình yếu hơn mất 4 câu, cả 4 đều sai thật: C1 nói rõ đó là số năm 2023
+khi được hỏi năm 2024, C1 viết doanh thu Hòa Phát "120,00 tỷ USD" cho 120 nghìn tỷ VND, C2
+và C2b viết số gấp 1.000 lần (Alphabet "595.281 bilhões", TSMC "2.894.307,70 tỷ TWD"). Bản đầu
 của bộ chấm chặt từng đánh trượt nhầm 3 câu đúng của C2, vì đọc năm trong trích dẫn nguồn
 "(Nguồn: NVDA FY2025, Item 15)" như năm của con số. Đã sửa ở gốc, nên lớp đối chiếu số cũng
 được hưởng.
@@ -1514,17 +1518,20 @@ số ở xa, phần trăm nhiều chữ số thập phân) đã được vá b�
 
 ### Kết quả lần chạy đầu (bản đo ngày 09/10/2026, một mô hình, chạy local)
 
+Câu trả lời, bộ đề và bảng tóm tắt đầy đủ: [`experiments/2026-10-09_C1-C4/`](experiments/2026-10-09_C1-C4/).
+
 **Bộ đánh giá chính, 56 câu tra số (chấm chặt):**
 
 | | C1 | C2 | C2b | C3 | C4 |
 |---|---:|---:|---:|---:|---:|
-| Tra số Mỹ (26) | 4 | 17 | **26** | 26 | 26 |
-| Tra số Việt Nam (30) | 3 | 2 | **30** | 30 | 30 |
+| Tra số Mỹ (26) | 4 | 16 | **25** | 26 | 26 |
+| Tra số Việt Nam (30) | 1 | 2 | **30** | 30 | 30 |
 | Câu bắc cầu (3), recall thực thể | 100%* | 78% | 78% | **100%** | 100% |
 
-Toàn bộ bước nhảy độ chính xác số liệu đến từ số liệu có cấu trúc (C2 → C2b), không phải từ
-đồ thị. Đồ thị chỉ tạo khác biệt ở câu bắc cầu (C2b → C3), và nhóm này mới có 3 câu, chưa đủ
-để kết luận.
+Gần như toàn bộ bước nhảy độ chính xác số liệu đến từ số liệu có cấu trúc (C2 → C2b), không
+phải từ đồ thị. Câu duy nhất C2b trượt là lỗi sai bậc (TSMC gấp 1.000 lần), không phải thiếu
+dữ liệu. Đồ thị chỉ tạo khác biệt rõ ở câu bắc cầu (C2b → C3), và nhóm này mới có 3 câu,
+chưa đủ để kết luận.
 
 \* C1 đạt 100% ở câu bắc cầu vì thước đo chỉ kiểm câu trả lời có nhắc đủ tên doanh nghiệp,
 và mô hình tự nêu tên NVIDIA, TSMC… từ hiểu biết sẵn có. Đây là giới hạn của thước đo

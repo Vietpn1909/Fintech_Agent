@@ -1,0 +1,2530 @@
+[
+ {
+  "qid": "hard_years_AAPL",
+  "category": "nhieu_nam",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Apple Inc. từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AAPL"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 416161000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 112010000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 391035000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 93736000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 383285000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 96995000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_MSFT",
+  "category": "nhieu_nam",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Microsoft Corporation từ năm 2024 đến năm 2026 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "MSFT"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2026,
+     "value": 331839000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2026,
+     "value": 133749000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 281724000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 101832000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 245122000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 88136000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_NVDA",
+  "category": "nhieu_nam",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của NVIDIA Corporation từ năm 2024 đến năm 2026 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "NVDA"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2026,
+     "value": 215938000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "NVIDIA Corporation",
+      "NVDA",
+      "NVIDIA Corporation"
+     ]
+    },
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2026,
+     "value": 120067000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "NVIDIA Corporation",
+      "NVDA",
+      "NVIDIA Corporation"
+     ]
+    },
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 130497000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "NVIDIA Corporation",
+      "NVDA",
+      "NVIDIA Corporation"
+     ]
+    },
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 72880000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "NVIDIA Corporation",
+      "NVDA",
+      "NVIDIA Corporation"
+     ]
+    },
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 60922000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "NVIDIA Corporation",
+      "NVDA",
+      "NVIDIA Corporation"
+     ]
+    },
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 29760000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "NVIDIA Corporation",
+      "NVDA",
+      "NVIDIA Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_GOOGL",
+  "category": "nhieu_nam",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Alphabet Inc. từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "GOOGL"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 402836000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Alphabet Inc.",
+      "GOOGL",
+      "Alphabet Inc."
+     ]
+    },
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 132170000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Alphabet Inc.",
+      "GOOGL",
+      "Alphabet Inc."
+     ]
+    },
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 350018000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Alphabet Inc.",
+      "GOOGL",
+      "Alphabet Inc."
+     ]
+    },
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 100118000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Alphabet Inc.",
+      "GOOGL",
+      "Alphabet Inc."
+     ]
+    },
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 307394000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Alphabet Inc.",
+      "GOOGL",
+      "Alphabet Inc."
+     ]
+    },
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 73795000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Alphabet Inc.",
+      "GOOGL",
+      "Alphabet Inc."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_AMZN",
+  "category": "nhieu_nam",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Amazon.com, Inc. từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AMZN"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 716924000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 77670000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 637959000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 59248000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 574785000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 30425000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_META",
+  "category": "nhieu_nam",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Meta Platforms, Inc. từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "META"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "META",
+     "company": "Meta Platforms, Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 200966000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Meta Platforms, Inc.",
+      "META",
+      "Meta Platforms, Inc."
+     ]
+    },
+    {
+     "ticker": "META",
+     "company": "Meta Platforms, Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 60458000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Meta Platforms, Inc.",
+      "META",
+      "Meta Platforms, Inc."
+     ]
+    },
+    {
+     "ticker": "META",
+     "company": "Meta Platforms, Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 164501000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Meta Platforms, Inc.",
+      "META",
+      "Meta Platforms, Inc."
+     ]
+    },
+    {
+     "ticker": "META",
+     "company": "Meta Platforms, Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 62360000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Meta Platforms, Inc.",
+      "META",
+      "Meta Platforms, Inc."
+     ]
+    },
+    {
+     "ticker": "META",
+     "company": "Meta Platforms, Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 134902000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Meta Platforms, Inc.",
+      "META",
+      "Meta Platforms, Inc."
+     ]
+    },
+    {
+     "ticker": "META",
+     "company": "Meta Platforms, Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 39098000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Meta Platforms, Inc.",
+      "META",
+      "Meta Platforms, Inc."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_INTC",
+  "category": "nhieu_nam",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Intel Corporation từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "INTC"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 52853000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Intel Corporation",
+      "INTC",
+      "Intel Corporation"
+     ]
+    },
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": -267000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Intel Corporation",
+      "INTC",
+      "Intel Corporation"
+     ]
+    },
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 53101000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Intel Corporation",
+      "INTC",
+      "Intel Corporation"
+     ]
+    },
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": -18756000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Intel Corporation",
+      "INTC",
+      "Intel Corporation"
+     ]
+    },
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 54228000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Intel Corporation",
+      "INTC",
+      "Intel Corporation"
+     ]
+    },
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 1689000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Intel Corporation",
+      "INTC",
+      "Intel Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_AVGO",
+  "category": "nhieu_nam",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Broadcom Inc. từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AVGO"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "AVGO",
+     "company": "Broadcom Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 63887000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Broadcom Inc.",
+      "AVGO",
+      "Broadcom Inc."
+     ]
+    },
+    {
+     "ticker": "AVGO",
+     "company": "Broadcom Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 23126000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Broadcom Inc.",
+      "AVGO",
+      "Broadcom Inc."
+     ]
+    },
+    {
+     "ticker": "AVGO",
+     "company": "Broadcom Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 51574000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Broadcom Inc.",
+      "AVGO",
+      "Broadcom Inc."
+     ]
+    },
+    {
+     "ticker": "AVGO",
+     "company": "Broadcom Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 5895000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Broadcom Inc.",
+      "AVGO",
+      "Broadcom Inc."
+     ]
+    },
+    {
+     "ticker": "AVGO",
+     "company": "Broadcom Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 35819000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Broadcom Inc.",
+      "AVGO",
+      "Broadcom Inc."
+     ]
+    },
+    {
+     "ticker": "AVGO",
+     "company": "Broadcom Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 14082000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Broadcom Inc.",
+      "AVGO",
+      "Broadcom Inc."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_FPT",
+  "category": "nhieu_nam_vn",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của FPT từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "FPT"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 70112825100710.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 9376127629501.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 62848794351367.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 7856767812178.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 52617900827385.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 6465190432622.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_VNM",
+  "category": "nhieu_nam_vn",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Vinamilk từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "VNM"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 63645886756227.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 9410201646692.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 61782609528445.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 9392310356250.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 60368915511505.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 8873812416864.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_HPG",
+  "category": "nhieu_nam_vn",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Hòa Phát từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "HPG"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "HPG.VN",
+     "company": "Hoa Phat Group Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 156116094618482.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Hòa Phát",
+      "HPG",
+      "Hoa Phat Group Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "HPG.VN",
+     "company": "Hoa Phat Group Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 15453174006223.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Hòa Phát",
+      "HPG",
+      "Hoa Phat Group Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "HPG.VN",
+     "company": "Hoa Phat Group Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 138855112131387.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Hòa Phát",
+      "HPG",
+      "Hoa Phat Group Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "HPG.VN",
+     "company": "Hoa Phat Group Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 12021443836074.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Hòa Phát",
+      "HPG",
+      "Hoa Phat Group Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "HPG.VN",
+     "company": "Hoa Phat Group Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 118953027893654.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Hòa Phát",
+      "HPG",
+      "Hoa Phat Group Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "HPG.VN",
+     "company": "Hoa Phat Group Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 6835064334356.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Hòa Phát",
+      "HPG",
+      "Hoa Phat Group Joint Stock Company"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_VCB",
+  "category": "nhieu_nam_vn",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Vietcombank từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "VCB"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "VCB.VN",
+     "company": "Joint Stock Commercial Bank For Foreign Trade Of Vietnam",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 72454622000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vietcombank",
+      "VCB",
+      "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+     ]
+    },
+    {
+     "ticker": "VCB.VN",
+     "company": "Joint Stock Commercial Bank For Foreign Trade Of Vietnam",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 35177663000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vietcombank",
+      "VCB",
+      "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+     ]
+    },
+    {
+     "ticker": "VCB.VN",
+     "company": "Joint Stock Commercial Bank For Foreign Trade Of Vietnam",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 68578496000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vietcombank",
+      "VCB",
+      "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+     ]
+    },
+    {
+     "ticker": "VCB.VN",
+     "company": "Joint Stock Commercial Bank For Foreign Trade Of Vietnam",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 33831386000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vietcombank",
+      "VCB",
+      "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+     ]
+    },
+    {
+     "ticker": "VCB.VN",
+     "company": "Joint Stock Commercial Bank For Foreign Trade Of Vietnam",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 67764326000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vietcombank",
+      "VCB",
+      "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+     ]
+    },
+    {
+     "ticker": "VCB.VN",
+     "company": "Joint Stock Commercial Bank For Foreign Trade Of Vietnam",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 33101027000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vietcombank",
+      "VCB",
+      "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_MWG",
+  "category": "nhieu_nam_vn",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Thế Giới Di Động từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "MWG"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "MWG.VN",
+     "company": "Mobile World Investment Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 155928145619367.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Thế Giới Di Động",
+      "MWG",
+      "Mobile World Investment Corporation"
+     ]
+    },
+    {
+     "ticker": "MWG.VN",
+     "company": "Mobile World Investment Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 7033730770169.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Thế Giới Di Động",
+      "MWG",
+      "Mobile World Investment Corporation"
+     ]
+    },
+    {
+     "ticker": "MWG.VN",
+     "company": "Mobile World Investment Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 134341152848802.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Thế Giới Di Động",
+      "MWG",
+      "Mobile World Investment Corporation"
+     ]
+    },
+    {
+     "ticker": "MWG.VN",
+     "company": "Mobile World Investment Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 3721868441661.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Thế Giới Di Động",
+      "MWG",
+      "Mobile World Investment Corporation"
+     ]
+    },
+    {
+     "ticker": "MWG.VN",
+     "company": "Mobile World Investment Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 118279788455442.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Thế Giới Di Động",
+      "MWG",
+      "Mobile World Investment Corporation"
+     ]
+    },
+    {
+     "ticker": "MWG.VN",
+     "company": "Mobile World Investment Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 167669392704.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Thế Giới Di Động",
+      "MWG",
+      "Mobile World Investment Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_MSN",
+  "category": "nhieu_nam_vn",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Masan từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "MSN"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "MSN.VN",
+     "company": "Masan Group Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 81621329000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Masan",
+      "MSN",
+      "Masan Group Corporation"
+     ]
+    },
+    {
+     "ticker": "MSN.VN",
+     "company": "Masan Group Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 4108306000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Masan",
+      "MSN",
+      "Masan Group Corporation"
+     ]
+    },
+    {
+     "ticker": "MSN.VN",
+     "company": "Masan Group Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 83177720000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Masan",
+      "MSN",
+      "Masan Group Corporation"
+     ]
+    },
+    {
+     "ticker": "MSN.VN",
+     "company": "Masan Group Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 1999059000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Masan",
+      "MSN",
+      "Masan Group Corporation"
+     ]
+    },
+    {
+     "ticker": "MSN.VN",
+     "company": "Masan Group Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 78251619000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Masan",
+      "MSN",
+      "Masan Group Corporation"
+     ]
+    },
+    {
+     "ticker": "MSN.VN",
+     "company": "Masan Group Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 418695000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Masan",
+      "MSN",
+      "Masan Group Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_GAS",
+  "category": "nhieu_nam_vn",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của PV GAS từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "GAS"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "GAS.VN",
+     "company": "PetroVietnam Gas Joint Stock Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 135129055328395.0,
+     "currency": "VND",
+     "entity_forms": [
+      "PV GAS",
+      "GAS",
+      "PetroVietnam Gas Joint Stock Corporation"
+     ]
+    },
+    {
+     "ticker": "GAS.VN",
+     "company": "PetroVietnam Gas Joint Stock Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 11414339911686.0,
+     "currency": "VND",
+     "entity_forms": [
+      "PV GAS",
+      "GAS",
+      "PetroVietnam Gas Joint Stock Corporation"
+     ]
+    },
+    {
+     "ticker": "GAS.VN",
+     "company": "PetroVietnam Gas Joint Stock Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 103564126562888.0,
+     "currency": "VND",
+     "entity_forms": [
+      "PV GAS",
+      "GAS",
+      "PetroVietnam Gas Joint Stock Corporation"
+     ]
+    },
+    {
+     "ticker": "GAS.VN",
+     "company": "PetroVietnam Gas Joint Stock Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 10398370049725.0,
+     "currency": "VND",
+     "entity_forms": [
+      "PV GAS",
+      "GAS",
+      "PetroVietnam Gas Joint Stock Corporation"
+     ]
+    },
+    {
+     "ticker": "GAS.VN",
+     "company": "PetroVietnam Gas Joint Stock Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 89953906513325.0,
+     "currency": "VND",
+     "entity_forms": [
+      "PV GAS",
+      "GAS",
+      "PetroVietnam Gas Joint Stock Corporation"
+     ]
+    },
+    {
+     "ticker": "GAS.VN",
+     "company": "PetroVietnam Gas Joint Stock Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 11606030646959.0,
+     "currency": "VND",
+     "entity_forms": [
+      "PV GAS",
+      "GAS",
+      "PetroVietnam Gas Joint Stock Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_years_VIC",
+  "category": "nhieu_nam_vn",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Vingroup từ năm 2023 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "VIC"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "VIC.VN",
+     "company": "VinGroup Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 331837561000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vingroup",
+      "VIC",
+      "VinGroup Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VIC.VN",
+     "company": "VinGroup Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 11349934000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vingroup",
+      "VIC",
+      "VinGroup Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VIC.VN",
+     "company": "VinGroup Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 189068040000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vingroup",
+      "VIC",
+      "VinGroup Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VIC.VN",
+     "company": "VinGroup Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 11903028000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vingroup",
+      "VIC",
+      "VinGroup Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VIC.VN",
+     "company": "VinGroup Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 161427568000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vingroup",
+      "VIC",
+      "VinGroup Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VIC.VN",
+     "company": "VinGroup Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 2156925000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vingroup",
+      "VIC",
+      "VinGroup Joint Stock Company"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_cmp_0",
+  "category": "nhieu_dn",
+  "question": "Lập bảng so sánh doanh thu thuần và lợi nhuận gộp năm 2024 của Apple Inc., Microsoft Corporation, Alphabet Inc..",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AAPL",
+   "MSFT",
+   "GOOGL"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 391035000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "gross_profit",
+     "fiscal_year": 2024,
+     "value": 180683000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 245122000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "gross_profit",
+     "fiscal_year": 2024,
+     "value": 171008000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    },
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 350018000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Alphabet Inc.",
+      "GOOGL",
+      "Alphabet Inc."
+     ]
+    },
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "metric": "gross_profit",
+     "fiscal_year": 2024,
+     "value": 203712000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Alphabet Inc.",
+      "GOOGL",
+      "Alphabet Inc."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_cmp_1",
+  "category": "nhieu_dn",
+  "question": "Lập bảng so sánh doanh thu thuần và lợi nhuận sau thuế năm 2024 của NVIDIA Corporation, Broadcom Inc., Intel Corporation.",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "NVDA",
+   "AVGO",
+   "INTC"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 60922000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "NVIDIA Corporation",
+      "NVDA",
+      "NVIDIA Corporation"
+     ]
+    },
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 29760000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "NVIDIA Corporation",
+      "NVDA",
+      "NVIDIA Corporation"
+     ]
+    },
+    {
+     "ticker": "AVGO",
+     "company": "Broadcom Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 51574000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Broadcom Inc.",
+      "AVGO",
+      "Broadcom Inc."
+     ]
+    },
+    {
+     "ticker": "AVGO",
+     "company": "Broadcom Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 5895000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Broadcom Inc.",
+      "AVGO",
+      "Broadcom Inc."
+     ]
+    },
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 53101000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Intel Corporation",
+      "INTC",
+      "Intel Corporation"
+     ]
+    },
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": -18756000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Intel Corporation",
+      "INTC",
+      "Intel Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_cmp_2",
+  "category": "nhieu_dn",
+  "question": "Lập bảng so sánh tổng tài sản và vốn chủ sở hữu năm 2024 của Amazon.com, Inc., Meta Platforms, Inc., Microsoft Corporation.",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AMZN",
+   "META",
+   "MSFT"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 624894000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "stockholders_equity",
+     "fiscal_year": 2024,
+     "value": 285970000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "META",
+     "company": "Meta Platforms, Inc.",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 276054000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Meta Platforms, Inc.",
+      "META",
+      "Meta Platforms, Inc."
+     ]
+    },
+    {
+     "ticker": "META",
+     "company": "Meta Platforms, Inc.",
+     "metric": "stockholders_equity",
+     "fiscal_year": 2024,
+     "value": 182637000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Meta Platforms, Inc.",
+      "META",
+      "Meta Platforms, Inc."
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 512163000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "metric": "stockholders_equity",
+     "fiscal_year": 2024,
+     "value": 268477000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Microsoft Corporation",
+      "MSFT",
+      "Microsoft Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_cmp_3",
+  "category": "nhieu_dn",
+  "question": "Lập bảng so sánh doanh thu thuần và lợi nhuận sau thuế năm 2024 của FPT, Thế Giới Di Động, Hòa Phát.",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "FPT",
+   "MWG",
+   "HPG"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 62848794351367.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 7856767812178.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "MWG.VN",
+     "company": "Mobile World Investment Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 134341152848802.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Thế Giới Di Động",
+      "MWG",
+      "Mobile World Investment Corporation"
+     ]
+    },
+    {
+     "ticker": "MWG.VN",
+     "company": "Mobile World Investment Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 3721868441661.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Thế Giới Di Động",
+      "MWG",
+      "Mobile World Investment Corporation"
+     ]
+    },
+    {
+     "ticker": "HPG.VN",
+     "company": "Hoa Phat Group Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 138855112131387.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Hòa Phát",
+      "HPG",
+      "Hoa Phat Group Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "HPG.VN",
+     "company": "Hoa Phat Group Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 12021443836074.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Hòa Phát",
+      "HPG",
+      "Hoa Phat Group Joint Stock Company"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_cmp_4",
+  "category": "nhieu_dn",
+  "question": "Lập bảng so sánh doanh thu thuần và tổng tài sản năm 2024 của Vietcombank, Vinamilk, Masan.",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "VCB",
+   "VNM",
+   "MSN"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "VCB.VN",
+     "company": "Joint Stock Commercial Bank For Foreign Trade Of Vietnam",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 68578496000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vietcombank",
+      "VCB",
+      "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+     ]
+    },
+    {
+     "ticker": "VCB.VN",
+     "company": "Joint Stock Commercial Bank For Foreign Trade Of Vietnam",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 2085873522000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vietcombank",
+      "VCB",
+      "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 61782609528445.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 55049061537061.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "MSN.VN",
+     "company": "Masan Group Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 83177720000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Masan",
+      "MSN",
+      "Masan Group Corporation"
+     ]
+    },
+    {
+     "ticker": "MSN.VN",
+     "company": "Masan Group Corporation",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 147584718000000.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Masan",
+      "MSN",
+      "Masan Group Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_oldyear_AMZN",
+  "category": "nam_cu",
+  "question": "Tóm tắt tình hình tài chính của Amazon.com, Inc. năm 2024 theo gạch đầu dòng: doanh thu, lợi nhuận sau thuế, tổng tài sản, vốn chủ sở hữu.",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AMZN"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 637959000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 59248000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 624894000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    },
+    {
+     "ticker": "AMZN",
+     "company": "Amazon.com, Inc.",
+     "metric": "stockholders_equity",
+     "fiscal_year": 2024,
+     "value": 285970000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Amazon.com, Inc.",
+      "AMZN",
+      "Amazon.com, Inc."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_oldyear_AAPL",
+  "category": "nam_cu",
+  "question": "Tóm tắt tình hình tài chính của Apple Inc. năm 2024 theo gạch đầu dòng: doanh thu, lợi nhuận sau thuế, tổng tài sản, vốn chủ sở hữu.",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AAPL"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 391035000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 93736000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 364980000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "metric": "stockholders_equity",
+     "fiscal_year": 2024,
+     "value": 56950000000.0,
+     "currency": "USD",
+     "entity_forms": [
+      "Apple Inc.",
+      "AAPL",
+      "Apple Inc."
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_oldyear_FPT",
+  "category": "nam_cu",
+  "question": "Tóm tắt tình hình tài chính của FPT năm 2024 theo gạch đầu dòng: doanh thu, lợi nhuận sau thuế, tổng tài sản, vốn chủ sở hữu.",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "FPT"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 62848794351367.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 7856767812178.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 71999995678620.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    },
+    {
+     "ticker": "FPT.VN",
+     "company": "FPT Corporation",
+     "metric": "stockholders_equity",
+     "fiscal_year": 2024,
+     "value": 35727540104800.0,
+     "currency": "VND",
+     "entity_forms": [
+      "FPT",
+      "FPT",
+      "FPT Corporation"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_oldyear_VNM",
+  "category": "nam_cu",
+  "question": "Tóm tắt tình hình tài chính của Vinamilk năm 2024 theo gạch đầu dòng: doanh thu, lợi nhuận sau thuế, tổng tài sản, vốn chủ sở hữu.",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "VNM"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 61782609528445.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 9392310356250.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "total_assets",
+     "fiscal_year": 2024,
+     "value": 55049061537061.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    },
+    {
+     "ticker": "VNM.VN",
+     "company": "Vietnam Dairy Products Joint Stock Company",
+     "metric": "stockholders_equity",
+     "fiscal_year": 2024,
+     "value": 36174402829663.0,
+     "currency": "VND",
+     "entity_forms": [
+      "Vinamilk",
+      "VNM",
+      "Vietnam Dairy Products Joint Stock Company"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_fx_TSM",
+  "category": "ngoai_te",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của Taiwan Semiconductor Manufacturing Company từ năm 2023 đến năm 2024 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "TSM"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "TSM",
+     "company": "Taiwan Semiconductor Manufacturing Company",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 2894307700000.0,
+     "currency": "TWD",
+     "entity_forms": [
+      "Taiwan Semiconductor Manufacturing Company",
+      "TSM",
+      "Taiwan Semiconductor Manufacturing Company"
+     ]
+    },
+    {
+     "ticker": "TSM",
+     "company": "Taiwan Semiconductor Manufacturing Company",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 1157523900000.0,
+     "currency": "TWD",
+     "entity_forms": [
+      "Taiwan Semiconductor Manufacturing Company",
+      "TSM",
+      "Taiwan Semiconductor Manufacturing Company"
+     ]
+    },
+    {
+     "ticker": "TSM",
+     "company": "Taiwan Semiconductor Manufacturing Company",
+     "metric": "revenue",
+     "fiscal_year": 2023,
+     "value": 2161735800000.0,
+     "currency": "TWD",
+     "entity_forms": [
+      "Taiwan Semiconductor Manufacturing Company",
+      "TSM",
+      "Taiwan Semiconductor Manufacturing Company"
+     ]
+    },
+    {
+     "ticker": "TSM",
+     "company": "Taiwan Semiconductor Manufacturing Company",
+     "metric": "net_income",
+     "fiscal_year": 2023,
+     "value": 851027700000.0,
+     "currency": "TWD",
+     "entity_forms": [
+      "Taiwan Semiconductor Manufacturing Company",
+      "TSM",
+      "Taiwan Semiconductor Manufacturing Company"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_fx_TM",
+  "category": "ngoai_te",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của TOYOTA MOTOR CORP/ từ năm 2024 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "TM"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "TM",
+     "company": "TOYOTA MOTOR CORP/",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 48036704000000.0,
+     "currency": "JPY",
+     "entity_forms": [
+      "TOYOTA MOTOR CORP/",
+      "TM",
+      "TOYOTA MOTOR CORP/"
+     ]
+    },
+    {
+     "ticker": "TM",
+     "company": "TOYOTA MOTOR CORP/",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 4765086000000.0,
+     "currency": "JPY",
+     "entity_forms": [
+      "TOYOTA MOTOR CORP/",
+      "TM",
+      "TOYOTA MOTOR CORP/"
+     ]
+    },
+    {
+     "ticker": "TM",
+     "company": "TOYOTA MOTOR CORP/",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 45095325000000.0,
+     "currency": "JPY",
+     "entity_forms": [
+      "TOYOTA MOTOR CORP/",
+      "TM",
+      "TOYOTA MOTOR CORP/"
+     ]
+    },
+    {
+     "ticker": "TM",
+     "company": "TOYOTA MOTOR CORP/",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 4944933000000.0,
+     "currency": "JPY",
+     "entity_forms": [
+      "TOYOTA MOTOR CORP/",
+      "TM",
+      "TOYOTA MOTOR CORP/"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_fx_ASML",
+  "category": "ngoai_te",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của ASML Holding N.V từ năm 2024 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "ASML"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "ASML",
+     "company": "ASML Holding N.V",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 32667300000.0,
+     "currency": "EUR",
+     "entity_forms": [
+      "ASML Holding N.V",
+      "ASML",
+      "ASML Holding N.V"
+     ]
+    },
+    {
+     "ticker": "ASML",
+     "company": "ASML Holding N.V",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 9609400000.0,
+     "currency": "EUR",
+     "entity_forms": [
+      "ASML Holding N.V",
+      "ASML",
+      "ASML Holding N.V"
+     ]
+    },
+    {
+     "ticker": "ASML",
+     "company": "ASML Holding N.V",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 28262900000.0,
+     "currency": "EUR",
+     "entity_forms": [
+      "ASML Holding N.V",
+      "ASML",
+      "ASML Holding N.V"
+     ]
+    },
+    {
+     "ticker": "ASML",
+     "company": "ASML Holding N.V",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 7571600000.0,
+     "currency": "EUR",
+     "entity_forms": [
+      "ASML Holding N.V",
+      "ASML",
+      "ASML Holding N.V"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "qid": "hard_fx_SAP",
+  "category": "ngoai_te",
+  "question": "Doanh thu thuần và lợi nhuận sau thuế của SAP SE từ năm 2024 đến năm 2025 là bao nhiêu, trình bày theo từng năm?",
+  "grading": "numeric_multi",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "SAP"
+  ],
+  "ground_truth": "",
+  "meta": {
+   "expected": [
+    {
+     "ticker": "SAP",
+     "company": "SAP SE",
+     "metric": "revenue",
+     "fiscal_year": 2025,
+     "value": 36800000000.0,
+     "currency": "EUR",
+     "entity_forms": [
+      "SAP SE",
+      "SAP",
+      "SAP SE"
+     ]
+    },
+    {
+     "ticker": "SAP",
+     "company": "SAP SE",
+     "metric": "net_income",
+     "fiscal_year": 2025,
+     "value": 7326000000.0,
+     "currency": "EUR",
+     "entity_forms": [
+      "SAP SE",
+      "SAP",
+      "SAP SE"
+     ]
+    },
+    {
+     "ticker": "SAP",
+     "company": "SAP SE",
+     "metric": "revenue",
+     "fiscal_year": 2024,
+     "value": 34176000000.0,
+     "currency": "EUR",
+     "entity_forms": [
+      "SAP SE",
+      "SAP",
+      "SAP SE"
+     ]
+    },
+    {
+     "ticker": "SAP",
+     "company": "SAP SE",
+     "metric": "net_income",
+     "fiscal_year": 2024,
+     "value": 3150000000.0,
+     "currency": "EUR",
+     "entity_forms": [
+      "SAP SE",
+      "SAP",
+      "SAP SE"
+     ]
+    }
+   ]
+  }
+ }
+]

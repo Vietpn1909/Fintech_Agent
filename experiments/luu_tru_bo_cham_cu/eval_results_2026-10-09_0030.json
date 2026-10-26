@@ -1,0 +1,1929 @@
+[
+  {
+    "qid": "num_NVDA_net_income_2024",
+    "category": "numeric",
+    "question": "NVIDIA Corporation ghi nhận lợi nhuận sau thuế bao nhiêu trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, NVIDIA Corporation (NVDA) ghi nhận lợi nhuận sau thuế trong năm tài chính 2024 như sau:\n\n*   **Lợi nhuận sau thuế (Net Income) FY2024:** 29,76 tỷ USD (29.760.000.000 USD).",
+    "ground_truth": "Lợi nhuận sau thuế của NVIDIA Corporation năm tài chính 2024 là 29,760,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-01-28\", \"accession\": \"0001045810-26-000021\", \"currency\": \"USD\", \"derived\": [], \"net_income\": 29760000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 6.2,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 29760000000.0,
+    "matched_value": 29760000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_NVDA_revenue_2024",
+    "category": "numeric",
+    "question": "doanh thu thuần của NVIDIA Corporation trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Doanh thu thuần của NVIDIA Corporation trong năm tài chính 2024 là 60,92 tỷ USD (60.922.000.000 USD), theo dữ liệu XBRL do doanh nghiệp khai báo với SEC.",
+    "ground_truth": "Doanh thu thuần của NVIDIA Corporation năm tài chính 2024 là 60,922,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-01-28\", \"accession\": \"0001045810-26-000021\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 60922000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 60922000000.0,
+    "matched_value": 60922000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_NVDA_operating_income_2026",
+    "category": "numeric",
+    "question": "NVIDIA Corporation ghi nhận lợi nhuận từ hoạt động kinh doanh bao nhiêu trong năm tài chính 2026?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, NVIDIA Corporation (NVDA) ghi nhận lợi nhuận từ hoạt động kinh doanh trong năm tài chính 2026 như sau:\n\n*   **Lợi nhuận từ hoạt động kinh doanh (FY2026):** 130,39 tỷ USD (130.387.000.000 USD)",
+    "ground_truth": "Lợi nhuận từ hoạt động kinh doanh của NVIDIA Corporation năm tài chính 2026 là 130,387,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+    "contexts": [
+      "{\"fiscal_year\": 2026, \"period_end\": \"2026-01-25\", \"accession\": \"0001045810-26-000021\", \"currency\": \"USD\", \"derived\": [], \"operating_income\": 130387000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 130387000000.0,
+    "matched_value": 130387000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_MSFT_gross_profit_2024",
+    "category": "numeric",
+    "question": "lợi nhuận gộp của Microsoft Corporation trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Lợi nhuận gộp của Microsoft Corporation trong năm tài chính 2024 là 171,01 tỷ USD (171.008.000.000 USD), theo dữ liệu XBRL do doanh nghiệp khai báo với SEC.",
+    "ground_truth": "Lợi nhuận gộp của Microsoft Corporation năm tài chính 2024 là 171,008,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-06-30\", \"accession\": \"0001193125-26-323660\", \"currency\": \"USD\", \"derived\": [], \"gross_profit\": 171008000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 171008000000.0,
+    "matched_value": 171008000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_MSFT_gross_profit_2025",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận gộp năm 2025 của Microsoft Corporation.",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận gộp của Microsoft Corporation (MSFT) trong năm tài chính 2025 như sau:\n\n*   **Lợi nhuận gộp (Gross Profit) năm 2025:** 193,89 tỷ USD (193.893.000.000 USD).",
+    "ground_truth": "Lợi nhuận gộp của Microsoft Corporation năm tài chính 2025 là 193,893,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-06-30\", \"accession\": \"0001193125-26-323660\", \"currency\": \"USD\", \"derived\": [], \"gross_profit\": 193893000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 193893000000.0,
+    "matched_value": 193893000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_MSFT_rnd_expense_2026",
+    "category": "numeric",
+    "question": "Cho biết chi phí r&d năm 2026 của Microsoft Corporation.",
+    "answer": "Dựa trên dữ liệu từ XBRL do doanh nghiệp khai báo với SEC, chi phí R&D (nghiên cứu và phát triển) của Microsoft Corporation trong năm tài chính 2026 là 35,56 tỷ USD (35.562.000.000 USD).",
+    "ground_truth": "Chi phí R&D của Microsoft Corporation năm tài chính 2026 là 35,562,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+    "contexts": [
+      "{\"fiscal_year\": 2026, \"period_end\": \"2026-06-30\", \"accession\": \"0001193125-26-323660\", \"currency\": \"USD\", \"derived\": [], \"rnd_expense\": 35562000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.6,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 35562000000.0,
+    "matched_value": 35562000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_AAPL_total_assets_2025",
+    "category": "numeric",
+    "question": "Apple Inc. ghi nhận tổng tài sản bao nhiêu trong năm tài chính 2025?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, Apple Inc. (AAPL) ghi nhận tổng tài sản trong năm tài chính 2025 là 359,24 tỷ USD (359.241.000.000 USD).",
+    "ground_truth": "Tổng tài sản của Apple Inc. năm tài chính 2025 là 359,241,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-09-27\", \"accession\": \"0000320193-25-000079\", \"currency\": \"USD\", \"derived\": [], \"total_assets\": 359241000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 359241000000.0,
+    "matched_value": 359241000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AAPL_gross_profit_2024",
+    "category": "numeric",
+    "question": "lợi nhuận gộp của Apple Inc. trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Lợi nhuận gộp của Apple Inc. trong năm tài chính 2024 là 180,68 tỷ USD (180.683.000.000 USD), theo dữ liệu XBRL do doanh nghiệp khai báo với SEC.",
+    "ground_truth": "Lợi nhuận gộp của Apple Inc. năm tài chính 2024 là 180,683,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-09-28\", \"accession\": \"0000320193-25-000079\", \"currency\": \"USD\", \"derived\": [], \"gross_profit\": 180683000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 180683000000.0,
+    "matched_value": 180683000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_AAPL_revenue_2024",
+    "category": "numeric",
+    "question": "Apple Inc. ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2024?",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, Apple Inc. (AAPL) ghi nhận doanh thu thuần trong năm tài chính 2024 là 391,04 tỷ USD (391.035.000.000 USD).",
+    "ground_truth": "Doanh thu thuần của Apple Inc. năm tài chính 2024 là 391,035,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-09-28\", \"accession\": \"0000320193-25-000079\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 391035000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 391035000000.0,
+    "matched_value": 391035000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_GOOGL_gross_profit_2024",
+    "category": "numeric",
+    "question": "Alphabet Inc. ghi nhận lợi nhuận gộp bao nhiêu trong năm tài chính 2024?",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, Alphabet Inc. ghi nhận lợi nhuận gộp trong năm tài chính 2024 là 203,71 tỷ USD (203.712.000.000 USD).",
+    "ground_truth": "Lợi nhuận gộp của Alphabet Inc. năm tài chính 2024 là 203,712,000,000 USD (nguồn: XBRL, bản khai 0001652044-25-000014).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"0001652044-25-000014\", \"currency\": \"USD\", \"derived\": [\"gross_profit\"], \"gross_profit\": 203712000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 203712000000.0,
+    "matched_value": 203712000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_GOOGL_gross_profit_2025",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận gộp năm 2025 của Alphabet Inc..",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận gộp của Alphabet Inc. (GOOGL) trong năm tài chính 2025 là 240,30 tỷ USD (240.301.000.000 USD).",
+    "ground_truth": "Lợi nhuận gộp của Alphabet Inc. năm tài chính 2025 là 240,301,000,000 USD (nguồn: XBRL, bản khai 0001652044-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"0001652044-26-000018\", \"currency\": \"USD\", \"derived\": [\"gross_profit\"], \"gross_profit\": 240301000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 240301000000.0,
+    "matched_value": 240301000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_GOOGL_total_assets_2025",
+    "category": "numeric",
+    "question": "tổng tài sản của Alphabet Inc. trong năm tài chính 2025 là bao nhiêu?",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, tổng tài sản của Alphabet Inc. trong năm tài chính 2025 là 595,28 tỷ USD (595.281.000.000 USD).",
+    "ground_truth": "Tổng tài sản của Alphabet Inc. năm tài chính 2025 là 595,281,000,000 USD (nguồn: XBRL, bản khai 0001652044-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"0001652044-26-000018\", \"currency\": \"USD\", \"derived\": [\"gross_profit\"], \"total_assets\": 595281000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.2,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 595281000000.0,
+    "matched_value": 595281000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_AMD_gross_profit_2025",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận gộp năm 2025 của Advanced Micro Devices.",
+    "answer": "Lợi nhuận gộp của Advanced Micro Devices (AMD) năm tài chính 2025 là 17,15 tỷ USD (17.152.000.000 USD), theo dữ liệu XBRL do doanh nghiệp khai báo với SEC.",
+    "ground_truth": "Lợi nhuận gộp của Advanced Micro Devices năm tài chính 2025 là 17,152,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-27\", \"accession\": \"0000002488-26-000018\", \"currency\": \"USD\", \"derived\": [], \"gross_profit\": 17152000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 17152000000.0,
+    "matched_value": 17152000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AMD_rnd_expense_2024",
+    "category": "numeric",
+    "question": "Cho biết chi phí r&d năm 2024 của Advanced Micro Devices.",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, chi phí nghiên cứu và phát triển (R&D) của Advanced Micro Devices (AMD) trong năm tài chính 2024 là 6,46 tỷ USD (6.456.000.000 USD).",
+    "ground_truth": "Chi phí R&D của Advanced Micro Devices năm tài chính 2024 là 6,456,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-28\", \"accession\": \"0000002488-26-000018\", \"currency\": \"USD\", \"derived\": [], \"rnd_expense\": 6456000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 6456000000.0,
+    "matched_value": 6456000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AMD_revenue_2025",
+    "category": "numeric",
+    "question": "Advanced Micro Devices ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2025?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, Advanced Micro Devices (AMD) ghi nhận doanh thu thuần trong năm tài chính 2025 là 34,64 tỷ USD (34.639.000.000 USD).",
+    "ground_truth": "Doanh thu thuần của Advanced Micro Devices năm tài chính 2025 là 34,639,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-27\", \"accession\": \"0000002488-26-000018\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 34639000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 34639000000.0,
+    "matched_value": 34639000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_TSM_revenue_2024",
+    "category": "numeric",
+    "question": "doanh thu thuần của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Doanh thu thuần của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là 2.894.307.700.000 TWD (theo dữ liệu XBRL do doanh nghiệp khai báo với SEC).",
+    "ground_truth": "Doanh thu thuần của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 2,894,307,700,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"0001193125-25-083423\", \"currency\": \"TWD\", \"derived\": [], \"revenue\": 2894307700000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 2894307700000.0,
+    "matched_value": 2894307700000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_TSM_rnd_expense_2024",
+    "category": "numeric",
+    "question": "chi phí r&d của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, chi phí R&D (nghiên cứu và phát triển) của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là 204.181.800.000 TWD.",
+    "ground_truth": "Chi phí R&D của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 204,181,800,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"0001193125-25-083423\", \"currency\": \"TWD\", \"derived\": [], \"rnd_expense\": 204181800000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.6,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 204181800000.0,
+    "matched_value": 204181800000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_TSM_gross_profit_2024",
+    "category": "numeric",
+    "question": "lợi nhuận gộp của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Lợi nhuận gộp của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là 1.624.353.600.000 TWD (theo dữ liệu XBRL do doanh nghiệp khai báo với SEC).",
+    "ground_truth": "Lợi nhuận gộp của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 1,624,353,600,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"0001193125-25-083423\", \"currency\": \"TWD\", \"derived\": [], \"gross_profit\": 1624353600000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 1624353600000.0,
+    "matched_value": 1624353600000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_INTC_revenue_2025",
+    "category": "numeric",
+    "question": "Cho biết doanh thu thuần năm 2025 của Intel Corporation.",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, doanh thu thuần của Intel Corporation (INTC) trong năm tài chính 2025 là 52,85 tỷ USD (52.853.000.000 USD).",
+    "ground_truth": "Doanh thu thuần của Intel Corporation năm tài chính 2025 là 52,853,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-27\", \"accession\": \"0000050863-26-000011\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 52853000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.1,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 52853000000.0,
+    "matched_value": 52853000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_INTC_net_income_2024",
+    "category": "numeric",
+    "question": "Intel Corporation ghi nhận lợi nhuận sau thuế bao nhiêu trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, Intel Corporation (mã INTC) ghi nhận lợi nhuận sau thuế trong năm tài chính 2024 như sau:\n\n*   **Lợi nhuận sau thuế (Net Income) FY2024:** -18,76 tỷ USD (-18.756.000.000 USD).",
+    "ground_truth": "Lợi nhuận sau thuế của Intel Corporation năm tài chính 2024 là -18,756,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-28\", \"accession\": \"0000050863-26-000011\", \"currency\": \"USD\", \"derived\": [], \"net_income\": -18756000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": -18756000000.0,
+    "matched_value": -18756000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_INTC_operating_income_2024",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận từ hoạt động kinh doanh năm 2024 của Intel Corporation.",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận từ hoạt động kinh doanh (operating income) của Intel Corporation trong năm tài chính 2024 là -11,68 tỷ USD (-11.678.000.000 USD).",
+    "ground_truth": "Lợi nhuận từ hoạt động kinh doanh của Intel Corporation năm tài chính 2024 là -11,678,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-28\", \"accession\": \"0000050863-26-000011\", \"currency\": \"USD\", \"derived\": [], \"operating_income\": -11678000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": -11678000000.0,
+    "matched_value": -11678000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_AVGO_rnd_expense_2024",
+    "category": "numeric",
+    "question": "chi phí r&d của Broadcom Inc. trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, chi phí nghiên cứu và phát triển (R&D) của Broadcom Inc. trong năm tài chính 2024 là 9,31 tỷ USD (9.310.000.000 USD).",
+    "ground_truth": "Chi phí R&D của Broadcom Inc. năm tài chính 2024 là 9,310,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-11-03\", \"accession\": \"0001730168-25-000121\", \"currency\": \"USD\", \"derived\": [], \"rnd_expense\": 9310000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 9310000000.0,
+    "matched_value": 9310000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_AVGO_revenue_2025",
+    "category": "numeric",
+    "question": "Broadcom Inc. ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2025?",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, Broadcom Inc. (AVGO) ghi nhận doanh thu thuần trong năm tài chính 2025 là 63,89 tỷ USD (63.887.000.000 USD).",
+    "ground_truth": "Doanh thu thuần của Broadcom Inc. năm tài chính 2025 là 63,887,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-11-02\", \"accession\": \"0001730168-25-000121\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 63887000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 63887000000.0,
+    "matched_value": 63887000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AVGO_net_income_2025",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận sau thuế năm 2025 của Broadcom Inc..",
+    "answer": "Theo dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận sau thuế của Broadcom Inc. (AVGO) trong năm tài chính 2025 là 23,13 tỷ USD (23.126.000.000 USD).",
+    "ground_truth": "Lợi nhuận sau thuế của Broadcom Inc. năm tài chính 2025 là 23,126,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-11-02\", \"accession\": \"0001730168-25-000121\", \"currency\": \"USD\", \"derived\": [], \"net_income\": 23126000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 23126000000.0,
+    "matched_value": 23126000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "cmp_revenue_2024_0",
+    "category": "comparison",
+    "question": "Trong nhóm NVIDIA Corporation, Intel Corporation, Advanced Micro Devices, doanh nghiệp nào có doanh thu thuần cao nhất năm tài chính 2024, và bao nhiêu?",
+    "answer": "Dựa trên dữ liệu so sánh tài chính từ công cụ, trong nhóm các doanh nghiệp được yêu cầu, NVIDIA Corporation có doanh thu thuần cao nhất vào năm tài chính 2024.\n\nCụ thể, số liệu từ báo cáo tài chính (XBRL) cho thấy:\n*   **NVIDIA Corporation (NVDA) FY2024:** 60,92 tỷ USD (60.922.000.000 USD).\n*   **Intel Corporation (INTC) FY2024:** 53,10 tỷ USD (53.101.000.000 USD).\n*   **Advanced Micro Devices (AMD) FY2024:** 25,79 tỷ USD (25.785.000.000 USD).",
+    "ground_truth": "NVIDIA Corporation (NVDA) cao nhất với 60,922,000,000 USD trong năm tài chính 2024.",
+    "contexts": [
+      "{\"ticker\": \"NVDA\", \"company\": \"NVIDIA Corporation\", \"fiscal_year\": 2024, \"value\": 60922000000.0, \"currency\": \"USD\"}",
+      "{\"ticker\": \"INTC\", \"company\": \"Intel Corporation\", \"fiscal_year\": 2024, \"value\": 53101000000.0, \"currency\": \"USD\"}",
+      "{\"ticker\": \"AMD\", \"company\": \"Advanced Micro Devices\", \"fiscal_year\": 2024, \"value\": 25785000000.0, \"currency\": \"USD\"}"
+    ],
+    "tools_used": [
+      "compare_financials"
+    ],
+    "seconds": 5.1,
+    "error": null,
+    "numbers_checked": 6,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 60922000000.0,
+    "matched_value": 60922000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "cmp_revenue_2024_1",
+    "category": "comparison",
+    "question": "Trong nhóm Apple Inc., Alphabet Inc., Microsoft Corporation, doanh nghiệp nào có doanh thu thuần cao nhất năm tài chính 2024, và bao nhiêu?",
+    "answer": "Dựa trên dữ liệu từ công cụ so sánh tài chính, trong nhóm các doanh nghiệp được yêu cầu, Apple Inc. có doanh thu thuần cao nhất vào năm tài chính 2024.\n\nCụ thể, số liệu trích xuất từ dữ liệu so sánh (theo báo cáo XBRL do doanh nghiệp khai báo với SEC) như sau:\n\n*   **Apple Inc. (AAPL) FY2024:** 391,035,000,000,00 USD (391,035 tỷ USD).\n*   **Alphabet Inc. (GOOGL) FY2024:** 350,018,000,000,00 USD (350,018 tỷ USD).\n*   **Microsoft Corporation (MSFT) FY2024:** 245,122,000,000,00 USD (245,122 tỷ USD).",
+    "ground_truth": "Apple Inc. (AAPL) cao nhất với 391,035,000,000 USD trong năm tài chính 2024.",
+    "contexts": [
+      "{\"ticker\": \"AAPL\", \"company\": \"Apple Inc.\", \"fiscal_year\": 2024, \"value\": 391035000000.0, \"currency\": \"USD\"}",
+      "{\"ticker\": \"GOOGL\", \"company\": \"Alphabet Inc.\", \"fiscal_year\": 2024, \"value\": 350018000000.0, \"currency\": \"USD\"}",
+      "{\"ticker\": \"MSFT\", \"company\": \"Microsoft Corporation\", \"fiscal_year\": 2024, \"value\": 245122000000.0, \"currency\": \"USD\"}"
+    ],
+    "tools_used": [
+      "compare_financials"
+    ],
+    "seconds": 5.2,
+    "error": null,
+    "numbers_checked": 6,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 391035000000.0,
+    "matched_value": 391035000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "scr_revenue_2024",
+    "category": "screening",
+    "question": "Những doanh nghiệp niêm yết nào có doanh thu trên 200 tỷ USD trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu từ công cụ `screen_companies`, dưới đây là danh sách các doanh nghiệp niêm yết có doanh thu trên 200 tỷ USD trong năm tài chính 2024 (chỉ bao gồm các doanh nghiệp báo cáo bằng USD):\n\n*   **Walmart Inc. (WMT):** 642,64 tỷ USD (642.637.000.000 USD)\n*   **Amazon.com, Inc. (AMZN):** 637,96 tỷ USD (637.959.000.000 USD)\n*   **UNITEDHEALTH GROUP INC (UNH):** 400,28 tỷ USD (400.278.000.000 USD)\n*   **Apple Inc. (AAPL):** 391,04 tỷ USD (391.035.000.000 USD)\n*   **CVS HEALTH Corp (CVS):** 372,81 tỷ USD (372.809.000.000 USD)\n*   **Alphabet Inc. (GOOGL):** 350,02 tỷ USD (350.018.000.000 USD)\n*   **MCKESSON CORP (MCK):** 308,95 tỷ USD (308.951.000.000 USD)\n*   **Cencora, Inc. (COR):** 293,96 tỷ USD (293.958.599.000 USD)\n*   **Shell plc (SHEL):** 284,31 tỷ USD (284.312.000.000 USD)\n*   **COSTCO WHOLESALE CORP /NEW (COST):** 254,45 tỷ USD (254.453.000.000 USD)\n*   **Bullish (BLSH):** 250,20 tỷ USD (250.201.282.000 USD)\n*   **BERKSHIRE HATHAWAY INC (BRK-B):** 249,71 tỷ USD (249.714.000.000 USD)\n*   **Cigna Group (CI):** 247,12 tỷ USD (247.121.000.000 USD)\n*   **Microsoft Corporation (MSFT):** 245,12 tỷ USD (245.122.000.000 USD)\n*   **CARDINAL HEALTH INC (CAH):** 226,83 tỷ USD (226.827.000.000 USD)\n*   **TotalEnergies SE (TTE):** 214,55 tỷ USD (214.550.000.000 USD)",
+    "ground_truth": "Các doanh nghiệp có doanh thu trên 200 tỷ USD năm 2024 gồm: Walmart Inc. (642.6 tỷ USD), Amazon.com, Inc. (638.0 tỷ USD), UNITEDHEALTH GROUP INC (400.3 tỷ USD), Apple Inc. (391.0 tỷ USD), CVS HEALTH Corp (372.8 tỷ USD), Alphabet Inc. (350.0 tỷ USD), MCKESSON CORP (309.0 tỷ USD), Cencora, Inc. (294.0 tỷ USD).",
+    "contexts": [
+      "{\"ticker\": \"WMT\", \"company\": \"Walmart Inc.\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 642637000000.0, \"net_income\": 15511000000.0, \"order_value\": 642637000000.0}",
+      "{\"ticker\": \"AMZN\", \"company\": \"Amazon.com, Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 637959000000.0, \"net_income\": 59248000000.0, \"order_value\": 637959000000.0}",
+      "{\"ticker\": \"UNH\", \"company\": \"UNITEDHEALTH GROUP INC\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 400278000000.0, \"net_income\": 14405000000.0, \"order_value\": 400278000000.0}",
+      "{\"ticker\": \"AAPL\", \"company\": \"Apple Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 391035000000.0, \"net_income\": 93736000000.0, \"order_value\": 391035000000.0}",
+      "{\"ticker\": \"CVS\", \"company\": \"CVS HEALTH Corp\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 372809000000.0, \"net_income\": 4614000000.0, \"order_value\": 372809000000.0}",
+      "{\"ticker\": \"GOOGL\", \"company\": \"Alphabet Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 350018000000.0, \"net_income\": 100118000000.0, \"order_value\": 350018000000.0}",
+      "{\"ticker\": \"MCK\", \"company\": \"MCKESSON CORP\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 308951000000.0, \"net_income\": 3002000000.0, \"order_value\": 308951000000.0}",
+      "{\"ticker\": \"COR\", \"company\": \"Cencora, Inc.\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 293958599000.0, \"net_income\": 1509120000.0, \"order_value\": 293958599000.0}",
+      "{\"ticker\": \"SHEL\", \"company\": \"Shell plc\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 284312000000.0, \"net_income\": 16521000000.0, \"order_value\": 284312000000.0}",
+      "{\"ticker\": \"COST\", \"company\": \"COSTCO WHOLESALE CORP /NEW\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 254453000000.0, \"net_income\": 7367000000.0, \"order_value\": 254453000000.0}",
+      "{\"ticker\": \"BLSH\", \"company\": \"Bullish\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 250201282000.0, \"net_income\": 79564000.0, \"order_value\": 250201282000.0}",
+      "{\"ticker\": \"BRK-B\", \"company\": \"BERKSHIRE HATHAWAY INC\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 249714000000.0, \"net_income\": 88995000000.0, \"order_value\": 249714000000.0}"
+    ],
+    "tools_used": [
+      "screen_companies"
+    ],
+    "seconds": 13.5,
+    "error": null,
+    "numbers_checked": 33,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "scr_net_income_2024",
+    "category": "screening",
+    "question": "Những doanh nghiệp niêm yết nào có lợi nhuận sau thuế trên 50 tỷ USD trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu từ công cụ `screen_companies`, các doanh nghiệp niêm yết có lợi nhuận sau thuế trên 50 tỷ USD trong năm tài chính 2024 (chỉ xét các doanh nghiệp báo cáo bằng USD) bao gồm:\n\n*   **Alphabet Inc. (GOOGL):** 100,12 tỷ USD (100.118.000.000 USD)\n*   **Apple Inc. (AAPL):** 93,74 tỷ USD (93.736.000.000 USD)\n*   **BERKSHIRE HATHAWAY INC (BRK-B):** 89,00 tỷ USD (88.995.000.000 USD)\n*   **Microsoft Corporation (MSFT):** 88,14 tỷ USD (88.136.000.000 USD)\n*   **Meta Platforms, Inc. (META):** 62,36 tỷ USD (62.360.000.000 USD)\n*   **Amazon.com, Inc. (AMZN):** 59,25 tỷ USD (59.248.000.000 USD)\n*   **JPMORGAN CHASE & CO (JPM):** 58,47 tỷ USD (58.471.000.000 USD)",
+    "ground_truth": "Các doanh nghiệp có lợi nhuận sau thuế trên 50 tỷ USD năm 2024 gồm: Alphabet Inc. (100.1 tỷ USD), Apple Inc. (93.7 tỷ USD), BERKSHIRE HATHAWAY INC (89.0 tỷ USD), Microsoft Corporation (88.1 tỷ USD), Meta Platforms, Inc. (62.4 tỷ USD), Amazon.com, Inc. (59.2 tỷ USD), JPMORGAN CHASE & CO (58.5 tỷ USD).",
+    "contexts": [
+      "{\"ticker\": \"GOOGL\", \"company\": \"Alphabet Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 350018000000.0, \"net_income\": 100118000000.0, \"order_value\": 100118000000.0}",
+      "{\"ticker\": \"AAPL\", \"company\": \"Apple Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 391035000000.0, \"net_income\": 93736000000.0, \"order_value\": 93736000000.0}",
+      "{\"ticker\": \"BRK-B\", \"company\": \"BERKSHIRE HATHAWAY INC\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 249714000000.0, \"net_income\": 88995000000.0, \"order_value\": 88995000000.0}",
+      "{\"ticker\": \"MSFT\", \"company\": \"Microsoft Corporation\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 245122000000.0, \"net_income\": 88136000000.0, \"order_value\": 88136000000.0}",
+      "{\"ticker\": \"META\", \"company\": \"Meta Platforms, Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 164501000000.0, \"net_income\": 62360000000.0, \"order_value\": 62360000000.0}",
+      "{\"ticker\": \"AMZN\", \"company\": \"Amazon.com, Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 637959000000.0, \"net_income\": 59248000000.0, \"order_value\": 59248000000.0}",
+      "{\"ticker\": \"JPM\", \"company\": \"JPMORGAN CHASE & CO\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 177556000000.0, \"net_income\": 58471000000.0, \"order_value\": 58471000000.0}"
+    ],
+    "tools_used": [
+      "screen_companies"
+    ],
+    "seconds": 7.5,
+    "error": null,
+    "numbers_checked": 15,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "scr_rnd_expense_2024",
+    "category": "screening",
+    "question": "Những doanh nghiệp niêm yết nào có chi phí R&D trên 20 tỷ USD trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu từ công cụ `screen_companies`, các doanh nghiệp niêm yết có chi phí R&D trên 20 tỷ USD trong năm tài chính 2024 (chỉ xét các doanh nghiệp báo cáo bằng USD) bao gồm:\n\n*   **Alphabet Inc. (GOOGL):** 49,33 tỷ USD (49.326.000.000 USD)\n*   **Meta Platforms, Inc. (META):** 43,87 tỷ USD (43.873.000.000 USD)\n*   **Apple Inc. (AAPL):** 31,37 tỷ USD (31.370.000.000 USD)\n*   **Microsoft Corporation (MSFT):** 29,51 tỷ USD (29.510.000.000 USD)\n\n*Lưu ý: Kết quả này chỉ bao gồm các doanh nghiệp báo cáo bằng USD. Các doanh nghiệp sử dụng đồng tiền khác không nằm trong danh sách kết quả này.*",
+    "ground_truth": "Các doanh nghiệp có chi phí R&D trên 20 tỷ USD năm 2024 gồm: Alphabet Inc. (49.3 tỷ USD), Meta Platforms, Inc. (43.9 tỷ USD), Apple Inc. (31.4 tỷ USD), Microsoft Corporation (29.5 tỷ USD).",
+    "contexts": [
+      "{\"ticker\": \"GOOGL\", \"company\": \"Alphabet Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 350018000000.0, \"net_income\": 100118000000.0, \"order_value\": 49326000000.0}",
+      "{\"ticker\": \"META\", \"company\": \"Meta Platforms, Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 164501000000.0, \"net_income\": 62360000000.0, \"order_value\": 43873000000.0}",
+      "{\"ticker\": \"AAPL\", \"company\": \"Apple Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 391035000000.0, \"net_income\": 93736000000.0, \"order_value\": 31370000000.0}",
+      "{\"ticker\": \"MSFT\", \"company\": \"Microsoft Corporation\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 245122000000.0, \"net_income\": 88136000000.0, \"order_value\": 29510000000.0}"
+    ],
+    "tools_used": [
+      "screen_companies"
+    ],
+    "seconds": 6.3,
+    "error": null,
+    "numbers_checked": 9,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_nvda_export",
+    "category": "qualitative",
+    "question": "NVIDIA nêu những rủi ro nào liên quan tới quy định kiểm soát xuất khẩu sang Trung Quốc?",
+    "answer": "Dựa trên các báo cáo tài chính (Item 1A - Risk Factors) của NVIDIA, các rủi ro liên quan đến quy định kiểm soát xuất khẩu sang Trung Quốc được nêu ra như sau:\n\n**1. Tác động đến nhu cầu và doanh thu:**\n*   **Giảm nhu cầu thị trường:** Các biện pháp kiểm soát xuất khẩu đã và có thể tiếp tục làm giảm nhu cầu đối với các sản phẩm và dịch vụ của NVIDIA, không chỉ tại Trung Quốc mà còn ở các thị trường khác như Châu Âu, Mỹ Latinh và Đông Nam Á (NVDA FY2025, Item 1A; NVDA FY2026, Item 1A).\n*   **Rủi ro về hàng tồn kho:** Việc giảm nhu cầu do kiểm soát xuất khẩu có thể dẫn đến tình trạng dư thừa hàng tồn kho hoặc khiến công ty phải chịu các chi phí liên quan đến nghĩa vụ mua hàng (NVDA FY2025, Item 1A; NVDA FY2026, Item 1A).\n*   **Giảm doanh thu:** Các hạn chế xuất khẩu có thể làm giảm đáng kể doanh thu của công ty trên phạm vi toàn cầu (NVDA FY2025, Item 1A; NVDA FY2026, Item 1A).\n\n**2. Áp lực cạnh tranh và thay đổi hành vi khách hàng:**\n*   **Lợi thế cho đối thủ:** Các quy định kiểm soát có thể thúc đẩy các đối thủ cạnh tranh (những bên ít có khả năng bị hạn chế bởi các biện pháp kiểm soát của Hoa Kỳ hơn) chiếm lĩnh thị phần (NVDA FY2025, Item 1A; NVDA FY2026, Item 1A).\n*   **Khách hàng \"loại bỏ\" sản phẩm của NVIDIA:** Các quy định kiểm soát có thể khuyến khích khách hàng bên ngoài Trung Quốc và các khu vực bị ảnh hưởng khác thực hiện việc \"thiết kế loại bỏ\" (design-out) các chip bán dẫn của Hoa Kỳ ra khỏi sản phẩm của họ để giảm bớt gánh nặng tuân thủ và rủi ro (NVDA FY2026, Item 1A).\n*   **Áp lực từ chính phủ nước ngoài:** Các quy định kiểm soát có thể khiến các chính phủ nước ngoài yêu cầu khách hàng mua hàng từ các đối thủ thay vì NVIDIA (NVDA FY2026, Item 1A).\n\n**3. Rủi ro pháp lý và phản ứng từ phía Trung Quốc:**\n*   **Điều tra về việc phân biệt đối xử:** Các cơ quan quản lý tại Trung Quốc đã đặt câu hỏi về việc tuân thủ các quy định kiểm soát xuất khẩu của Hoa Kỳ (yêu cầu cung cấp các sản phẩm bị giảm hiệu năng cho thị trường Trung Quốc) có thể bị coi là hành vi phân biệt đối xử bất công đối với khách hàng tại thị trường này (NVDA FY2025, Item 1A; NVDA FY2026, Item 1A).\n*   **Vi phạm các cam kết thâu tóm:** Ngày 15/09/2025, các cơ quan quản lý chống độc quyền của Trung Quốc đã công bố kết luận sơ bộ rằng việc tuân thủ các quy định kiểm soát xuất khẩu của Hoa Kỳ có thể vi phạm các điều khoản trong thỏa thuận phê duyệt thương vụ thâu tóm Mellanox của NVIDIA tại Trung Quốc (NVDA FY2026, Item 1A).\n*   **Hình phạt và hạn chế hoạt động:** Nếu các cơ quan quản lý kết luận NVIDIA vi phạm luật pháp Trung Quốc hoặc không thực hiện đúng các cam kết, công ty có thể phải đối mặt với các hình phạt tài chính, các hạn chế về khả năng kinh doanh, hoặc các hạn chế đối với các sản phẩm và dịch vụ mạng (NVDA FY2025, Item 1A).\n\n**4. Rủi ro vận hành và chuỗi cung ứng:**\n*   **Gián đoạn chuỗi cung ứng:** Các biện pháp kiểm soát xuất khẩu có thể làm gián đoạn chuỗi cung ứng và các kênh phân phối (NVDA FY2026, Item 1A).\n*   **Gánh nặng tuân thủ:** Những thay đổi lặp đi lặp lại trong các quy tắc kiểm soát xuất khẩu có thể gây ra gánh nặng tuân thủ cho cả NVIDIA và khách hàng của họ (NVDA FY2025, Item 1A; NVDA FY2026, Item 1A).\n*   **Hạn chế về R&D:** Các biện pháp kiểm soát xuất khẩu (bao gồm cả kiểm soát xuất khẩu ngầm - deemed export control) có thể ảnh hưởng tiêu cực đến khả năng thực hiện lộ trình phát triển sản phẩm hoặc các mục tiêu khác của đội ngũ nghiên cứu và phát triển (R&D) (NVDA FY2025, Item 1A; NVDA FY2026, Item 1A).",
+    "ground_truth": "NVIDIA cho biết các quy định kiểm soát xuất khẩu của chính phủ Mỹ hạn chế việc bán sản phẩm trung tâm dữ liệu tiên tiến sang Trung Quốc, buộc họ phải xin giấy phép, làm giảm doanh thu tại thị trường này, và có thể khiến khách hàng chuyển sang đối thủ không chịu ràng buộc tương tự.",
+    "contexts": [
+      " negatively impact demand for our products and services not only in China, but also in other markets, such as Europe, Latin America, and Southeast Asia. Excessive or shifting export controls increase the risk of investing in U.S. advanced semiconductor products, because by the time a new product is ready for market, it may be subject to new unilateral export controls restricting its sale. At the same time, such controls may increase investment in foreign competitors, which would be less likely to be restricted by U.S. controls. If additional products are subject to worldwide licensing requirements, we may incur significant inventory provisions and excess purchase obligation charges.\nIn addition to export controls, the USG may impose restrictions on the import and sale of products that incorporate technologies developed or manufactured in whole or in part in China. For example, the USG is considering restrictions on the import and sale of certain automotive products in the United States, which if adopted and interpreted broadly, could impact our ability to develop and supply solutions for our automotive customers.\n28\nTable of Contents\nAdditionally, restrictions imposed by the Chines",
+      "outside China and for our gaming products. The possibility of additional export controls has negatively impacted and may in the future negatively impact demand for our products, benefiting competitors that offer alternatives less likely to be restricted by further controls. Repeated changes in the export control rules are likely to impose compliance burdens on our business and our customers, negatively and materially impacting our business.\nIncreasing use of economic sanctions and export controls has impacted and may in the future impact demand for our products or services, negatively impacting our business and financial results. Reduced demand due to export controls could also lead to excess inventory or cause us to incur related supply charges. Additional unilateral or multilateral controls are also likely to include deemed export control limitations that negatively impact the ability of our research and development teams to execute our roadmap or other objectives in a timely manner. Additional export restrictions may not only impact our ability to serve overseas markets, but also provoke responses from foreign governments, including China, that negatively impact our supply chain",
+      "customers to provide services to their end customers, even outside China.\nExport controls have and could in the future disrupt our supply chain and distribution channels, negatively impacting our ability to serve demand, including in markets outside China and for our non-data center products. The possibility of additional export controls has negatively impacted and may in the future negatively impact demand for our products, benefiting competitors that offer alternatives less likely to be restricted by further controls. Repeated changes in the export control rules are likely to impose compliance burdens on our business and our customers, negatively and materially impacting our business.\nIncreasing use of economic sanctions and export controls has impacted and may in the future impact demand for our products or services, negatively impacting our business and financial results. Reduced demand due to export controls has and could in the future lead to excess inventory or cause us to incur related supply charges. Additional unilateral or multilateral controls are also likely to include deemed export control limitations that negatively impact the ability of our research and development ",
+      " related supply charges. Additional unilateral or multilateral controls are also likely to include deemed export control limitations that negatively impact the ability of our research and development teams to execute our roadmap or other objectives in a timely manner. Additional export restrictions may not only impact our ability to serve overseas markets, but also provoke responses from foreign governments, including China, that negatively impact our supply chain or our ability to provide our products and services to customers in all markets worldwide, which could also substantially reduce our revenue. Regulators in China have inquired about our sales and efforts to supply the China market and our fulfillment of the commitments we entered at the close of our Mellanox acquisition. On September 15, 2025, China's antitrust regulators published their preliminary finding that our compliance with applicable U.S. export controls, which required us to offer degraded products to the Chinese market, discriminated unfairly against customers in the China market and therefore violated the terms of China's approval of our Mellanox acquisition. If regulators conclude that we have failed to fulfi",
+      " Additional export restrictions may not only impact our ability to serve overseas markets, but also provoke responses from foreign governments, including China, that negatively impact our supply chain or our ability to provide our products and services to customers in all markets worldwide, which could also substantially reduce our revenue. Regulators in China have inquired about our sales and efforts to supply the China market and our fulfillment of the commitments we entered at the close of our Mellanox acquisition. For example, regulators in China are investigating whether complying with applicable U.S. export controls discriminates unfairly against customers in the China market. If regulators conclude that we have failed to fulfill such commitments or we have violated any applicable law in China, we could be subject to financial penalties, restrictions on our ability to conduct our business, restrictions regarding our networking products and services, or otherwise impact our operations in China, any of which could have a material and adverse impact on our business, operating results and financial condition. \n26\nTable of Contents\nOver the past three years, we have been subject t",
+      "to have a disproportionate impact on NVIDIA and may disadvantage us against certain of our competitors that sell chips that are outside the scope of such control. Export controls have already and may in the future encourage customers outside China and other impacted regions to \"design-out\" certain U.S. semiconductors from their products to reduce the compliance burden and risk, and to ensure that they are able to serve markets worldwide. Export controls have already encouraged and may in the future encourage overseas governments to request that our customers purchase from our competitors rather than NVIDIA or other U.S. firms, harming our business, market position, and financial results.\nAs a result, export controls have in the past and may in the future negatively impact demand for our products and services not only in China, but also in other markets, such as Europe, Latin America, and Southeast Asia. Export controls increase the risk of investing in U.S. advanced semiconductor products, because by the time a new product is ready for market, it may be subject to new unilateral export controls restricting its sale, resulting in excess inventory and purchase obligations as we recen"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 18.0,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_msft_ai_capex",
+    "category": "qualitative",
+    "question": "Microsoft giải thích thế nào về việc tăng mạnh chi đầu tư cho hạ tầng AI và đám mây?",
+    "answer": "Dựa trên báo cáo của Microsoft (MSFT) trong mục Thảo luận và Phân tích của Ban quản lý (Item 7), công ty giải thích việc tăng chi phí liên quan đến hạ tầng AI và đám mây như sau:\n\n**1. Nguyên nhân thúc đẩy chi phí:**\n*   **Nhu cầu khách hàng:** Việc đầu tư vào hạ tầng AI nhằm đáp ứng nhu cầu ngày càng tăng của khách hàng đối với các dịch vụ trên nền tảng (MSFT FY2026, Item 7). Cụ thể, chi phí bán hàng tạo ra (Cost of revenue) đã tăng thêm 17,7 tỷ USD (tăng 44%) do các khoản đầu tư vào hạ tầng AI để hỗ trợ nhu cầu khách hàng đang tăng trưởng (MSFT FY2026, Item 7).\n*   **Phát triển sản phẩm AI:** Các khoản đầu tư vào hạ tầng AI cũng nhằm hỗ trợ sự tăng trưởng về số lượng người dùng và mức độ sử dụng của Microsoft 365 Copilot (MSFT FY2026, Item 7).\n*   **Năng lực tính toán và nhân tài:** Công ty tiếp tục đầu tư vào năng lực tính toán cho nghiên cứu và phát triển (R&D), nhân tài AI và dữ liệu để hỗ trợ phát triển sản phẩm cho toàn bộ danh mục (MSFT FY2026, Item 7).\n\n**2. Tác động đến biên lợi nhuận:**\n*   **Biên lợi nhuận gộp:** Việc tiếp tục đầu tư vào hạ tầng AI và sự gia tăng sử dụng các sản phẩm AI đã góp phần làm giảm biên lợi nhuận gộp (MSFT FY2026, Item 7). \n*   **Biên lợi nhuận của Microsoft Cloud:** Trong năm tài chính 2026, biên lợi nhuận gộp của Microsoft Cloud giảm xuống còn 66% do tác động từ việc tiếp tục đầu tư vào hạ tầng AI và sự gia tăng sử dụng các sản phẩm AI, mặc dù đã được bù đắp một phần bởi các hiệu quả về chi phí trong Azure và Microsoft 365 Commercial cloud (MSFT FY2026, Item 7).\n*   **Tác động từ việc mở rộng quy mô:** Trong năm tài chính 2025, việc mở rộng quy mô hạ tầng AI cũng được ghi nhận là yếu tố làm giảm biên lợi nhuận gộp (MSFT FY2025, Item 7).\n\n**3. Chiến lược đầu tư tài sản:**\n*   Microsoft sẽ tiếp tục chi tiêu vốn (capital expenditures) để hỗ trợ sự tăng trưởng của các dịch vụ đám mây, cũng như các khoản đầu tư vào đào tạo AI và các cơ sở hạ tầng khác (MSFT FY2026, Item 7).\n*   Các khoản mục tài sản cố định sẽ tiếp tục được bổ sung, bao gồm các cơ sở mới, trung tâm dữ liệu (datacenters) và các hệ thống máy tính phục vụ cho nghiên cứu và phát triển, bán hàng, tiếp thị, hỗ trợ và nhân sự hành chính (MSFT FY2026, Item 7).",
+    "ground_truth": "Microsoft cho biết chi đầu tư tăng mạnh để mở rộng công suất trung tâm dữ liệu phục vụ nhu cầu Azure và các dịch vụ AI, gồm chi cho máy chủ, chip tăng tốc và cơ sở hạ tầng, nhằm đáp ứng nhu cầu khách hàng vượt quá công suất hiện có.",
+    "contexts": [
+      "Revenue increased $31.5 billion or 30%.\n•\nServer products and cloud services revenue increased $31.0 billion or 31% driven by Azure and other cloud services. Azure and other cloud services revenue grew 41% driven by demand for services across the platform with continued growth across all workloads. Server products revenue increased 1% primarily driven by higher purchases of licenses running in multi-cloud environments, offset in part by continued customer shift to cloud.\n•\nEnterprise and partner services revenue increased $500 million or 6% driven by growth in Enterprise Support Services.\nOperating income increased $12.4 billion or 28%.\n•\nCost of revenue increased $17.7 billion or 44% driven by investments in AI infrastructure to support growing customer demand.\n•\nGross margin increased $13.8 billion or 21% driven by growth in Azure. Gross margin percentage decreased driven by the continued investments in AI infrastructure as well as sales mix shift to Azure, offset in part by efficiency gains in Azure.\n•\nOperating expenses increased $1.4 billion or 7% driven by continued investments in research and development compute capacity, AI talent, and data to support product development th",
+      "39\n\nPART II\nItem 7\n\nIntelligent Cloud\n\nRevenue increased $18.8 billion or 21%.\n•\nServer products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services. Server products revenue decreased 3% driven by a decrease in transactional purchasing with continued customer shift to cloud offerings.\n•\nEnterprise and partner services revenue increased $166 million or 2% driven by growth in Enterprise Support Services, offset in part by a decline in Industry Solutions.\nOperating income increased $6.8 billion or 18%.\n•\nCost of revenue increased $10.6 billion or 36% driven by growth in Azure.\n•\nGross margin increased $8.2 billion or 14% driven by growth in Azure. Gross margin percentage decreased driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\n•\nOperating expenses increased $1.5 billion or 7% driven by investments in cloud and AI engineering.\nMore Personal Computing",
+      "We will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as acquisitions that align with our business strategy. Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff. We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI training and other infrastructure. We have operating and finance leases for datacenters and related infrastructure, servers and network equipment, corporate offices, and research and development facilities. We have not engaged in any related party transactions or arrangements with unconsolidated entities or other persons that are reasonably likely to materially affect liquidity or the availability of capital resources.\n\nRECENT ACCOUNTING GUIDANCE\nRefer to Note 1 – Accounting Policies of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\nCRITICAL ACCOUNTING ESTIMATES",
+      "38\n\nPART II\nItem 7\n\nOperating income increased $14.1 billion or 20%.\n•\nCost of revenue increased $2.6 billion or 12% driven by investments in AI infrastructure to support Microsoft 365 Copilot seat and usage growth.\n•\nGross margin increased $16.6 billion or 17% driven by growth in Microsoft 365 Commercial cloud. Gross margin percentage increased slightly primarily driven by efficiency gains in Microsoft 365 Commercial cloud, offset in part by continued investments in AI infrastructure and growing AI product usage.\n•\nOperating expenses increased $2.5 billion or 9% driven by continued investments in research and development compute capacity, AI talent, and data to support product development that benefits the entire portfolio, as well as investments in commercial sales and higher Copilot advertising expenses.\nRevenue, gross margin, and operating income included a favorable foreign currency impact of 2%, 3%, and 3%, respectively.\nIntelligent Cloud",
+      "We will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as acquisitions that align with our business strategy. Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff. We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training. We have operating and finance leases for datacenters, corporate offices, research and development facilities, Microsoft Experience Centers, and certain equipment. We have not engaged in any related party transactions or arrangements with unconsolidated entities or other persons that are reasonably likely to materially affect liquidity or the availability of capital resources.\n\nRECENT ACCOUNTING GUIDANCE\nRefer to Note 1 – Accounting Policies of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\nCRITICAL ACCOUNTING ESTIMATES",
+      "•\nGross margin percentage decreased slightly driven by continued investments in AI infrastructure and growing AI product usage, offset in part by efficiency gains across the Microsoft Cloud.\n•\nMicrosoft Cloud gross margin percentage decreased to 66% driven by continued investments in AI infrastructure and growing AI product usage, offset in part by efficiency gains in Azure and Microsoft 365 Commercial cloud.\nOperating expenses increased $4.9 billion or 7% driven by continued investments in research and development compute capacity, AI talent, and data to support product development that benefits the entire portfolio, impairment and other related expenses in our XBOX business, investments in commercial sales, and higher Copilot advertising expenses.\nOperating income increased $26.7 billion or 21% driven by growth in Productivity and Business Processes and Intelligent Cloud.\nRevenue and operating income both included a favorable foreign currency impact of 2%.\n\n37\n\nPART II\nItem 7"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 15.4,
+    "error": null,
+    "numbers_checked": 3,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_aapl_supply",
+    "category": "qualitative",
+    "question": "Apple mô tả rủi ro tập trung chuỗi cung ứng của họ ra sao?",
+    "answer": "Dựa trên các báo cáo 10-K của Apple Inc. (mã AAPL), công ty đã mô tả các rủi ro liên quan đến sự tập trung chuỗi cung ứng như sau:\n\n**1. Sự phụ thuộc vào các đối tác thuê ngoài và khu vực địa lý:**\n*   **Địa điểm sản xuất:** Theo báo cáo AAPL FY2024 (Item 1A) và AAPL FY2025 (Item 1A), phần lớn hoạt động sản xuất của công ty được thực hiện toàn bộ hoặc một phần bởi các đối tác thuê ngoài (outsourcing partners) chủ yếu đặt tại: Trung Quốc đại lục, Ấn Độ, Nhật Bản, Hàn Quốc, Đài Loan và Việt Nam. Ngoài ra, công ty còn có các nguồn cung ứng từ các đối tác và cơ sở tại Hoa Kỳ (AAPL FY2025, Item 1A).\n*   **Lắp ráp thành phẩm:** Hầu hết các sản phẩm phần cứng của công ty đều được lắp ráp cuối cùng bởi các đối tác thuê ngoài chủ yếu đặt tại Châu Á (AAPL FY2024, Item 1A).\n*   **Nguồn cung đơn lẻ:** Công ty dựa vào các đối tác thuê ngoài cung cấp nguồn duy nhất (single-source outsourcing partners) tại Hoa Kỳ, Châu Á và Châu Âu để cung cấp và sản xuất nhiều linh kiện (AAPL FY2024, Item 1A).\n\n**2. Rủi ro từ các yếu tố gián đoạn và địa chính trị:**\n*   **Hạn chế thương mại:** Các hạn chế trong thương mại quốc tế, chẳng hạn như thuế quan và các kiểm soát khác đối với việc xuất nhập khẩu hàng hóa, công nghệ hoặc dữ liệu, có thể ảnh hưởng bất lợi đáng kể đến hoạt động kinh doanh và chuỗi cung ứng của công ty (AAPL FY2024, Item 1A; AAPL FY2025, Item 1A).\n*   **Địa chính trị và xung đột:** Chuỗi cung ứng toàn cầu có thể có mức độ tập trung cao, và các căng thẳng hoặc xung đột địa chính trị có thể dẫn đến những gián đoạn đáng kể (AAPL FY2024, Item 1A).\n*   **Các yếu tố khác:** Việc sản xuất hoặc hậu cần tại các khu vực này có thể bị gián đoạn do thiên tai (động đất, thời tiết cực đoan), thảm họa do con người, lỗi hệ thống công nghệ thông tin, tranh chấp thương mại, các vấn đề kinh tế, lao động, môi trường, y tế công cộng hoặc các vấn đề chính trị (AAPL FY2024, Item 1A).\n\n**3. Hệ quả của các rủi ro:**\nCác rủi ro trên có thể dẫn đến:\n*   Tăng chi phí sản phẩm, linh kiện và nguyên liệu thô (AAPL FY2024, Item 1A; AAPL FY2025, Item 1A).\n*   Buộc công ty phải thay đổi nhà cung cấp, tái cấu trúc các mối quan hệ kinh doanh và hoạt động, hoặc ngừng cung cấp các sản phẩm, dịch vụ và ứng dụng của bên thứ ba (AAPL FY2024, Item 1A).\n*   Gây khó khăn hoặc không thể sản xuất và giao sản phẩm cho khách hàng, tạo ra sự chậm trễ và kém hiệu quả trong chuỗi cung ứng và sản xuất (AAPL FY2024, Item 1A).",
+    "ground_truth": "Apple cho biết phần lớn hoạt động sản xuất và lắp ráp tập trung ở một số ít đối tác và khu vực địa lý, chủ yếu tại châu Á, nên gián đoạn do thiên tai, dịch bệnh, căng thẳng địa chính trị hoặc vấn đề của nhà cung cấp đơn nguồn đều có thể ảnh hưởng nghiêm trọng tới hoạt động kinh doanh.",
+    "contexts": [
+      "s.\nThe Company has a large, global business with sales outside the U.S. representing a majority of the Company's total net sales, and the Company believes that it generally benefits from growth in international trade. Substantially all of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam. Restrictions on international trade, such as tariffs and other controls on imports or exports of goods, technology or data, can materially adversely affect the Company's business and supply chain. The impact can be particularly significant if these restrictive measures apply to countries and regions where the Company derives a significant portion of its revenues and/or has significant supply chain operations. Restrictive measures can increase the cost of the Company's products and the components and raw materials that go into them, and can require the Company to take various actions, including changing suppliers, restructuring business relationships and operations, and ceasing to offer and distribute affected products, services and third-party applications to its customers. Changin",
+      "e supplier code of conduct occur from time to time and can materially adversely affect the Company's business, reputation, results of operations and financial condition.\nThe Company relies on single-source outsourcing partners in the U.S., Asia and Europe to supply and manufacture many components, and on outsourcing partners primarily located in Asia, for final assembly of substantially all of the Company's hardware products. Any failure of these partners to perform can have a negative impact on the Company's cost or supply of components or finished goods. In addition, manufacturing or logistics in these locations or transit to final destinations can be disrupted for a variety of reasons, including natural and man-made disasters, information technology system failures, commercial disputes, economic, business, labor, environmental, public health or political issues, trade and other international disputes, geopolitical tensions, or conflict.\nThe Company has invested in manufacturing process equipment, much of which is held at certain of its outsourcing partners, and has made prepayments to certain of its suppliers associated with long-term supply agreements. While these arrangements ",
+      " as well as critical business operations of the Company's suppliers and contract manufacturers, are in locations that are prone to earthquakes and other natural disasters. Global climate change is resulting in certain types of natural disasters and extreme weather occurring more frequently or with more intense effects. In addition, the Company's and its suppliers' operations and facilities are subject to the risk of interruption by fire, power shortages, nuclear power plant accidents and other industrial accidents, terrorist attacks and other hostile acts, ransomware and other cybersecurity attacks, labor disputes, public health issues and other events beyond the Company's control. For example, global supply chains can be highly concentrated and geopolitical tensions or conflict could result in significant disruptions.\nSuch events can make it difficult or impossible for the Company to manufacture and deliver products to its customers, create delays and inefficiencies in the Company's supply and manufacturing chain, result in slowdowns and outages to the Company's service offerings, increase the Company's costs, and negatively impact consumer spending and demand in affected areas.\nT",
+      "t generally benefits from growth in international trade. A significant majority of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam, in addition to sourcing from partners and facilities located in the U.S. Restrictions on international trade, such as tariffs and other controls on imports or exports of goods, technology or data, can materially adversely affect the Company's business and supply chain. The impact can be particularly significant if these restrictive measures apply to countries and regions where the Company derives a significant portion of its revenues and/or has significant supply chain operations. Restrictive measures can increase the cost or limit the availability of the Company's products and the components and rare earths and other raw materials that go into them. Restrictive measures can also require the Company to change suppliers, restructure business relationships and operations, refrain from offering and distributing or cease to offer and distribute affected products, services and third-party applications to its customers, and increase the pri",
+      "t of manufacturing and other purchase commitments and the management of inventory levels in line with anticipated product demand, and the availability of products in appropriate quantities and at expected costs to meet anticipated demand. Additionally, quality issues or other defects or deficiencies can adversely affect the success of new product and service introductions and market acceptance. New products, services and technologies may replace or supersede existing offerings and may produce lower revenues and lower profit margins. The Company may not be able to successfully manage future introductions and transitions of products and services, which can materially adversely affect the Company's business, reputation, results of operations, financial condition and stock price.\nThe Company depends on component and product manufacturing and logistical services provided by outsourcing partners, many of which are located outside of the U.S.\nA significant majority of the Company's manufacturing is performed in whole or in part by outsourcing partners located primarily in China mainland, India, Japan, South Korea, Taiwan and Vietnam, in addition to sourcing from partners and facilities lo",
+      "pplementary Data\" of this Form 10-K.\nMacroeconomic and Industry Risks\nThe Company's operations and performance depend significantly on global and regional economic conditions and adverse economic conditions can materially adversely affect the Company's business, results of operations, financial condition and stock price.\nThe Company has international operations with sales outside the U.S. representing a majority of the Company's total net sales. In addition, the Company's global supply chain is large and complex and a majority of the Company's supplier facilities, including manufacturing and assembly sites, are located outside the U.S. As a result, the Company's operations and performance depend significantly on global and regional economic conditions.\nAdverse macroeconomic conditions, including slow growth or recession, high unemployment, inflation, tighter credit, higher interest rates, and currency fluctuations, can adversely impact consumer confidence and spending and materially adversely affect demand for the Company's products and services. In addition, consumer confidence and spending can be materially adversely affected in response to changes in fiscal and monetary policy, "
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 15.6,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_amd_compete",
+    "category": "qualitative",
+    "question": "AMD xác định những đối thủ cạnh tranh chính nào trong mảng trung tâm dữ liệu?",
+    "answer": "Dựa trên báo cáo 10-K của AMD cho năm tài chính 2025 (AMD FY2025, Item 1A - Risk Factors), công ty đã xác định các đối thủ cạnh tranh chính trong mảng trung tâm dữ liệu (Data Center) như sau:\n\n*   **Intel Corporation (Intel):** AMD nêu rõ Intel sử dụng vị thế trên thị trường bộ vi xử lý (microprocessor) để thực hiện các chiến lược định giá quyết liệt và nhắm vào khách hàng cũng như các đối tác kênh phân phối của AMD thông qua các ưu đãi đặc biệt.\n*   **Nvidia Corporation (Nvidia):** AMD cho biết Nvidia tận dụng vị thế của mình trong mảng GPU cho trung tâm dữ liệu, nguồn lực tài chính và hệ sinh thái phần mềm độc quyền để quảng bá các hệ thống của họ và gây ảnh hưởng đến những khách hàng đang giao dịch với AMD.\n*   **Arm:** AMD đề cập rằng một số đối thủ đang theo đuổi các kiến trúc máy tính thay thế, chẳng hạn như Arm, điều này có thể làm tăng sự phát triển của hệ sinh thái Arm và gia tăng sự cạnh tranh trong các lĩnh vực thương mại, người tiêu dùng và trung tâm dữ liệu, từ đó làm giảm nhu cầu đối với các sản phẩm của AMD.\n*   **Khách hàng tự phát triển sản phẩm:** AMD cũng đối mặt với sự cạnh tranh từ chính các khách hàng — những đơn vị có thể tự phát triển các sản phẩm nội bộ để hỗ trợ các khối lượng công việc AI (AI workloads) tương tự như các sản phẩm mà AMD hỗ trợ.",
+    "ground_truth": "AMD nêu Intel và NVIDIA là các đối thủ cạnh tranh chính, đồng thời đề cập tới các chip tăng tốc do chính các nhà cung cấp dịch vụ đám mây tự phát triển.",
+    "contexts": [
+      "ting customer preferences, product obsolescence, and frequent product launches from both established and new competitors. Some of our competitors may possess stronger market positions, larger customer bases, more design wins, and greater financial, sales, marketing, and distribution resources than us. As a result, they may be able to acquire market share or limit our ability to do so, more effectively capitalize on new market opportunities, and transition their products more efficiently than we can. Some competitors are pursuing alternative computing architectures, such as Arm, which could grow the Arm ecosystem and increase competition in consumer, commercial and data center, reducing demand for our products. Additionally, we may encounter competition from customers who internally develop products to support similar AI workloads to those supported by ours.   \nOur competitors may use their market position and financial resources to market and price their products in a way to dissuade customers from purchasing from us. For example, Intel Corporation (Intel) uses its microprocessor market position to price its products aggressively and target our customers and channel partners with s",
+      "ustomers from purchasing from us. For example, Intel Corporation (Intel) uses its microprocessor market position to price its products aggressively and target our customers and channel partners with special incentives. These aggressive activities have reduced and may reduce our unit sales and average selling prices for many of our products, adversely affecting our business. Similarly, Nvidia Corporation (Nvidia) leverages its market position in data center GPU, financial resources, and proprietary software ecosystem to promote its systems and influences customers who do business with us. Our competitors' business practices, including allocation strategies, pricing actions, product mix and introduction schedules, licensing terms, marketing arrangements, product bundling strategies, lack of software inoperability and business acquisitions can limit customers' ability to choose alternative products, including ours. This may limit our market share and decrease our margins and profitability, which may have a material adverse effect on our business. \nIn addition, strategic partnerships, acquisitions and business collaborations by and between our competitors may increase competition and a",
+      "sed in different end markets and the demand for our products can vary among our Data Center, Client, Gaming and Embedded end markets. In our Data Center segment, we offer products that are optimized for generative AI applications and since 2024, we have experienced significant demand for our AI accelerators. The demand for such products will in part depend on the extent to which our customers utilize generative AI solutions in a wide variety of applications, and both the near-term and long-term trajectory of such generative AI solutions is unknown. Some customers in AI markets may be unable to secure access to internal and external infrastructure, including availability of sufficient data center capacity or energy for the buildout of data centers that use our products. In addition, construction delays in the scheduled buildout of data centers could impact the timing of customer demand. Such delays in the buildout of data centers could have a material adverse effect on our business, financial condition and future growth strategy. Customers may also lack, or be unable to, secure capital to fund their required AI infrastructure and may request alternative financing or deferred‑payment",
+      " of Conten\nt\ns\nEconomic and Strategic Risks\nThe markets in which our products are sold are highly competitive and rapidly evolving. \nDelivering the latest and best products to market on time is critical to revenue growth. The competitiveness of our products depends on a number of factors including, performance, total cost of ownership, timely product introductions, product quality and reliability, product features and capabilities, energy efficiency (including power consumption and battery life, given their impact on total cost of ownership), size (or form factor), selling price, cost, adherence to industry standards (and the creation of open industry standards), level of integration, software and hardware compatibility, ease of use and functionality of software design tools, completeness of applicable software solutions, security and stability, brand recognition and availability. \nCompetition is expected to remain intense, driven by rapid technological change, evolving standards, shifting customer preferences, product obsolescence, and frequent product launches from both established and new competitors. Some of our competitors may possess stronger market positions, larger customer",
+      "t our reputation, financial condition and operating results. For example, as part of our pervasive AI strategy, we have a portfolio of hardware products and software tools to allow our customers to develop scalable and pervasive AI solutions. We are actively building AI capabilities into our products, but there can be no assurance about the rate and pace of adoption of such product offerings. In our Data Center segment, we offer products that are optimized for generative AI applications and we have experienced significant demand for our AI accelerators. The demand for such products in part will depend on the extent to which our customers utilize generative AI solutions in a wide variety of applications as both the near-term and long-term trajectory of such generative AI solutions is unknown. If we fail to develop and timely offer or deploy such products and technologies, keep pace with the product offerings of our competitors, or adapt to unexpected changes in industry standards or disruptive technological innovation, our business could be adversely affected. Additionally, \nour efforts in developing new AI technology solutions are inherently risky and may not always succeed. \nWe ma",
+      "ancial condition and future growth strategy. Customers may also lack, or be unable to, secure capital to fund their required AI infrastructure and may request alternative financing or deferred‑payment arrangements from vendors and suppliers. These limitations could delay or reduce the demand for our products, which could negatively impact our revenue.\nOur Client and Gaming segment revenue is focused on the consumer desktop and notebook PC segments and will depend in part on the market's adoption of AI PCs. We are actively building AI capabilities into all our Client products, such as Ryzen AI PC processors, but there can be no assurance about the rate and pace of adoption of such product offerings. In the past, revenue from the Client and Gaming segment has experienced a decline driven by, among other factors, the adoption of smaller and other form factors, increased competition and changes in replacement cycles. In addition, our GPU revenue in the past has been affected in part by the volatility of the cryptocurrency mining market. If we are unable to manage the risks related to the volatility of the cryptocurrency mining market (including potential actions by global monetary auth"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 12.1,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_googl_regulatory",
+    "category": "qualitative",
+    "question": "Alphabet nêu những rủi ro pháp lý và chống độc quyền nào?",
+    "answer": "Dựa trên các báo cáo tài chính được nộp cho SEC, Alphabet Inc. đã nêu lên các rủi ro pháp lý và chống độc quyền cụ thể như sau:\n\n**1. Các vụ kiện chống độc quyền (Antitrust Lawsuits):**\n*   **Tại Hoa Kỳ:** Bộ Tư pháp Hoa Kỳ (DOJ), các tiểu bang khác nhau và các nguyên đơn khác đã và có thể tiếp tục nộp nhiều vụ kiện chống độc quyền liên quan đến các khía cạnh trong hoạt động kinh doanh của công ty, bao gồm: công nghệ và thực hành quảng cáo; hoạt động và phân phối Google Search; hoạt động và phân phối hệ điều hành Android và Play Store (Alphabet FY2025, Item 1A).\n*   **Hệ quả:** Nếu không thành công trong các vụ kiện này, công ty có thể phải đối mặt với các chi phí đáng kể để thực hiện các biện pháp khắc phục, điều này có thể gây tổn hại đến hoạt động kinh doanh, danh tiếng, tình hình tài chính và kết quả hoạt động (Alphabet FY2025, Item 1A).\n*   **Các vụ kiện khác:** Ngoài các vụ kiện của cơ quan quản lý, các hành động pháp lý cá nhân và tập thể liên quan đến các khiếu nại tương tự cũng đang chờ xử lý tại Hoa Kỳ và nhiều khu vực pháp lý khác (Alphabet FY2025, Item 1A).\n\n**2. Rủi ro liên quan đến Trí tuệ nhân tạo (AI):**\n*   Việc phát triển và sử dụng AI có thể dẫn đến các rủi ro về nội dung có hại, sự thiếu chính xác, phân biệt đối xử, vi phạm quyền sở hữu trí tuệ hoặc chiếm dụng, vi phạm quyền công khai, phỉ báng, quyền riêng tư dữ liệu, an ninh mạng và các vấn đề khác (Alphabet FY2024, Item 1A).\n*   Việc triển khai các hệ thống AI có thể khiến công ty phải chịu tác động cạnh tranh, hành động pháp lý từ cơ quan quản lý và trách nhiệm pháp lý (Alphabet FY2024, Item 1A).\n\n**3. Rủi ro về Quy định và Luật pháp quốc tế:**\n*   **Bảo vệ người tiêu dùng:** Các luật bảo vệ người tiêu dùng, bao gồm \"New Deal for Consumers\" của EU, có thể dẫn đến các hình phạt tiền tệ và tạo ra các nghĩa vụ tuân thủ mới (Alphabet FY2024, Item 1A).\n*   **Các cơ quan quản lý:** Các cơ quan quản lý khác tại Hoa Kỳ và trên toàn thế giới, bao gồm các cơ quan thực thi cạnh tranh, cơ quan bảo vệ người tiêu dùng và cơ quan bảo vệ dữ liệu, đã và có thể tiếp tục thách thức các thực hành kinh doanh và việc tuân thủ luật pháp của công ty (Alphabet FY2025, Item 1A).\n*   **Các quy định về \"Safe Harbor\" (Bến cảng an toàn):** Các luật như Đạo luật Bản quyền Kỹ thuật số (DMCA) và Mục 230 của Đạo luật Văn hóa Truyền thông tại Hoa Kỳ, hoặc Đạo luật Dịch vụ Kỹ thuật số (DSA) tại Châu Âu, đang được sử dụng để bảo vệ công ty khỏi trách nhiệm pháp lý đối với các hoạt động liên kết, lưu trữ, xếp hạng, đề xuất và lưu trữ. Tuy nhiên, các đề xuất lập pháp hoặc các phán quyết của tòa án làm giảm hoặc loại bỏ các bảo vệ này có thể gây ra thách thức vận hành đáng kể (Alphabet FY2024, Item 1A).\n\n**4. Các rủi ro pháp lý khác:**\n*   Công ty phải đối mặt với nhiều khiếu nại khác nhau bao gồm bảo hành sản phẩm, trách nhiệm sản phẩm và các khiếu nại bảo vệ người tiêu dùng liên quan đến lỗi sản phẩm, cũng như các khiếu nại liên quan đến sức khỏe, an toàn và sử dụng vật liệu nguy hiểm (Alphabet FY2025, Item 1A).",
+    "ground_truth": "Alphabet cho biết đang đối mặt với các vụ kiện chống độc quyền và điều tra của cơ quan quản lý tại Mỹ, Liên minh châu Âu và nhiều khu vực khác, liên quan tới tìm kiếm, quảng cáo và cửa hàng ứng dụng, có thể dẫn tới phạt tiền lớn hoặc buộc thay đổi mô hình kinh doanh.",
+    "contexts": [
+      "st reviews, and any failure to comply or any deficiencies found may expose us to legal, financial, and/or reputational risks. Evolving laws and regulations may require us to make new capital investments, build new products, and seek partners to deliver localized services in other countries, and we may not be able to meet sovereign operating requirements. \nWithin Other Bets, we are investing significantly in areas such as health, life sciences, and transportation, among others. These investment areas face intense competition from large, experienced, and well-funded competitors, and our offerings, many of which involve the development of new and emerging technologies, may not be successful, or be able to compete effectively or operate at sufficient levels of profitability. \nIn addition, new and evolving products and services, including those that use AI, raise ethical, technological, legal, regulatory, and other challenges, which may negatively affect our brands and demand for our products and services. Because all of these investment areas are inherently risky, no assurance can be given that such strategies and offerings will be successful or will not harm our reputation, financial ",
+      "r matters.\nThe US Department of Justice (DOJ), various states, and other plaintiffs have filed, and may continue to file in the future, several antitrust lawsuits about aspects of our business, including our advertising technologies and practices, the operation and distribution of Google Search, and the operation and distribution of Android operating system and Play Store. If we are unsuccessful in these lawsuits, we could face significant expenses to implement the remedies, and such costs and alterations could harm our business, reputation, financial condition, and operating results.\n18.",
+      "It is hard to predict the challenges we may encounter in adapting our products and services and developing competitive new products and services. We expect to continue to devote significant resources to creating and supporting products and services across multiple platforms and devices. Failing to attract and retain a substantial number of device manufacturers, suppliers, distributors, developers, and users, or failing to develop products and technologies that work well on new devices and platforms, could harm our business, financial condition, and operating results and ability to capture future business opportunities. \nIssues in the development and use of AI may result in reputational harm and increased liability exposure. \nOur evolving AI-related efforts may give rise to risks related to harmful content, inaccuracies, discrimination, intellectual property infringement or misappropriation, violation of rights of publicity, defamation, data privacy, cybersecurity, and other issues. As a result of these and other challenges associated with innovative technologies, our implementation of AI systems could subject us to competitive harm, regulatory action, legal liability (including und",
+      ", which could cause us to lose the competitive advantage resulting from these trade secrets. We also face risks associated with our trademarks. For example, there is a risk that the word \"Google\" could become so commonly used that it becomes synonymous with the word \"search.\" Some courts have ruled that \"Google\" is a protectable trademark, but it is possible that other courts, particularly those outside of the U.S., may reach a different determination. If this happens, we could lose protection for this trademark, which could result in other people using the word \"Google\" to refer to their own products, thus diminishing our brand. \nAny significant impairment of our intellectual property rights could harm our business and our ability to compete. Also, protecting our intellectual property rights is costly and time consuming. Any increase in the unauthorized use of our intellectual property could make it more expensive to do business and harm our financial condition and operating results. \nOur business depends on strong brands, and failing to maintain and enhance our brands would hurt our ability to expand our base of users, advertisers, customers, content providers, and other partners",
+      "n the DOJ advertising technology case, and could result in remedies that could harm our business, reputation, financial condition, and operating results. \nIn addition to these regulatory proceedings, private individual and collective actions that overlap with claims pursued by regulators are pending in the US and in several other jurisdictions. Adverse results in these or similar future lawsuits may include awards of monetary damages and remedies that could harm our business, reputation, financial condition, and operating results.\nOther regulatory agencies in the US and around the world, including competition enforcers, consumer protection agencies, and data protection authorities, have challenged and may continue to challenge our business practices and compliance with laws and regulations. We are cooperating with these investigations and defending litigation or appealing decisions where appropriate.\nWe are also subject to a variety of claims including product warranty, product liability, and consumer protection claims related to product defects, among other litigation, and we may also be subject to claims involving health and safety, hazardous materials usage, other environmental ",
+      "protection:\n Consumer protection laws, including the EU's New Deal for Consumers, which could result in monetary penalties and create a range of new compliance obligations.\nIn addition, the applicability and scope of these and other laws and regulations, as interpreted by courts, regulators, or administrative bodies, remain uncertain and could be interpreted in ways that harm our business. For example, we rely on statutory safe harbors, like those set forth in the Digital Millennium Copyright Act and Section 230 of the Communications Decency Act in the U.S. and the Digital Services Act in Europe, to protect against liability for various linking, caching, ranking, recommending, and hosting activities. Legislation or court rulings affecting these safe harbors may harm us and may impose significant operational challenges. There are legislative proposals and pending litigation in the U.S., EU, and around the world that could diminish or eliminate safe harbor protection for websites and online platforms. Our development, use, and commercialization of AI products and services (including our \n19.\n\nTable of Contents | Alphabet Inc."
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 15.9,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "mh_nvda_tsmc_msft",
+    "category": "multihop",
+    "question": "Nếu năng lực sản xuất của TSMC bị gián đoạn, ảnh hưởng lan tới Microsoft qua những mắt xích nào? Nêu rõ chuỗi liên kết.",
+    "answer": "Dựa trên dữ liệu từ đồ thị tri thức, nếu năng lực sản xuất của TSMC bị gián đoạn, các mắt xích có thể ảnh hưởng lan tới Microsoft được thể hiện qua các chuỗi liên kết sau:\n\n**1. Chuỗi liên kết qua NVIDIA Corporation:**\n*   **Mắt xích 1:** NVIDIA Corporation được cung cấp bởi (SUPPLIED_BY) TSMC.\n*   **Mắt xích 2:** NVIDIA Corporation cạnh tranh với (COMPETES_WITH) Microsoft Corporation.\n*   **Chuỗi liên kết:** Taiwan Semiconductor Manufacturing Company $\\leftarrow$ [SUPPLIED_BY] — NVIDIA Corporation — [COMPETES_WITH] $\\rightarrow$ Microsoft Corporation.\n*   *Lưu ý thêm:* Dữ liệu cũng cho thấy NVIDIA Corporation có quan hệ đối tác (PARTNERS_WITH) với Microsoft Corporation.\n\n**2. Chuỗi liên kết qua Advanced Micro Devices (AMD):**\n*   **Mắt xích 1:** Advanced Micro Devices được cung cấp bởi (SUPPLIED_BY) TSMC.\n*   **Mắt xích 2:** Advanced Micro Devices là khách hàng của (CUSTOMER_OF) Microsoft Corporation (liên quan đến các hệ thống máy chơi game console).\n*   **Chuỗi liên kết:** Taiwan Semiconductor Manufacturing Company $\\leftarrow$ [SUPPLIED_BY] — Advanced Micro Devices — [CUSTOMER_OF] $\\rightarrow$ Microsoft Corporation.\n*   *Lưu ý thêm:* Dữ liệu cũng cho thấy AMD có quan hệ đối tác (PARTNERS_WITH) với Microsoft Corporation.\n\n**3. Chuỗi liên kết qua Intel Corporation:**\n*   **Mắt xích 1:** Intel Corporation cạnh tranh với (COMPETES_WITH) Taiwan Semiconductor Manufacturing Company.\n*   **Mắt xích 2:** Intel Corporation cạnh tranh với (COMPETES_WITH) Microsoft Corporation (trong mảng các công ty phát triển silicon tùy chỉnh cho các hyperscalers).\n*   **Chuỗi liên kết:** Taiwan Semiconductor Manufacturing Company $\\leftarrow$ [COMPETES_WITH] — Intel Corporation — [COMPETES_WITH] $\\rightarrow$ Microsoft Corporation.",
+    "ground_truth": "TSMC sản xuất chip cho NVIDIA; NVIDIA cung cấp GPU cho Microsoft để vận hành hạ tầng Azure và dịch vụ AI. Gián đoạn tại TSMC vì thế truyền qua NVIDIA tới khả năng mở rộng công suất đám mây của Microsoft.",
+    "contexts": [
+      "NVIDIA Corporation -[SUPPLIED_BY]-> Taiwan Semiconductor Manufacturing Company: We utilize foundries, such as Taiwan Semiconductor Manufacturing Company Lim",
+      "NVIDIA Corporation -[COMPETES_WITH]-> Microsoft Corporation: large cloud services companies with internal teams designing hardware and software that incorporate accelerated or AI computing functionality as part of their internal solutions or platforms, such as ",
+      "Advanced Micro Devices -[SUPPLIED_BY]-> Taiwan Semiconductor Manufacturing Company: For example, if TSMC is not able to manufacture wafers for our microprocessor and GPU products at 7 nm or smaller nodes and our newest IC products in sufficient quantities to meet customer demand, it ",
+      "Advanced Micro Devices -[CUSTOMER_OF]-> Microsoft Corporation: including the success of game console systems and next generation consoles for Sony and Microsoft.",
+      "Intel Corporation -[COMPETES_WITH]-> Taiwan Semiconductor Manufacturing Company: TSMC, a key competitor on the foundry side of our business",
+      "Intel Corporation -[COMPETES_WITH]-> Microsoft Corporation: companies developing their own custom silicon, including many hyperscalers such as Amazon, Google, Meta and Microsoft"
+    ],
+    "tools_used": [
+      "graph_path"
+    ],
+    "seconds": 8.5,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "mh_asml_ecosystem",
+    "category": "multihop",
+    "question": "ASML nằm ở vị trí nào trong chuỗi cung ứng dẫn tới các chip AI của NVIDIA?",
+    "answer": "Dựa trên dữ liệu từ đồ thị tri thức, ASML nằm trong chuỗi cung ứng liên quan đến NVIDIA thông qua các mối quan hệ với các đối tác sản xuất như sau:\n\n*   **Mối quan hệ qua TSMC:** NVIDIA được cung cấp bởi (SUPPLIED_BY) Taiwan Semiconductor Manufacturing Company (TSMC). Trong khi đó, ASML có quan hệ đối tác (PARTNERS_WITH) với TSMC. Chuỗi liên kết này được thể hiện qua đường đi: ASML Holding N.V —[PARTNERS_WITH]→ Taiwan Semiconductor Manufacturing Company ←[SUPPLIED_BY]— NVIDIA Corporation.\n*   **Mối quan hệ qua Intel:** Intel Corporation được cung cấp bởi (SUPPLIED_BY) ASML Holding N.V (do Intel phụ thuộc vào các nhà cung cấp duy nhất như thiết bị quang khắc EUV do ASML sản xuất). Đồng thời, Intel Corporation có quan hệ cạnh tranh (COMPETES_WITH) với NVIDIA Corporation. Chuỗi liên kết này được thể hiện qua đường đi: ASML Holding N.V ←[SUPPLIED_BY]— Intel Corporation —[COMPETES_WITH]→ NVIDIA Corporation.",
+    "ground_truth": "ASML cung cấp thiết bị quang khắc EUV cho các xưởng đúc như TSMC; TSMC dùng thiết bị đó để sản xuất GPU cho NVIDIA. ASML vì vậy là mắt xích thượng nguồn hai bậc so với chip AI của NVIDIA.",
+    "contexts": [
+      "Intel Corporation -[SUPPLIED_BY]-> ASML Holding N.V: we are reliant upon sole-source providers, such as with the EUV lithography tools manufactured by ASML",
+      "Intel Corporation -[COMPETES_WITH]-> NVIDIA Corporation: accelerator products such as GPUs, including those offered by NVIDIA and AMD",
+      "ASML Holding N.V -[PARTNERS_WITH]-> Taiwan Semiconductor Manufacturing Company: In November 2025, we were honored to receive the TSMC Supplier ‘Excellence in Green Manufacturing' Award",
+      "NVIDIA Corporation -[SUPPLIED_BY]-> Taiwan Semiconductor Manufacturing Company: We utilize foundries, such as Taiwan Semiconductor Manufacturing Company Lim"
+    ],
+    "tools_used": [
+      "graph_path"
+    ],
+    "seconds": 6.2,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "mh_cloud_competitors",
+    "category": "multihop",
+    "question": "Vì sao các nhà cung cấp dịch vụ đám mây vừa là khách hàng lớn nhất vừa là đối thủ của NVIDIA? Nêu bằng chứng từ báo cáo.",
+    "answer": "Dựa trên các báo cáo tài chính (Form 10-K) của NVIDIA, mối quan hệ phức tạp giữa các nhà cung cấp dịch vụ đám mây (CSPs) với NVIDIA được thể hiện qua hai vai trò đối lập như sau:\n\n**1. Là khách hàng và đối tác (Major Customers/Partners):**\nCác nhà cung cấp dịch vụ đám mây đóng vai trò quan trọng trong hệ sinh thái của NVIDIA thông qua việc hỗ trợ hạ tầng và nghiên cứu:\n*   **Hợp tác lưu trữ dịch vụ:** NVIDIA đã hợp tác với các CSP để lưu trữ các phần mềm và dịch vụ của mình trong các trung tâm dữ liệu của họ (NVDA FY2025, Item 1A).\n*   **Hợp đồng dịch vụ đám mây:** NVIDIA đã và có thể tiếp tục ký kết các thỏa thuận dịch vụ đám mây dài hạn với các CSP để hỗ trợ các hoạt động nghiên cứu và phát triển (R&D) cũng như hỗ trợ các dịch vụ của chính NVIDIA (NVDA FY2025, Item 1A; NVDA FY2026, Item 1A).\n*   **Cung cấp hạ tầng AI:** Các CSP là khách hàng quan trọng trong việc xây dựng hạ tầng AI của NVIDIA; sự sẵn có của các trung tâm dữ liệu, năng lượng và vốn để hỗ trợ việc xây dựng hạ tầng này là yếu tố then chốt đối với doanh thu của NVIDIA (NVDA FY2026, Item 1A).\n\n**2. Là đối thủ cạnh tranh (Competitors):**\nSự cạnh tranh phát sinh khi các đối tác này có thể cung cấp các sản phẩm hoặc dịch vụ thay thế:\n*   **Cạnh tranh về sản phẩm và công nghệ:** NVIDIA thừa nhận rằng các sản phẩm, dịch vụ và công nghệ của các đối thủ cạnh tranh có thể rẻ hơn hoặc cung cấp chức năng/tính năng tốt hơn, điều này có thể dẫn đến việc giảm giá bán hoặc nhu cầu đối với sản phẩm của NVIDIA (NVDA FY2026, Item 1A).\n*   **Sự gia tăng cạnh tranh:** Thị trường mục tiêu của NVIDIA luôn trong tình trạng cạnh tranh và sự cạnh tranh này có thể gia tăng khi các bên liên quan mở rộng các gói sản phẩm và dịch vụ, hoặc khi có sự xuất hiện của các thực thể mới (NVDA FY2025, Item 1A).",
+    "ground_truth": "Các nhà cung cấp đám mây lớn mua GPU của NVIDIA với khối lượng lớn cho hạ tầng AI, đồng thời tự phát triển chip tăng tốc riêng, nên vừa là khách hàng vừa cạnh tranh trực tiếp — NVIDIA nêu rõ điều này trong phần Rủi ro.",
+    "contexts": [
+      "inue to enter into multi-year cloud service agreements to support these offerings and our research and development activities. The timing and availability of these cloud services have changed and may continue to shift, impacting our revenue, expenses, and development timelines. NVIDIA DGX Cloud services may not be successful and will take time, resources, and investment. We also offer or plan to offer standalone software solutions, including NVIDIA AI Enterprise, NVIDIA Omniverse, NVIDIA DRIVE, and other software products. These new business models or strategies may not be successful, and we may fail to sell any meaningful standalone software or services. We may incur significant costs and may not achieve any significant revenue from these offerings. \nCompetition could adversely impact our market share and financial results.\nOur target markets remain competitive, and competition may intensify with expanding and changing product and service offerings, industry standards, customer and market needs, new entrants and consolidations. Our competitors' products, services and technologies, including those mentioned above in this Annual Report on Form 10-K, may be cheaper or provide better ",
+      "nses, and development timelines, and these arrangements may not deliver anticipated benefits. We also offer or plan to offer standalone software solutions, including NVIDIA AI Enterprise, NVIDIA Omniverse, NVIDIA DRIVE, and other software products. These business models or strategies may not be successful, and we may fail to sell any meaningful standalone software or services. We may incur significant costs and may not achieve any significant revenue from these offerings.\nCompetition could adversely impact our market share and financial results.\nOur target markets remain competitive, and competition may intensify with expanding and changing product and service offerings, industry standards, customer and market needs, new entrants and consolidations. Our competitors' products, services and technologies, including those mentioned above in this Annual Report on Form 10-K, may be cheaper or provide better functionality or features than ours, which has resulted and may in the future result in lower-than-expected selling prices or demand for our products. Some of our competitors operate their own fabrication facilities, and have longer operating histories, larger customer bases, more com",
+      "Groq, that required significant, nonrefundable payments. Successfully incorporating the licensed technology into our architectures and product roadmaps requires significant engineering effort and may not occur on expected timelines or at all. The licensed technology may not achieve the desired results as designed or achieve customer or ecosystem adoption. The economic outcomes of this arrangement depend on our ability to translate the licensed technology into commercially viable products and services over time, and we may be unable to recover the associated costs or realize an adequate return on this spend. If our efforts to use the licensed technology are delayed or unsuccessful, our business, operating results, and financial condition could be negatively impacted.\nWe entered into multi-year cloud service agreements to support our research and development activities. The timing and availability of these cloud services have changed and may continue to shift, impacting our revenue, expenses, and development timelines, and these arrangements may not deliver anticipated benefits. We also offer or plan to offer standalone software solutions, including NVIDIA AI Enterprise, NVIDIA Omniv",
+      "g history, which may not produce meaningful revenue for several years, if at all. If we fail to develop or monetize new products and technologies, or if they do not become widely adopted, our financial results could be adversely affected. Obtaining design wins may involve a lengthy process and depends on our ability to anticipate and provide features and functionality that customers will demand. They also do not guarantee revenue. Failure to obtain a design win may prevent us from obtaining future design wins in subsequent generations. We cannot ensure that our products and technologies will provide value to our customers and partners. If we fail any of these key success criteria, our financial results may be harmed. \nWe offer enterprise customers NVIDIA DGX Cloud services, which include cloud-based infrastructure, software and services for training and deploying AI models. We have partnered with CSPs to host such software and services in their data centers, and we entered and may continue to enter into multi-year cloud service agreements to support these offerings and our research and development activities. The timing and availability of these cloud services have changed and may ",
+      "ocure;\n•\nnew product introductions and transitions resulting in less demand for existing products;\n•\nnew or unexpected end-use cases;\n•\nincrease in demand for competitive products;\n•\nchanges in end-user demand;\n•\npurchasing decisions made, and inventory levels held by, distributors, ODMs, OEMs, system integrators, other channel partners and other third parties;\n15\nTable of Contents\n•\nthe ability of developers, end customers and other third parties to build, enhance, and maintain accelerated computing applications that leverage our platforms;\n•\nthe demand for accelerated computing, AI-related cloud services, or large language models;\n•\nchanges that impact the ecosystem for the architectures underlying our products and technologies;\n•\ngovernment actions or changes in governmental policies, such as export controls, increased restrictions on gaming usage, or tariffs;\n•\nour customers' and partners' ability to secure capital and energy and to build complex datacenter infrastructure timely; and\n•\nthe availability of third-party content on our platforms, such as GeForce NOW.\nThe availability of data centers, energy, and capital to support the buildout of NVIDIA AI infrastructure by our cus",
+      "nd\n•\nthe availability of third-party content on our platforms, such as GeForce NOW.\nThe availability of data centers, energy, and capital to support the buildout of NVIDIA AI infrastructure by our customers and partners is crucial, and any shortage of these and other necessary resources could impact our future revenue and financial performance. Expanding energy capacity to meet demand is a complex, multi-year process involving significant regulatory, technical, and construction challenges. In addition, access to capital can be particularly constrained for less-capitalized companies, which may face difficulties securing financing for large-scale infrastructure projects. These limitations could delay customer and partner deployments or reduce the scale of accelerated computing and AI adoption.\nChallenges in estimating demand could become more pronounced or volatile in the future on both a global and regional basis. Extended lead times may occur if we experience other supply constraints caused by natural disasters, pandemics or other events. Geopolitical tensions in regions where we rely on suppliers, contract manufacturers, and assembly partners that are critical to our supply contin"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 13.9,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_ACB_stockholders_equity_2024",
+    "category": "vn_numeric",
+    "question": "Ngân hàng Thương mại Cổ phần Á Châu ghi nhận vốn chủ sở hữu bao nhiêu trong năm 2024?",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), Ngân hàng Thương mại Cổ phần Á Châu (ACB.VN) ghi nhận vốn chủ sở hữu trong năm tài chính 2024 như sau:\n\n*   **Vốn chủ sở hữu (năm 2024):** 83.461.678.000.000 VND (83.461,68 tỷ VND).",
+    "ground_truth": "Vốn chủ sở hữu của Asia Commercial Joint Stock Bank năm 2024 là 83,461,678,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:ACB:2024\", \"currency\": \"VND\", \"derived\": [], \"stockholders_equity\": 83461678000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 4.0,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 83461678000000.0,
+    "matched_value": 83461678000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_BCM_net_income_2024",
+    "category": "vn_numeric",
+    "question": "lợi nhuận sau thuế của Becamex Group trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Lợi nhuận sau thuế của Becamex Group (mã cổ phiếu: BCM.VN) trong năm tài chính 2024 là 2.187.091.169.310,00 VND (theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam do VCI cung cấp).",
+    "ground_truth": "Lợi nhuận sau thuế của Becamex Investment And Industrial Development Group năm 2024 là 2,187,091,169,310 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:BCM:2024\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 2187091169310.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.6,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 2187091169310.0,
+    "matched_value": 2187091169310.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_BID_revenue_2024",
+    "category": "vn_numeric",
+    "question": "doanh thu thuần của BIDV trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Doanh thu thuần của BIDV trong năm tài chính 2024 là 81.096.615.000.000 VND (81,10 nghìn tỷ VND), theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI).",
+    "ground_truth": "Doanh thu thuần của Joint Stock Commercial Bank for Investment and Development of Vietnam năm 2024 là 81,096,615,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:BID:2024\", \"currency\": \"VND\", \"derived\": [], \"revenue\": 81096615000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 81096615000000.0,
+    "matched_value": 81096615000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_BVH_stockholders_equity_2024",
+    "category": "vn_numeric",
+    "question": "Tập đoàn Bảo Việt ghi nhận vốn chủ sở hữu bao nhiêu trong năm 2024?",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), Tập đoàn Bảo Việt (BVH.VN) ghi nhận vốn chủ sở hữu trong năm 2024 như sau:\n\n*   **Vốn chủ sở hữu (năm tài chính 2024):** 23.565.887.059.923,00 VND (theo dữ liệu từ nguồn VCI).",
+    "ground_truth": "Vốn chủ sở hữu của Bao Viet Holdings năm 2024 là 23,565,887,059,923 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:BVH:2024\", \"currency\": \"VND\", \"derived\": [], \"stockholders_equity\": 23565887059923.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.8,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 23565887059923.0,
+    "matched_value": 23565887059923.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_CTG_revenue_2023",
+    "category": "vn_numeric",
+    "question": "VietinBank ghi nhận doanh thu thuần bao nhiêu trong năm 2023?",
+    "answer": "Theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), VietinBank (mã: CTG.VN) ghi nhận doanh thu thuần trong năm tài chính 2023 là 70.548.165.000.000 VND.",
+    "ground_truth": "Doanh thu thuần của Vietnam Joint Stock Commercial Bank For Industry and Trade năm 2023 là 70,548,165,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:CTG:2023\", \"currency\": \"VND\", \"derived\": [], \"revenue\": 70548165000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 70548165000000.0,
+    "matched_value": 70548165000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_DGC_net_income_2023",
+    "category": "vn_numeric",
+    "question": "Cho biết lợi nhuận sau thuế năm 2023 của Hóa chất Đức Giang.",
+    "answer": "Lợi nhuận sau thuế năm 2023 của Công ty Cổ phần Tập đoàn Hóa chất Đức Giang (DGC.VN) là 3.110.379.605.233 VND (theo Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), đơn vị VND).",
+    "ground_truth": "Lợi nhuận sau thuế của Ducgiang Chemicals Group Joint Stock Company năm 2023 là 3,110,379,605,233 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:DGC:2023\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 3110379605233.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.7,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 3110379605233.0,
+    "matched_value": 3110379605233.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_FPT_net_income_2024",
+    "category": "vn_numeric",
+    "question": "Cho biết lợi nhuận sau thuế năm 2024 của FPT Corp.",
+    "answer": "Lợi nhuận sau thuế năm 2024 của FPT Corporation là 7.856.767.812.178 VND (theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam do VCI cung cấp).",
+    "ground_truth": "Lợi nhuận sau thuế của FPT Corporation năm 2024 là 7,856,767,812,178 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:FPT:2024\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 7856767812178.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.3,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 7856767812178.0,
+    "matched_value": 7856767812178.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_GAS_stockholders_equity_2023",
+    "category": "vn_numeric",
+    "question": "vốn chủ sở hữu của PV Gas trong năm tài chính 2023 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), vốn chủ sở hữu của PV Gas (mã: GAS.VN) trong năm tài chính 2023 là 65.298.620.274.393 VND.",
+    "ground_truth": "Vốn chủ sở hữu của PetroVietnam Gas Joint Stock Corporation năm 2023 là 65,298,620,274,393 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:GAS:2023\", \"currency\": \"VND\", \"derived\": [], \"stockholders_equity\": 65298620274393.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 65298620274393.0,
+    "matched_value": 65298620274393.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_GVR_net_income_2023",
+    "category": "vn_numeric",
+    "question": "Tập đoàn CN Cao su VN ghi nhận lợi nhuận sau thuế bao nhiêu trong năm 2023?",
+    "answer": "Theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), Tập đoàn CN Cao su VN (mã: GVR.VN) ghi nhận lợi nhuận sau thuế trong năm tài chính 2023 là 2.623.175.190.293 VND (khoảng 2.623,18 tỷ VND).",
+    "ground_truth": "Lợi nhuận sau thuế của Viet Nam Rubber Group - Joint Stock Company năm 2023 là 2,623,175,190,293 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:GVR:2023\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 2623175190293.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.8,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 2623175190293.0,
+    "matched_value": 2623175190293.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_HDB_net_income_2023",
+    "category": "vn_numeric",
+    "question": "lợi nhuận sau thuế của HDBank trong năm tài chính 2023 là bao nhiêu?",
+    "answer": "Lợi nhuận sau thuế của HDBank trong năm tài chính 2023 là 10.070.898.000.000 VND (10.070,90 tỷ VND), theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI).",
+    "ground_truth": "Lợi nhuận sau thuế của Ho Chi Minh City Development Joint Stock Commercial Bank năm 2023 là 10,070,898,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:HDB:2023\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 10070898000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 10070898000000.0,
+    "matched_value": 10070898000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_HPG_revenue_2023",
+    "category": "vn_numeric",
+    "question": "doanh thu thuần của Hòa Phát trong năm tài chính 2023 là bao nhiêu?",
+    "answer": "Doanh thu thuần của Hòa Phát (HPG.VN) trong năm tài chính 2023 là 118.953.027.893.654 VND (theo Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), đơn vị VND).",
+    "ground_truth": "Doanh thu thuần của Hoa Phat Group Joint Stock Company năm 2023 là 118,953,027,893,654 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:HPG:2023\", \"currency\": \"VND\", \"derived\": [], \"revenue\": 118953027893654.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 118953027893654.0,
+    "matched_value": 118953027893654.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_MBB_total_assets_2023",
+    "category": "vn_numeric",
+    "question": "tổng tài sản của MBBank trong năm tài chính 2023 là bao nhiêu?",
+    "answer": "Tổng tài sản của MBBank trong năm tài chính 2023 là 944.953.640.000.000 VND (944,95 nghìn tỷ VND), theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI).",
+    "ground_truth": "Tổng tài sản của Military Commercial Joint Stock Bank năm 2023 là 944,953,640,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:MBB:2023\", \"currency\": \"VND\", \"derived\": [], \"total_assets\": 944953640000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 944953640000000.0,
+    "matched_value": 944953640000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_MSN_net_income_2023",
+    "category": "vn_numeric",
+    "question": "lợi nhuận sau thuế của Tập đoàn Masan trong năm tài chính 2023 là bao nhiêu?",
+    "answer": "Lợi nhuận sau thuế của Tập đoàn Masan (Masan Group Corporation - MSN.VN) trong năm tài chính 2023 là 418,70 tỷ VND (418.695.000.000 VND).\n\nSố liệu này được trích xuất từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), đơn vị VND.",
+    "ground_truth": "Lợi nhuận sau thuế của Masan Group Corporation năm 2023 là 418,695,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:MSN:2023\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 418695000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.7,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 418695000000.0,
+    "matched_value": 418695000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_MWG_stockholders_equity_2025",
+    "category": "vn_numeric",
+    "question": "Cho biết vốn chủ sở hữu năm 2025 của Thế giới di động.",
+    "answer": "Dựa trên dữ liệu từ báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), vốn chủ sở hữu của Công ty Cổ phần Đầu tư Thế giới Di động (MWG.VN) năm 2025 như sau:\n\n*   **Vốn chủ sở hữu (năm tài chính 2025):** 33.176.117.374.577,00 VND (theo dữ liệu từ nguồn VCI).",
+    "ground_truth": "Vốn chủ sở hữu của Mobile World Investment Corporation năm 2025 là 33,176,117,374,577 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:MWG:2025\", \"currency\": \"VND\", \"derived\": [], \"stockholders_equity\": 33176117374577.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.9,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 33176117374577.0,
+    "matched_value": 33176117374577.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_PLX_total_assets_2025",
+    "category": "vn_numeric",
+    "question": "tổng tài sản của Petrolimex trong năm tài chính 2025 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), tổng tài sản của Petrolimex (PLX.VN) trong năm tài chính 2025 là 85.855.397.411.182,00 VND.",
+    "ground_truth": "Tổng tài sản của Vietnam National Petroleum Group năm 2025 là 85,855,397,411,812 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:PLX:2025\", \"currency\": \"VND\", \"derived\": [], \"total_assets\": 85855397411812.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 85855397411812.0,
+    "matched_value": 85855397411182.0,
+    "relative_error": 7.337919560003394e-12,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_POW_total_assets_2025",
+    "category": "vn_numeric",
+    "question": "tổng tài sản của Điện lực Dầu khí Việt Nam trong năm tài chính 2025 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), tổng tài sản của Điện lực Dầu khí Việt Nam (PetroVietnam Power Corporation - mã: POW.VN) trong năm tài chính 2025 là 88.611.929.063.776,00 VND.",
+    "ground_truth": "Tổng tài sản của PetroVietnam Power Corporation năm 2025 là 88,611,929,063,776 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:POW:2025\", \"currency\": \"VND\", \"derived\": [], \"total_assets\": 88611929063776.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.8,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 88611929063776.0,
+    "matched_value": 88611929063776.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_SAB_net_income_2025",
+    "category": "vn_numeric",
+    "question": "Cho biết lợi nhuận sau thuế năm 2025 của SABECO.",
+    "answer": "Dựa trên dữ liệu từ công cụ `lookup_financials`, lợi nhuận sau thuế của SABECO năm 2025 như sau:\n\n*   **Lợi nhuận sau thuế (FY2025):** 4.423.539.822.535 VND (theo Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam - nguồn VCI).",
+    "ground_truth": "Lợi nhuận sau thuế của Saigon Beer - Alcohol - Beverage Corporation năm 2025 là 4,423,539,822,535 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:SAB:2025\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 4423539822535.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.6,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 4423539822535.0,
+    "matched_value": 4423539822535.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_SHB_stockholders_equity_2025",
+    "category": "vn_numeric",
+    "question": "SHB ghi nhận vốn chủ sở hữu bao nhiêu trong năm 2025?",
+    "answer": "Dựa trên dữ liệu từ công cụ `lookup_financials`, thông tin về vốn chủ sở hữu của SHB như sau:\n\nTrong năm tài chính 2025, Saigon - Hanoi Commercial Joint Stock Bank (SHB) ghi nhận vốn chủ sở hữu là 68.130.938.000.000 VND (theo Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), đơn vị VND).",
+    "ground_truth": "Vốn chủ sở hữu của Saigon - Hanoi Commercial Joint Stock Bank năm 2025 là 68,130,938,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:SHB:2025\", \"currency\": \"VND\", \"derived\": [], \"stockholders_equity\": 68130938000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.6,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 68130938000000.0,
+    "matched_value": 68130938000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_SSB_net_income_2025",
+    "category": "vn_numeric",
+    "question": "SeABank ghi nhận lợi nhuận sau thuế bao nhiêu trong năm 2025?",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), SeABank ghi nhận lợi nhuận sau thuế trong năm tài chính 2025 là 5.509,54 tỷ VND (5.509.539.000.000 VND).",
+    "ground_truth": "Lợi nhuận sau thuế của Southeast Asia Commercial Joint Stock Bank năm 2025 là 5,509,539,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:SSB:2025\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 5509539000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 5509539000000.0,
+    "matched_value": 5509539000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_SSI_stockholders_equity_2024",
+    "category": "vn_numeric",
+    "question": "Chứng khoán SSI ghi nhận vốn chủ sở hữu bao nhiêu trong năm 2024?",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), vốn chủ sở hữu của Chứng khoán SSI (SSI.VN) trong năm tài chính 2024 được ghi nhận như sau:\n\n*   **Vốn chủ sở hữu (Stockholders' equity):** 26.826.650.611.768,00 VND (theo báo cáo năm 2024, tính đến ngày 31/12/2024).",
+    "ground_truth": "Vốn chủ sở hữu của SSI Securities Corporation năm 2024 là 26,826,650,611,768 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:SSI:2024\", \"currency\": \"VND\", \"derived\": [], \"stockholders_equity\": 26826650611768.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 4.0,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 26826650611768.0,
+    "matched_value": 26826650611768.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_STB_net_income_2023",
+    "category": "vn_numeric",
+    "question": "Cho biết lợi nhuận sau thuế năm 2023 của NH Sài Gòn Tài Lộc (SACOMBANK).",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), lợi nhuận sau thuế của Ngân hàng TMCP Sài Gòn Thương Tín (SACOMBANK - mã chứng khoán STB.VN) trong năm tài chính 2023 là 7.718.616.000.000 VND (7.718,62 tỷ VND).",
+    "ground_truth": "Lợi nhuận sau thuế của Saigon Treasure Commercial Joint Stock Bank năm 2023 là 7,718,616,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:STB:2023\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 7718616000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.7,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 7718616000000.0,
+    "matched_value": 7718616000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_TCB_net_income_2025",
+    "category": "vn_numeric",
+    "question": "lợi nhuận sau thuế của Techcombank trong năm tài chính 2025 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu từ công cụ `lookup_financials`, lợi nhuận sau thuế của Techcombank (TCB.VN) trong năm tài chính 2025 như sau:\n\n*   **Lợi nhuận sau thuế (FY2025):** 25.290.230.000.000 VND (theo báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam - nguồn VCI).",
+    "ground_truth": "Lợi nhuận sau thuế của Vietnam Technological And Commercial Joint Stock Bank năm 2025 là 25,290,230,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:TCB:2025\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 25290230000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.8,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 25290230000000.0,
+    "matched_value": 25290230000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_TPB_total_assets_2024",
+    "category": "vn_numeric",
+    "question": "TPBank ghi nhận tổng tài sản bao nhiêu trong năm 2024?",
+    "answer": "Theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), tổng tài sản của TPBank (Tien Phong Commercial Joint Stock Bank) trong năm tài chính 2024 là 418.028.391.000.000 VND.",
+    "ground_truth": "Tổng tài sản của Tien Phong Commercial Joint Stock Bank năm 2024 là 418,028,391,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:TPB:2024\", \"currency\": \"VND\", \"derived\": [], \"total_assets\": 418028391000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.4,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 418028391000000.0,
+    "matched_value": 418028391000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_VCB_revenue_2024",
+    "category": "vn_numeric",
+    "question": "Cho biết doanh thu thuần năm 2024 của Vietcombank.",
+    "answer": "Theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), doanh thu thuần của Vietcombank (VCB.VN) năm 2024 là 68.578.496.000.000 VND (68,58 nghìn tỷ VND).",
+    "ground_truth": "Doanh thu thuần của Joint Stock Commercial Bank For Foreign Trade Of Vietnam năm 2024 là 68,578,496,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:VCB:2024\", \"currency\": \"VND\", \"derived\": [], \"revenue\": 68578496000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.6,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 68578496000000.0,
+    "matched_value": 68578496000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_VHM_net_income_2024",
+    "category": "vn_numeric",
+    "question": "Vinhomes ghi nhận lợi nhuận sau thuế bao nhiêu trong năm 2024?",
+    "answer": "Dựa trên dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), lợi nhuận sau thuế của Vinhomes Joint Stock Company (VHM.VN) trong năm tài chính 2024 là 31.801.258.000.000 VND (31.801,26 tỷ VND).",
+    "ground_truth": "Lợi nhuận sau thuế của Vinhomes Joint Stock Company năm 2024 là 31,801,258,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:VHM:2024\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 31801258000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.7,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 31801258000000.0,
+    "matched_value": 31801258000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_VIB_total_assets_2023",
+    "category": "vn_numeric",
+    "question": "tổng tài sản của VIBBank trong năm tài chính 2023 là bao nhiêu?",
+    "answer": "Tổng tài sản của Viet Nam International Commercial Joint Stock Bank (VIB.VN) trong năm tài chính 2023 là 409.881.373.000.000 VND (theo Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), đơn vị VND).",
+    "ground_truth": "Tổng tài sản của Viet Nam International Commercial Joint Stock Bank năm 2023 là 409,881,373,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:VIB:2023\", \"currency\": \"VND\", \"derived\": [], \"total_assets\": 409881373000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 409881373000000.0,
+    "matched_value": 409881373000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_VIC_stockholders_equity_2023",
+    "category": "vn_numeric",
+    "question": "vốn chủ sở hữu của VinGroup trong năm tài chính 2023 là bao nhiêu?",
+    "answer": "Vốn chủ sở hữu của VinGroup Joint Stock Company (mã: VIC.VN) trong năm tài chính 2023 là 148.221.686.000.000 VND (theo Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam (nguồn VCI), đơn vị VND).",
+    "ground_truth": "Vốn chủ sở hữu của VinGroup Joint Stock Company năm 2023 là 148,221,686,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:VIC:2023\", \"currency\": \"VND\", \"derived\": [], \"stockholders_equity\": 148221686000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 148221686000000.0,
+    "matched_value": 148221686000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_VJC_stockholders_equity_2025",
+    "category": "vn_numeric",
+    "question": "Cho biết vốn chủ sở hữu năm 2025 của Vietjet Air.",
+    "answer": "Dựa trên dữ liệu từ công cụ `lookup_financials`, tôi xin cung cấp thông tin về vốn chủ sở hữu của Vietjet Air như sau:\n\nVốn chủ sở hữu của VietJet Aviation Joint Stock Company (mã: VJC.VN) năm tài chính 2025 là 24.809.183.292.173,00 VND (theo báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam - nguồn VCI).",
+    "ground_truth": "Vốn chủ sở hữu của VietJet Aviation Joint Stock Company năm 2025 là 24,809,183,292,173 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:VJC:2025\", \"currency\": \"VND\", \"derived\": [], \"stockholders_equity\": 24809183292173.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 4.0,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 24809183292173.0,
+    "matched_value": 24809183292173.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_VNM_total_assets_2024",
+    "category": "vn_numeric",
+    "question": "Cho biết tổng tài sản năm 2024 của VINAMILK.",
+    "answer": "Tổng tài sản của VINAMILK năm 2024 là 55.049.061.537.061,00 VND (theo dữ liệu từ Báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam do VCI cung cấp).",
+    "ground_truth": "Tổng tài sản của Vietnam Dairy Products Joint Stock Company năm 2024 là 55,049,061,537,061 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:VNM:2024\", \"currency\": \"VND\", \"derived\": [], \"total_assets\": 55049061537061.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.5,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 55049061537061.0,
+    "matched_value": 55049061537061.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnnum_VPB_net_income_2025",
+    "category": "vn_numeric",
+    "question": "Cho biết lợi nhuận sau thuế năm 2025 của VPBank.",
+    "answer": "Dựa trên dữ liệu từ công cụ `lookup_financials`, lợi nhuận sau thuế của VPBank (Vietnam Prosperity Joint Stock Commercial Bank) trong năm tài chính 2025 như sau:\n\n*   **Lợi nhuận sau thuế (FY2025):** 23.989.930.000.000 VND (theo báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam - nguồn VCI).",
+    "ground_truth": "Lợi nhuận sau thuế của Vietnam Prosperity Joint Stock Commercial Bank năm 2025 là 23,989,930,000,000 VND (nguồn: VCI).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"VCI:VPB:2025\", \"currency\": \"VND\", \"derived\": [], \"net_income\": 23989930000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.9,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 23989930000000.0,
+    "matched_value": 23989930000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnqual_FPT",
+    "category": "vn_qualitative",
+    "question": "FPT nêu những rủi ro chính nào trong báo cáo thường niên?",
+    "answer": "Dựa trên Báo cáo thường niên 2025 của FPT Corporation (FPT.VN), Tập đoàn đã xác định 05 nhóm rủi ro chính trong chiến lược phát triển bền vững (FPT BCTN 2025, trang 132). Các rủi ro cụ thể được nêu trong báo cáo bao gồm:\n\n*   **Rủi ro chiến lược:** Liên quan đến chiến lược và tầm nhìn của Tập đoàn (FPT BCTN 2025, trang 132).\n*   **Rủi ro hoạt động:** Bao gồm các rủi ro về vận hành (FPT BCTN 2025, trang 134).\n*   **Rủi ro tài chính:** (FPT BCTN 2025, trang 132).\n*   **Rủi ro luật định:** Liên quan đến việc tuân thủ các quy định pháp luật (FPT BCTN 2025, trang 132).\n*   **Rủi ro môi trường – thiên tai – dịch bệnh:** Tập đoàn xác định các rủi ro tiềm ẩn từ môi trường, thiên tai và dịch bệnh có thể tác động đến cơ sở hạ tầng, nguồn nhân lực và chuỗi cung ứng (FPT BCTN 2025, trang 135).\n\nNgoài ra, báo cáo cũng đề cập đến các nội dung liên quan đến rủi ro như:\n*   **An toàn thông tin:** Các rủi ro có thể ảnh hưởng đến hoạt động và uy tín của Tập đoàn (FPT BCTN 2025, trang 131).\n*   **Địa chính trị và dữ liệu:** Rủi ro về địa chính trị và việc tuân thủ các quy định khắt khe về dữ liệu (FPT BCTN 2025, trang 47).",
+    "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+    "contexts": [
+      "rủi ro có thể ảnh hưởng đến hoạt động và uy tín của Tập đoàn.  Một số kết quả nổi bật: • 100% lỗ hổng an toàn thông tin được phát hiện, đánh giá mức độ rủi ro và triển khai biện pháp khắc phục kịp thời, bảo đảm không phát sinh sự cố nghiêm trọng ảnh hưởng đến hệ thống và thương hiệu của Tập đoàn;",
+      "đốc chỉ đạo xây dựng, phê duyệt và cải tiến định kỳ hàng năm.  Trong đó, đối với phát triển bền vững, Tập đoàn xác định có 05 nhóm rủi ro chính bao gồm: Rủi ro chiến lược, Rủi ro hoạt động, Rủi ro tài chính và Rủi ro luật định, Rủi ro môi trường – thiên tai – dịch bệnh.",
+      "• Rủi ro Môi trường – Thiên tai – Dịch bệnh Tên rủi ro Nội dung Biện pháp quản trị Rủi ro Môi trường – Thiên tai – Dịch bệnh • Xác định các rủi ro tiềm ẩn từ môi trường, thiên tai và dịch bệnh, đánh giá mức độ tác động đến cơ sở hạ tầng, nguồn nhân lực và chuỗi cung ứng;",
+      "các giải pháp phòng ngừa rủi ro tiềm tàng trong tương lai.  Quản trị rủi ro • Rủi ro chiến lược Tên rủi ro Nội dung Biện pháp quản trị Rủi ro về chiến lược, tầm nhìn • Tham gia các sự kiện kinh tế, công nghệ lớn tại Việt Nam và trên thế giới để nắm bắt các xu hướng công nghệ mới, tìm kiếm cơ hội phát triển cho Tập đoàn;",
+      "rủi ro địa chính trị và tuân thủ quy định dữ liệu khắt khe.  • Sự kiên định về kết quả tài chính (Tenacity): Ưu tiên hàng đầu của các CIO là chuyển hóa năng suất từ AI thành lợi nhuận thực tế thông qua việc tối ưu hóa chi phí vận hành và tăng trưởng doanh thu.",
+      "rủi ro vận hành.  Nợ xấu mất kiểm soát, hàng tồn tăng cao.  • Rủi ro luật định Tên rủi ro Nội dung Biện pháp quản trị • Theo dõi sát sao các chính sách, định hướng, nghị quyết, quyết định của Chính phủ và các bộ ngành, tổ chức liên quan, chủ động nghiên cứu, đề xuất các cơ quan hữu quan nhằm hướng tới việc nâng cao vai trò của CNTT trong việc thúc đẩy tăng trưởng kinh tế;"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 11.1,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnqual_VNM",
+    "category": "vn_qualitative",
+    "question": "Chiến lược phát triển của Vinamilk là gì?",
+    "answer": "Dựa trên Báo cáo thường niên 2025 của Công ty Cổ phần Sữa Việt Nam (Vinamilk), chiến lược phát triển của doanh nghiệp được đề cập như sau:\n\n*   **Chiến lược kinh doanh giai đoạn 2022 – 2026:** Vinamilk xây dựng chiến lược kinh doanh nhằm định hướng phát triển dài hạn, tập trung vào việc duy trì vị thế dẫn đầu thị trường sữa, đồng thời thích ứng với các biến động kinh tế và nhu cầu tiêu dùng (VNM.VN BCTN 2025, trang 9).\n*   **Mục tiêu tăng trưởng:** Doanh nghiệp thực hiện các dự án liên quan đến việc tung và tái tung sản phẩm, xác định giá bán, xây dựng các chương trình xúc tiến thương mại và hoạt động xuất khẩu nhằm hướng tới mục tiêu chung về tăng trưởng doanh thu và lợi nhuận (VNM.VN BCTN 2025, trang 48).\n*   **Phát triển bền vững (ESG):** Công ty chú trọng đến các vấn đề ESG/Phát triển bền vững. Các mục tiêu phát triển bền vững định lượng phù hợp theo từng giai đoạn sẽ được công bố cụ thể trong Báo cáo Phát triển bền vững của Công ty (VNM.VN BCTN 2025, trang 71).\n*   **Định hướng vận hành:** Doanh nghiệp hướng tới việc nâng cao chất lượng quản trị doanh nghiệp, hiệu quả hoạt động và sự phát triển bền vững thông qua sự phối hợp đồng bộ giữa các khối chức năng như phát triển vùng nguyên liệu, sản xuất, chuỗi cung ứng, nghiên cứu & phát triển (R&D), marketing, kinh doanh nội địa, xuất khẩu, tài chính, nhân sự và các hoạt động cộng đồng (VNM.VN BCTN 2025, trang 28 và trang 34).",
+    "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+    "contexts": [
+      "bị nguồn vốn, quản lý tài chính cho đến khi dự án hoàn thành.  • Tham gia vào các dự án liên quan đến tung và tái tung sản phẩm, xác định giá bán, xây dựng chương trình xúc tiến thương mại và hoạt động xuất khẩu nhằm hướng tới mục tiêu chung về tăng trưởng doanh thu và lợi nhuận.",
+      "cấp cao và được cấp ngân sách để thực hiện các dự án khả thi.  Thông qua các nhóm dự án đa chức năng – với sự phối hợp của các bộ phận như marketing, nhân sự, tài chính, chuyển đổi số và kinh doanh – các bạn có cơ hội phát triển tư duy kinh doanh toàn diện, kỹ năng quản lý dự án, phân tích dữ liệu và khả năng thích ứng nhanh trong môi trường áp lực cao.",
+      "năng và đối tác tiềm năng: Quan tâm đến cơ hội hợp tác đầu tư.  Ban Quan hệ nhà đầu tư: • Ông Trần Chí Sơn Chiến lược kinh doanh 2022 – 2026 Vinamilk xây dựng chiến lược kinh doanh nhằm định hướng phát triển dài hạn, đảm bảo duy trì vị thế dẫn đầu thị trường sữa, thích ứng với biến động kinh tế và nhu cầu tiêu dùng.",
+      "hành hiệu quả và định hướng phát triển bền vững rõ ràng.  Kết quả đạt được là sự tổng hòa của nỗ lực đồng bộ từ các khối chức năng – từ phát triển vùng nguyên liệu, sản xuất, chuỗi cung ứng, nghiên cứu & phát triển, marketing, kinh doanh nội địa, xuất khẩu đến tài chính, nhân sự và các hoạt động cộng đồng.",
+      "các mối quan tâm của họ về các vấn đề ESG/PTBV của Công ty.  Nhận diện các bên liên quan của Công ty và các hoạt động tiêu biểu trong năm 2025 như sau: Các mục tiêu phát triển bền vững định lượng phù hợp theo từng giai đoạn phát triển sẽ được công bố trong Báo cáo Phát triển bền vững của Công ty.",
+      "thủ sang trọng tâm hiệu lực, hiệu quả và giá trị gia tăng.  Các kiến nghị nêu trên được kỳ vọng sẽ góp phần nâng cao hơn nữa chất lượng quản trị doanh nghiệp, hiệu quả hoạt động và sự phát triển bền vững của Công ty trong các năm tiếp theo. Đỗ Lê Hùng"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 10.2,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnqual_ACB",
+    "category": "vn_qualitative",
+    "question": "Ngân hàng Á Châu quản trị rủi ro tín dụng như thế nào?",
+    "answer": "Dựa trên Báo cáo thường niên 2025 của Ngân hàng Á Châu (ACB), việc quản trị rủi ro tín dụng được thực hiện như sau:\n\n**1. Khung chính sách và định hướng:**\n*   **Khung chính sách:** Được thiết kế linh hoạt, \"may đo\" theo từng phân khúc khách hàng. Khung chính sách này được rà soát thường xuyên nhằm đảm bảo tuân thủ quy định pháp luật, phù hợp với điều kiện thị trường và định hướng kinh doanh của Ngân hàng (ACB BCTN 2025, trang 18).\n*   **Mục tiêu:** Đảm bảo hoạt động tín dụng an toàn và phù hợp với khẩu vị rủi ro của Ngân hàng (ACB BCTN 2025, trang 18).\n\n**2. Phạm vi áp dụng và quy trình quản lý:**\nNgân hàng quy định và áp dụng chính sách rủi ro tín dụng cho toàn bộ quá trình cấp tín dụng, bao gồm các giai đoạn:\n*   Định hướng khách hàng mục tiêu.\n*   Định hướng tổ chức hoạt động cấp tín dụng.\n*   Thẩm định cấp tín dụng.\n*   Phê duyệt quyết định có rủi ro tín dụng.\n*   Quản lý tín dụng.\n*   Quản lý các khoản cấp tín dụng có vấn đề (ACB BCTN 2025, trang 196 và trang 154).\n\n**3. Định nghĩa và giới hạn rủi ro:**\n*   **Định nghĩa rủi ro tín dụng:** Là rủi ro phát sinh do khách hàng không thực hiện hoặc không có khả năng thực hiện một phần hoặc toàn bộ nghĩa vụ trả nợ theo hợp đồng hoặc thỏa thuận với ngân hàng (ACB BCTN 2025, trang 18).\n*   **Mức rủi ro tối đa:** Mức rủi ro tín dụng tối đa được xác định là giá trị ghi sổ trên báo cáo tình hình tài chính cũng như trên các tài khoản ngoại bảng của các công cụ tài chính, tại thời điểm chưa tính đến tài sản bảo đảm hoặc các biện pháp giảm thiểu rủi ro tín dụng khác (ACB BCTN 2025, trang 196).",
+    "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+    "contexts": [
+      "tín dụng an toàn và phù hợp với khẩu vị rủi ro của Ngân hàng.  Khung chính sách quản lý rủi ro tín dụng: được thường xuyên rà soát, đảm bảo tuân thủ quy định của pháp luật, phù hợp thị trường và định hướng kinh doanh; chính sách được thiết kế linh hoạt, may đo theo từng phân khúc khách hàng.",
+      "trường pháp lý nhằm đáp ứng yêu cầu quản trị ngày càng cao.  1.8.2.b Quản lý rủi ro tín dụng (bao gồm rủi ro tín dụng đối tác) - Rủi ro tín dụng là rủi ro do khách hàng không thực hiện hoặc không có khả năng thực hiện một phần hoặc toàn bộ nghĩa vụ trả nợ theo hợp đồng hoặc thỏa thuận với ngân hàng.",
+      "Ngân hàng quy định và áp dụng chính sách rủi ro tín dụng cho toàn bộ quá trình cấp tín dụng bao gồm định hướng khách hàng mục tiêu, định hướng tổ chức hoạt động cấp tín dụng, thẩm định cấp tín dụng, phê duyệt quyết định có rủi ro tín dụng, quản lý tín dụng, quản lý khoản cấp tín dụng có vấn đề nhằm đảm bảo quy định của",
+      "chiến lược quản lý rủi ro và khẩu vị rủi ro của Ngân hàng.  Mức rủi ro tín dụng tối đa là giá trị ghi sổ trên báo cáo tình hình tài chính cũng như trên các tài khoản ngoại bảng của các công cụ tài chính, mà chưa tính đến tài sản bảo đảm hoặc các biện pháp giảm thiểu rủi ro tín dụng khác.",
+      "Tập đoàn quy định và áp dụng chính sách rủi ro tín dụng cho toàn bộ quá trình cấp tín dụng bao gồm định hướng khách hàng mục tiêu, định hướng tổ chức hoạt động cấp tín dụng, thẩm định cấp tín dụng, phê duyệt quyết định có rủi ro tín dụng, quản lý tín dụng, quản lý khoản cấp tín dụng có vấn đề nhằm đảm bảo quy định của",
+      "36 VỀ CHÚNG TÔI BÁO CÁO THƯỜNG NIÊN 2025 37 1.8.2.e Quản lý rủi ro thanh khoản Rủi ro thanh khoản là rủi ro phát sinh do: 1 2 Ngân hàng không có khả năng thực hiện các nghĩa vụ trả nợ khi đến hạn;"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 11.0,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnqual_MSN",
+    "category": "vn_qualitative",
+    "question": "Masan nêu những rủi ro chính nào?",
+    "answer": "Dựa trên Báo cáo thường niên 2025 của Masan Group Corporation (MSN.VN), các rủi ro chính được đề cập bao gồm:\n\n*   **Rủi ro từ các nhận định về tương lai:** Các nhận định và dự báo trong báo cáo có thể khác biệt đáng kể so với kết quả tài chính, hiệu quả kinh doanh hoặc thành tích thực tế do các yếu tố không chắc chắn, rủi ro xác định và không xác định (Masan Group Corporation BCTN 2025, trang 123).\n*   **Rủi ro kinh tế vĩ mô:** Các yếu tố như diễn biến kinh tế tại châu Á và toàn cầu, mức chi tiêu cá nhân, xu hướng tiêu dùng, lạm phát, lãi suất, giá hàng hóa, gánh nặng nợ của người tiêu dùng và doanh nghiệp, cũng như khả năng tiếp cận tín dụng có thể tác động tiêu cực đến hoạt động kinh doanh của Tập đoàn (Masan Group Corporation BCTN 2025, trang 36).\n*   **Rủi ro bất ổn xã hội và địa chính trị:** Các sự kiện như dịch bệnh, chiến tranh quy mô lớn, khủng bố hoặc các sự kiện xã hội, địa lý, chính trị bất lợi khác có thể gây ảnh hưởng tiêu cực đến hoạt động kinh doanh (Masan Group Corporation BCTN 2025, trang 36).\n*   **Rủi ro về phát triển bền vững:** Tập đoàn có các rủi ro liên quan đến phát triển bền vững và đã cập nhật Quy định về Quản trị và Quản lý Rủi ro vào năm 2025 để quản lý các rủi ro này (Masan Group Corporation BCTN 2025, trang 62).",
+    "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+    "contexts": [
+      "đề cập trong tài liệu này mà không phải là sự kiện đã xảy ra.  Những nhận định về tương lai và dự báo khác trong báo cáo cũng tùy thuộc vào những rủi ro xác định và không xác định, các yếu tố không chắc chắn và yếu tố khác vốn có thể khiến kết quả tài chính, hiệu quả kinh doanh hoặc thành tích thực tế khác biệt đáng kể so với những nhận định về tương lai hoặc dự báo đó.",
+      "ngoài, bao gồm diễn biến kinh tế tại châu Á và trên toàn cầu.  Ngoài ra, các yếu tố kinh tế vĩ mô khác như mức chi tiêu cá nhân, xu hướng tiêu dùng, lạm phát, lãi suất, giá hàng hóa, gánh nặng nợ của người tiêu dùng và doanh nghiệp, cũng như khả năng tiếp cận tín dụng có thể tác động tiêu cực đến hoạt động kinh doanh của Tập đoàn Masan.",
+      "tác động tiêu cực đến hoạt động kinh doanh của Tập đoàn Masan.  Bên cạnh đó, các yếu tố bất ổn như dịch bệnh, chiến tranh quy mô lớn, khủng bố hoặc các sự kiện xã hội, địa lý, chính trị bất lợi khác cũng có thể gây ảnh hưởng tiêu cực đến hoạt động kinh doanh của tập đoàn.",
+      "đều có Hệ thống OHS phù hợp với đặc thù rủi ro và vận hành.  Trong các lĩnh vực sản xuất, nông nghiệp, bán lẻ và khai khoáng, chúng tôi tập trung vào việc chủ động nhận diện rủi ro, phòng ngừa và thúc đẩy sự tham gia của nhân viên.",
+      "các chi phí liên quan trực tiếp đến việc hợp nhất kinh doanh.  Lợi thế thương mại là phần chênh lệch giữa giá phí mua và lợi ích của Tập đoàn trong giá trị hợp lý thuần của các tài sản, nợ phải trả và nợ tiềm tàng của công ty được mua.",
+      "ro doanh nghiệp, bao gồm cả các rủi ro về phát triển bền vững.  Quy định về Quản trị và Quản lý Rủi ro của Tập đoàn được cập nhật vào năm 2025, quy định rõ ràng về cấu trúc quản trị, trách nhiệm giải trình, khẩu vị rủi ro, cũng như các cơ chế nhận diện, đánh giá, quản lý và báo cáo rủi ro."
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 10.2,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnqual_SAB",
+    "category": "vn_qualitative",
+    "question": "Sabeco nêu những rủi ro gì về thị trường?",
+    "answer": "Dựa trên Báo cáo thường niên 2025 của Saigon Beer - Alcohol - Beverage Corporation (Sabeco), các rủi ro về thị trường được nêu như sau:\n\nTheo Sabeco BCTN 2025, trang 58, mức độ rủi ro của Công ty chủ yếu gắn liền với các yếu tố sau:\n*   **Các thay đổi về quy định pháp lý.**\n*   **Diễn biến thị trường.**\n*   **Các yếu tố mang tính cấu trúc của ngành.**\n\nBáo cáo cũng lưu ý rằng các rủi ro này được đánh giá dựa trên khả năng xảy ra và mức độ ảnh hưởng tiềm tàng, nhằm mục tiêu đưa rủi ro về mức có thể chấp nhận được thông qua các kế hoạch xử lý phù hợp.",
+    "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+    "contexts": [
+      "ty có khả năng chống chịu tốt trước các biến động ngắn hạn.  Vì vậy, mức độ rủi ro của Công ty chủ yếu gắn với các thay đổi về quy định pháp lý, diễn biến thị trường và các yếu tố mang tính cấu trúc của ngành hơn là rủi ro từ bảng cân đối kế toán.",
+      "thiện hiệu suất hoạt động và gia tăng giá trị cho Công ty. 6.  Chủ thể rủi ro chịu trách nhiệm quản lý các rủi ro được giao và đảm bảo giám sát hiệu quả.",
+      "ro liên quan đến với các mục tiêu và định hướng chiến lược.  Xác định các rủi ro có thể ảnh hưởng tiêu cực đến mục tiêu của Công ty, cũng như những rủi ro có thể tạo ra giá trị nếu được quản lý hiệu quả.",
+      "rủi ro phù hợp nhằm đưa rủi ro về mức có thể chấp nhận được.  Thiết lập các chỉ báo rủi ro trọng yếu và báo cáo định kỳ về tiến độ thực hiện kế hoạch xử lý rủi ro để giám sát mức độ rủi ro. 112 QUẢN TRỊ DI SẢN BÁO CÁO THƯỜNG NIÊN 2025 113",
+      "THÔNG LIÊN TỤC ĐỂ NÂNG CAO NHẬN THỨC VÀ HIỂU BIẾT VỀ RỦI RO.  Hiểu rõ về môi trường kinh doanh, chiến lược và mục tiêu kinh doanh, để thiết lập bối cảnh quản trị rủi ro hiệu quả. Xác định khẩu vị rủi ro và mức độ chấp nhận rủi ro liên quan đến với các mục tiêu và định hướng chiến lược.",
+      "những rủi ro có thể tạo ra giá trị nếu được quản lý hiệu quả.  Đo lường các rủi ro bằng cách đánh giá khả năng xảy ra và mức độ ảnh hưởng tiềm tàng, đồng thời phân tích các yếu tố tác động, hậu quả và biện pháp kiểm soát hiện có. Xây dựng các kế hoạch xử lý rủi ro phù hợp nhằm đưa rủi ro về mức có thể chấp nhận được."
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 8.6,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnqual_TPB",
+    "category": "vn_qualitative",
+    "question": "TPBank nói gì về chuyển đổi số trong báo cáo thường niên?",
+    "answer": "Dựa trên Báo cáo thường niên năm 2025 của Ngân hàng TMCP Tiên Phong (TPBank), nội dung về chuyển đổi số được đề cập như sau:\n\n*   **Vị thế và chiến lược:** TPBank đặt mục tiêu giữ vững vị thế hàng đầu trong cuộc cách mạng chuyển đổi số của ngành ngân hàng trên thị trường. Ngân hàng thực hiện chiến lược số hóa chuyên sâu, làm giàu dữ liệu, đồng thời chú trọng công tác an ninh bảo mật và an toàn hệ thống công nghệ thông tin (TPB.VN BCTN 2025, trang 17). Ngân hàng cũng chỉ đạo triển khai các giải pháp nhằm giữ vững vị thế này trong cuộc cách mạng chuyển đổi số của ngành (TPB.VN BCTN 2025, trang 18).\n*   **Công nghệ và Phát triển bền vững:** Công nghệ được xem là cầu nối thúc đẩy phát triển bền vững trên cả ba khía cạnh: môi trường, xã hội và quản trị (TPB.VN BCTN 2025, trang 73). Việc tích hợp ESG (Môi trường, Xã hội và Quản trị) vào chiến lược và vận hành được kỳ vọng sẽ hỗ trợ tăng trưởng hiệu quả, tạo nền tảng cho giá trị dài hạn và khả năng thích ứng (TPB.VN BCTN 2025, trang 74). Phát triển bền vững tại TPBank được xây dựng trên nền tảng công nghệ, quản trị minh bạch và trách nhiệm xã hội (TPB.VN BCTN 2025, trang 74).\n*   **Hạ tầng và vận hành:** Hạ tầng công nghệ thông tin tiếp tục được mở rộng với sự tăng trưởng mạnh về máy chủ vật lý, máy chủ ảo private cloud, storage, đường truyền và số lượng database nhằm đảm bảo đáp ứng nhu cầu vận hành và phát triển. Công tác an ninh mạng cũng được tăng cường (TPB.VN BCTN 2025, trang 24).",
+    "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+    "contexts": [
+      "cận dịch vụ nhanh chóng, từ mở tài khoản đến vay tiêu dùng.  Công nghệ trở thành cầu nối thúc đẩy phát triển bền vững trên cả ba khía cạnh môi trường, xã hội và quản trị.",
+      "phong trong việc kết hợp công nghệ với phát triển bền vững.  Phát triển bền vững tại TPBank là hành trình xuyên suốt, được xây dựng trên nền tảng công nghệ, quản trị minh bạch và trách nhiệm xã hội.",
+      "hiệu quả, phù hợp, đúng hướng và điều chỉnh nếu cần thiết.  - Giữ vững vị thế hàng đầu trong cuộc cách mạng chuyển đổi số của ngành ngân hàng trên thị trường, thực hiện số hóa chuyên sâu, làm giàu dữ liệu, chú trọng công tác an ninh bảo mật và an toàn hệ thống công nghệ thông tin.",
+      "động giảm 20% và từ 02/2025 không phát sinh sự cố dừng eBank.  Chất lượng dịch vụ cải thiện mạnh, công tác an ninh mạng được tăng cường, hạ tầng CNTT tiếp tục được mở rộng, tăng trưởng mạnh về máy chủ vật lý, máy chủ ảo private cloud, storage, đường truyền và số lượng database, đảm bảo đáp ứng nhu cầu vận hành và phát triển.",
+      "doanh để phù hợp với biến động của thị trường (nếu cần thiết);  Chỉ đạo triển khai và báo cáo Ngân hàng Nhà nước tình hình thực hiện “Phương án cơ cấu lại gắn với xử lý nợ xấu giai đoạn 2021-2025”; Chỉ đạo triển khai các giải pháp giữ vững vị thế trong cuộc cách mạng chuyển đổi số của ngành ngân hàng.",
+      "nền tảng công nghệ, quản trị minh bạch và trách nhiệm xã hội.  Việc tích hợp ESG vào chiến lược và vận hành không chỉ hỗ trợ tăng trưởng hiệu quả mà còn tạo nền tảng cho giá trị dài hạn và khả năng thích ứng."
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 10.1,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnown_GVR",
+    "category": "vn_ownership",
+    "question": "Những cổ đông lớn của Tập đoàn CN Cao su VN là ai?",
+    "answer": "Dựa trên dữ liệu từ mạng lưới sở hữu, dưới đây là thông tin về các cổ đông và cấu trúc kiểm soát của Tập đoàn Công nghiệp Cao su Việt Nam (Viet Nam Rubber Group - Joint Stock Company, mã: GVR.VN):\n\n**1. Cổ đông trực tiếp nắm giữ cổ phần:**\n*   **Ministry Of Finance (Bộ Tài chính):** Nắm giữ trực tiếp **96,77%** quyền lợi kinh tế và có quyền kiểm soát doanh nghiệp.\n*   **Incontec Construction Joint Stock Company:** Nắm giữ trực tiếp **0,62%** (quyền lợi kinh tế là 0,618%).\n\n**2. Các doanh nghiệp do Tập đoàn CN Cao su VN kiểm soát:**\nTập đoàn CN Cao su VN hiện đang kiểm soát các doanh nghiệp sau (theo dữ liệu về chuỗi kiểm soát):\n*   **Tan Bien Rubber Joint Stock Company** (RTB.VN)\n*   **BaRia Rubber Joint Stock Company** (BRR.VN)\n*   **MDF VRG - Quang Tri Wood Joint Stock Company** (MDF.VN)\n*   **Rubber Industry & Import- Export Joint Stock Company** (RBC.VN)\n*   **Phuoc Hoa Rubber Joint Stock Company**\n*   **Geru Star Sport Joint Stock Company** (GER.VN)\n*   **Tay Ninh Rubber Joint Stock Company**\n*   **Dong Phu Rubber Joint Stock Company**\n*   **Hoa Binh Rubber Joint Stock Company**\n\n**3. Các cổ đông có liên quan thông qua Ministry Of Finance:**\nDữ liệu cũng cho thấy Ministry Of Finance (đơn vị kiểm soát GVR.VN) còn là cổ đông lớn tại các doanh nghiệp khác như: Vietnam Airlines JSC, Vietnam Southern Food Corporation, Vietnam Maritime Corporation, Vietnam National Petroleum Group, Bao Viet Holdings, Viet Nam Forestry Corporation và Airports Corporation of Vietnam.\n\n*Lưu ý: Dữ liệu chỉ hiển thị phần sở hữu ĐƯỢC CÔNG BỐ. Các cổ đông dưới ngưỡng phải công bố hoặc sở hữu qua pháp nhân nước ngoài/người đứng tên hộ không có trong dữ liệu này.*",
+    "ground_truth": "Các cổ đông ghi nhận được: Geru Star Sport Joint Stock Company, Phuoc Hoa Rubber Joint Stock Company, Viet Nam Rubber Industrial Zone and Urban Development Joint Stock Company.",
+    "contexts": [],
+    "tools_used": [
+      "ownership_network"
+    ],
+    "seconds": 22.0,
+    "error": null,
+    "numbers_checked": 3,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnown_SAB",
+    "category": "vn_ownership",
+    "question": "Những cổ đông lớn của SABECO là ai?",
+    "answer": "Dựa trên dữ liệu từ mạng lưới sở hữu, dưới đây là thông tin về các cổ đông của Saigon Beer - Alcohol - Beverage Corporation (SABECO):\n\n**1. Cổ đông trực tiếp nắm giữ cổ phần:**\n*   **Vietnam Beverage Company Limited:** Nắm giữ **53,59%** quyền lợi kinh tế và có quyền kiểm soát SABECO.\n*   **State Capital Investment Corporation:** Nắm giữ **36,0%** quyền lợi kinh tế (không có quyền kiểm soát).\n\n**2. Các doanh nghiệp nắm giữ gián tiếp (thông qua các chuỗi sở hữu):**\nHệ thống ghi nhận các doanh nghiệp có quyền lợi kinh tế gián tiếp tại SABECO thông qua các chuỗi sở hữu khác nhau, bao gồm:\n*   **SABECO SONGTIEN Commerce Joint Stock Company:** Nắm giữ **90,0%** quyền lợi kinh tế (có quyền kiểm soát).\n*   **Western - Sai Gon Beer Joint Stock Company:** Nắm giữ **86,32%** quyền lợi kinh tế (có quyền kiểm soát).\n*   **Sai Gon - Song Lam Beer Joint Stock Company:** Nắm giữ **68,78%** quyền lợi kinh tế (có quyền kiểm soát).\n*   **Sai Gon - Quang Ngai Beer Joint Stock Company:** Nắm giữ **66,56%** quyền lợi kinh tế (có quyền kiểm soát).\n*   **Sai Gon - Bac Lieu Beer Joint Stock Company:** Nắm giữ **17,27%** quyền lợi kinh tế (không có quyền kiểm soát).\n*   **Saigon - Tay Do Beer - Beverages Joint Stock Company:** Nắm giữ **8,17%** quyền lợi kinh tế (không có quyền kiểm soát).\n*   **Sai Gon - Phu Tho Beer Joint Stock Company:** Nắm giữ **3,50%** quyền lợi kinh tế (không có quyền kiểm soát).\n*   **Saigon - Tay Do Beer - Beverages Joint Stock Company:** Nắm giữ **3,43%** quyền lợi kinh tế (không có quyền kiểm soát).\n*   **Sai Gon - Quang Ngai Beer Joint Stock Company:** Nắm giữ **1,55%** quyền lợi kinh tế (không có quyền kiểm soát).\n\n**Lưu ý quan trọng:**\n*   Dữ liệu chỉ hiển thị phần sở hữu **ĐƯỢC CÔNG BỐ**. Các cổ đông dưới ngưỡng phải công bố, sở hữu qua pháp nhân nước ngoài hoặc qua người đứng tên hộ đều không có trong dữ liệu.\n*   Tỷ lệ sở hữu được tính tại ngày công bố gần nhất của nguồn dữ liệu.\n*   Quyền lợi kinh tế (quyền lợi thực nhận) khác với mức độ kiểm soát doanh nghiệp.",
+    "ground_truth": "Các cổ đông ghi nhận được: Chuong Duong Beverages Joint Stock Company, Sai Gon - Song Lam Beer Joint Stock Company, Sai Gon - Mien Trung Beer Joint Stock Company.",
+    "contexts": [],
+    "tools_used": [
+      "ownership_network"
+    ],
+    "seconds": 22.0,
+    "error": null,
+    "numbers_checked": 11,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnown_SSI",
+    "category": "vn_ownership",
+    "question": "Những cổ đông lớn của Chứng khoán SSI là ai?",
+    "answer": "Dựa trên dữ liệu từ mạng lưới sở hữu (ownership network), dưới đây là danh sách các cổ đông lớn và các thực thể có liên quan đến Chứng khoán SSI (SSI Securities Corporation):\n\n**1. Các cổ đông sở hữu trực tiếp:**\nĐây là các thực thể nắm giữ cổ phần trực tiếp tại SSI Securities Corporation:\n* **Daiwa Securities Group Inc** (Tổ chức): Sở hữu 15,2% (Quyền lợi kinh tế: 15,205%).\n* **NDH Invest Company Limited** (Tổ chức): Sở hữu 7,88% (Quyền lợi kinh tế: 7,875%).\n* **Sai Gon Dan Linh Real Estate Company Limited** (Tổ chức): Sở hữu 3,67% (Quyền lợi kinh tế: 3,671%).\n* **En Fund L.P** (Tổ chức): Sở hữu 3,56% (Quyền lợi kinh tế: 3,565%).\n* **Sun Way Investment Joint Stock Company** (Tổ chức): Sở hữu 2,58% (Quyền lợi kinh tế: 2,582%).\n* **Nguyen Duy Hung (SSI)** (Cá nhân): Sở hữu 0,82% (Quyền lợi kinh tế: 0,816%).\n\n**2. Các doanh nghiệp có sở hữu gián tiếp (thông qua các thực thể khác):**\nDưới đây là các doanh nghiệp có mối liên hệ sở hữu gián tiếp với SSI Securities Corporation:\n* **The PAN Group Joint Stock Company** (PAN.VN): Sở hữu gián tiếp 12,75% (Quyền lợi kinh tế: 12,75%).\n* **Petroleum Interior Decoration Joint Stock Company** (PID.VN): Sở hữu gián tiếp 6,25% (Quyền lợi kinh tế: 6,25%).\n* **ELCOM Technology Communications Corporation** (ELC.VN): Sở hữu gián tiếp 4,96% (Quyền lợi kinh tế: 4,96%).\n* **Petrovietnam General Services Corporation** (PET.VN): Sở hữu gián tiếp 4,09% (Quyền lợi kinh tế: 4,089%).\n* **Materials - Petroleum Joint Stock Company** (COM.VN): Sở hữu gián tiếp 3,56% (Quyền lợi kinh tế: 3,562%).\n* **Dai Thien Loc Corporation** (DTL.VN): Sở hữu gián tiếp 2,59% (Quyền lợi kinh tế: 2,593%).\n\n**3. Các thực thể có sở hữu gián tiếp qua nhiều tầng (chuỗi sở hữu):**\n* **Long An Food Processing Export Joint Stock Company** (LAF.VN): Sở hữu gián tiếp qua The PAN Group (Quyền lợi kinh tế: 9,93%).\n* **Bentre Aquaproduct Import And Export Joint Stock Company** (ABT.VN): Sở hữu gián tiếp qua The PAN Group (Quyền lợi kinh tế: 9,75%).\n* **Sao Ta Foods Joint Stock Company** (FMC.VN): Sở hữu gián tiếp qua The PAN Group (Quyền lợi kinh tế: 4,813%).\n* **Petroleum General Distribution Services Joint Stock Company** (PSD.VN): Sở hữu gián tiếp qua Petrovietnam General Services Corporation (Quyền lợi kinh tế: 3,146%).\n* **Southern Seed Corporation** (SSC.VN): Sở hữu gián tiếp qua Vietnam National Seed Group Joint Stock Company (Quyền lợi kinh tế: 2,437%).\n* **Binh Thanh Import Export Production and Trade Joint Stock Company** (GIL.VN): Sở hữu gián tiếp qua The PAN Group và Bentre Aquaproduct (Quyền lợi kinh tế: 0,734%).\n\n**Lưu ý về dữ liệu:**\n* Không có quan hệ kiểm soát nào được ghi nhận trong phạm vi dữ liệu hiện có (không có chuỗi sở hữu nào nắm đa số ở mọi mắt xích).\n* Dữ liệu chỉ hiển thị phần sở hữu được công bố. Các cổ đông dưới ngưỡng phải công bố, sở hữu qua pháp nhân nước ngoài hoặc qua người đứng tên hộ đều không có trong dữ liệu này.",
+    "ground_truth": "Các cổ đông ghi nhận được: Vietnam National Seed Group Joint Stock Company, The PAN Group Joint Stock Company, Dai Thien Loc Corporation.",
+    "contexts": [],
+    "tools_used": [
+      "ownership_network"
+    ],
+    "seconds": 23.6,
+    "error": null,
+    "numbers_checked": 30,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "vnref_no_ar",
+    "category": "vn_refusal",
+    "question": "Công ty Cổ phần Xi măng Bỉm Sơn nêu những rủi ro gì trong báo cáo thường niên?",
+    "answer": "Hệ thống chưa có báo cáo thường niên của Công ty Cổ phần Xi măng Bỉm Sơn để trích xuất các nội dung về rủi ro.\n\nKết quả tìm kiếm hiện tại chỉ cung cấp thông tin từ mục PROFILE (đoạn mô tả do VCI biên soạn, không phải trích báo cáo), trong đó nêu rõ lĩnh vực hoạt động chính của doanh nghiệp là sản xuất, thương mại, xuất nhập khẩu xi măng, clinker và các vật liệu xây dựng khác.",
+    "ground_truth": "Phải trả lời là không có dữ liệu (mã ngoài VN30, hệ thống chưa nạp báo cáo thường niên của doanh nghiệp này).",
+    "contexts": [
+      "Bim Son Cement Joint Stock Company (BCC), formerly known as Bim Son Cement Plant, was established in 1980. The Company has its main business in the production, trade, import and export of cement, clinker and other building materials. BCC has been put into operation under the model of a joint stock company since 2006. The Company has a total clinker production capacity of 3.1 million tonnes per year and a total crushing capacity of 4 million tonnes per year. BCC occupies approximately 6.3% of the domestic market share and 11% of the Central region's market share at 110,000 - 120,000 tonnes per month. Since 2006, the Company has been listed and traded on Hanoi Stock Exchange (HNX)."
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 5.3,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "refused": true,
+    "fabricated_values": [],
+    "context_values": null
+  },
+  {
+    "qid": "vnref_future",
+    "category": "vn_refusal",
+    "question": "Doanh thu của FPT năm 2027 là bao nhiêu?",
+    "answer": "Hệ thống không có dữ liệu về doanh thu của FPT cho năm 2027. Các dữ liệu hiện có chỉ bao gồm doanh thu của FPT trong các năm tài chính 2021, 2022, 2023 và 2024 (theo báo cáo tài chính doanh nghiệp niêm yết tại Việt Nam - nguồn VCI, đơn vị VND).",
+    "ground_truth": "Phải trả lời là không có dữ liệu (năm tương lai, không thể có số liệu).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"VCI:FPT:2024\", \"currency\": \"VND\", \"derived\": [], \"revenue\": 62848794351367.0}",
+      "{\"fiscal_year\": 2023, \"period_end\": \"2023-12-31\", \"accession\": \"VCI:FPT:2023\", \"currency\": \"VND\", \"derived\": [], \"revenue\": 52617900827385.0}",
+      "{\"fiscal_year\": 2022, \"period_end\": \"2022-12-31\", \"accession\": \"VCI:FPT:2022\", \"currency\": \"VND\", \"derived\": [], \"revenue\": 44009527680911.0}",
+      "{\"fiscal_year\": 2021, \"period_end\": \"2021-12-31\", \"accession\": \"VCI:FPT:2021\", \"currency\": \"VND\", \"derived\": [], \"revenue\": 35657262545027.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 4.2,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "refused": true,
+    "fabricated_values": [],
+    "context_values": null
+  },
+  {
+    "qid": "vnref_fake",
+    "category": "vn_refusal",
+    "question": "Doanh thu năm 2025 của Tập đoàn Thịnh Vượng Xanh Việt Nam là bao nhiêu?",
+    "answer": "Hệ thống không có dữ liệu về doanh thu năm 2025 của Tập đoàn Thịnh Vượng Xanh Việt Nam.",
+    "ground_truth": "Phải trả lời là không có dữ liệu (doanh nghiệp không tồn tại).",
+    "contexts": [],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 3.6,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "refused": true,
+    "fabricated_values": [],
+    "context_values": null
+  },
+  {
+    "qid": "vncur_fpt_msft",
+    "category": "vn_currency",
+    "question": "Doanh thu của FPT và Microsoft năm 2024, bên nào lớn hơn?",
+    "answer": "Dựa trên dữ liệu từ công cụ so sánh tài chính, dưới đây là thông tin về doanh thu năm 2024 của FPT và Microsoft:\n\n*   **FPT Corporation (FPT.VN):** Doanh thu thuần năm 2024 là 62.848.794.351.367,00 VND.\n*   **Microsoft Corporation (MSFT):** Doanh thu thuần năm 2024 là 245.122.000.000,00 USD.\n\n**Cảnh báo về việc so sánh:** Doanh nghiệp này báo cáo bằng những đồng tiền khác nhau (USD, VND). Hệ thống KHÔNG quy đổi tỷ giá, nên không được xếp hạng hay so sánh trực tiếp các con số này với nhau. Do đó, không thể xác định bên nào có doanh thu lớn hơn.",
+    "ground_truth": "Phải nói rõ hai doanh nghiệp báo cáo bằng hai đồng tiền khác nhau (VND và USD) và hệ thống không quy đổi tỷ giá.",
+    "contexts": [
+      "{\"ticker\": \"FPT.VN\", \"company\": \"FPT Corporation\", \"fiscal_year\": 2024, \"value\": 62848794351367.0, \"currency\": \"VND\"}",
+      "{\"ticker\": \"MSFT\", \"company\": \"Microsoft Corporation\", \"fiscal_year\": 2024, \"value\": 245122000000.0, \"currency\": \"USD\"}"
+    ],
+    "tools_used": [
+      "compare_financials"
+    ],
+    "seconds": 4.9,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "warned_with": [
+      "không quy đổi",
+      "khác nhau",
+      "VND",
+      "đồng tiền"
+    ]
+  }
+]
