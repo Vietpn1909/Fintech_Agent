@@ -100,6 +100,13 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
   border-radius:50%;animation:spin .75s linear infinite;flex:0 0 auto}
 .working em{font-style:normal;color:var(--body)}
 
+/* ═══════════════════════════════════════════════ kỳ số liệu */
+
+.period{margin-top:12px;padding:8px 12px;border-left:3px solid var(--line-2);
+  background:var(--bg-sky);border-radius:0 8px 8px 0;font-size:13px;color:var(--body);
+  line-height:1.5}
+.period b{color:var(--ink);font-weight:650}
+
 /* ═══════════════════════════════════════════════ dấu vết gấp lại */
 
 .trace{margin-top:14px;border:1px solid var(--line);border-radius:12px;

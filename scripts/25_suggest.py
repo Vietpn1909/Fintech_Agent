@@ -73,6 +73,23 @@ def render_one(r: Dict[str, Any]) -> str:
         out.append(f"| {g['ten']} | {_fmt(g['diem'])} | {g.get('danh_gia') or 'không có dữ liệu'} |")
     out.append("")
 
+    # Định giá: tham khảo, không tính điểm — xem `_valuation` trong src/agent/advisor.py.
+    v = r.get("dinh_gia") or {}
+    out += ["## Định giá tham khảo (không tính vào điểm)", ""]
+    if v.get("status") == "ok":
+        pe = _fmt(v["pe"]) if v.get("pe") is not None else f"— ({v.get('pe_ly_do', '')})"
+        pb = _fmt(v["pb"]) if v.get("pb") is not None else f"— ({v.get('pb_ly_do', '')})"
+        out.append(f"- Vốn hóa: {v['von_hoa'] / 1e9:,.0f} tỷ đồng (VCI, ngày {v['von_hoa_ngay']})")
+        out.append(f"- P/E: {pe} · P/B: {pb} — theo năm tài chính {v['nam_tai_chinh']}")
+        if v.get("pe_trung_vi_nganh") is not None:
+            out.append(f"- Trung vị P/E ngành: {_fmt(v['pe_trung_vi_nganh'])} "
+                       f"({v['so_dn_tinh_pe']} DN)" +
+                       (f" → {v['so_voi_nganh']}" if v.get("so_voi_nganh") else ""))
+        out.append(f"- *{v['ghi_chu']}*")
+    else:
+        out.append(f"*Không tính được: {v.get('ly_do', 'chưa có vốn hóa')}*")
+    out.append("")
+
     out += ["## Chi tiết", ""]
     for g in list(r["nhom"].values()) + list(r.get("boi_canh", {}).values()):
         if g["status"] != "ok":
@@ -110,13 +127,21 @@ def render_list(r: Dict[str, Any]) -> str:
     dist = " · ".join(f"{k}: {v}" for k, v in r["phan_bo_muc"].items())
     out += [f"{r['so_duoc_xep_muc']} / {r['so_doanh_nghiep_trong_nganh']} doanh nghiệp được "
             f"xếp mức ({dist}).", ""]
-    out += ["| # | Doanh nghiệp | Mức | Điểm | Điểm mạnh | Điểm yếu |",
-            "|---:|---|---|---:|---|---|"]
+    out += ["| # | Doanh nghiệp | Mức | Điểm | Điểm mạnh | Điểm yếu | P/E* |",
+            "|---:|---|---|---:|---|---|---:|"]
     for i, d in enumerate(r["danh_sach"], 1):
         out.append(f"| {i} | {d['company']} (`{d['ticker']}`) | **{d['muc']}** | "
                    f"{d['diem_tong']} | {', '.join(d['diem_manh']) or '—'} | "
-                   f"{', '.join(d['diem_yeu']) or '—'} |")
+                   f"{', '.join(d['diem_yeu']) or '—'} | {_fmt(d.get('pe'))} |")
     out.append("")
+    v = r.get("dinh_gia_nganh") or {}
+    if v.get("status") == "ok":
+        median = (f"trung vị ngành {_fmt(v['pe_trung_vi_nganh'])}"
+                  if v.get("pe_trung_vi_nganh") is not None else "chưa đủ DN để tính trung vị")
+        out += [f"\\* P/E tham khảo, KHÔNG tính vào điểm — vốn hóa VCI ngày "
+                f"{v['von_hoa_ngay']}, {median}.", ""]
+    else:
+        out += [f"\\* Không có P/E: {v.get('ly_do', 'chưa có vốn hóa')}.", ""]
     mac = r["boi_canh_nganh"]["vi_mo"]
     glo = r["boi_canh_nganh"]["nganh_toan_cau"]
     out.append("## Bối cảnh chung của ngành")

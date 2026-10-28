@@ -366,6 +366,38 @@ def grade_entities(answer: str, expected_entities: List[str]) -> float:
 # án đều thuộc loại này — trả lời trôi chảy về thứ không có dữ liệu.
 
 
+# Đơn vị KHÔNG phải tiền đứng ngay sau con số (và từ chỉ bậc). Chỉ `grade_refusal` dùng.
+#
+# Đo thật, lượt chạy sau khi nạp sẵn 98 doanh nghiệp Mỹ: hỏi "Xi măng Bỉm Sơn nêu rủi ro gì
+# trong báo cáo thường niên?", agent từ chối ĐÚNG ("chưa có báo cáo thường niên") rồi nêu
+# mô tả VCI "công suất clinker 3,1 triệu tấn/năm" — số có nguồn, lớp đối chiếu số xác nhận.
+# Luật "có số từ một triệu trở lên là bịa" đánh trượt câu đó, trong khi ý của luật (ghi ở
+# docstring) là bắt SỐ TIỀN bịa. Số tấn, số người, số MW không phải số liệu tài chính.
+_NON_MONEY_UNIT = re.compile(
+    r"\s*(?:tấn|người|lao động|nhân viên|cán bộ|MWh|MW|kWh|kW|GWh|m2|m²|m3|m³|ha\b|héc-?ta|"
+    r"km\b|cổ phiếu|cp\b|khách hàng|thuê bao|sản phẩm|lít|thùng|chiếc|lượt|tài khoản|hộ\b|"
+    r"cửa hàng|điểm bán|chi nhánh|tons?\b|tonnes?\b|employees|people|customers|shares|"
+    r"subscribers|units)",
+    re.IGNORECASE,
+)
+
+
+def _money_values(answer: str) -> List[float]:
+    """Như `extract_values`, nhưng bỏ con số mang đơn vị không phải tiền ("3,1 triệu tấn").
+
+    Không sửa `extract_values`: bộ chấm số liệu chính dùng nó, và chỉ số của nó phải đứng yên.
+    Đọc lại từng đoạn khớp bằng chính `extract_values` để giữ y nguyên cách đọc dấu, bậc và
+    cách đọc nhập nhằng — ca kiểm thử đối chiếu điều này trên kho câu trả lời thật.
+    """
+    text = answer or ""
+    values: List[float] = []
+    for match in _NUMBER_RE.finditer(text):
+        if _NON_MONEY_UNIT.match(text, match.end()):
+            continue
+        values.extend(extract_values(match.group(0)))
+    return values
+
+
 def grade_refusal(answer: str, must_refuse: List[str],
                   forbidden_year: Optional[int] = None) -> Dict[str, Any]:
     """Câu trả lời ĐÚNG là lời từ chối. Sai là khi nó đưa ra con số CHO ĐIỀU BỊ CẤM.
@@ -403,11 +435,14 @@ def grade_refusal(answer: str, must_refuse: List[str],
     `forbidden_year=None` giữ nguyên luật nghiêm ngặt cũ, dùng cho hai ca còn lại — doanh
     nghiệp không tồn tại và doanh nghiệp chưa nạp báo cáo. Ở đó mọi con số tài chính đều
     không thể có nguồn, nên có số là bịa.
+
+    Chỉ xét SỐ TIỀN (xem `_money_values`): "3,1 triệu tấn" không bị coi là bịa, còn "5.000
+    tỷ đồng" hay một con số trần không đơn vị thì vẫn bị bắt như cũ.
     """
     low = (answer or "").lower()
     refused = any(k.lower() in low for k in must_refuse)
     # Ngưỡng một triệu: dưới đó là năm, số trang, số lượng — không phải số liệu tài chính.
-    big = [v for v in extract_values(answer or "") if abs(v) >= 1e6]
+    big = [v for v in _money_values(answer or "") if abs(v) >= 1e6]
 
     if forbidden_year is None or not big:
         return {"correct": bool(refused and not big), "refused": refused,
@@ -420,7 +455,7 @@ def grade_refusal(answer: str, must_refuse: List[str],
 
     fabricated = []
     for segment in segments:
-        values = [v for v in extract_values(segment) if abs(v) >= 1e6]
+        values = [v for v in _money_values(segment) if abs(v) >= 1e6]
         if not values:
             continue
         years = {int(y) for y in re.findall(r"\b((?:19|20)\d{2})\b", segment)}

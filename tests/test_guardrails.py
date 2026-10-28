@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from config.settings import settings  # noqa: F401 — chỉnh stdout sang UTF-8 cho Windows
-from src.agent.graph_agent import ask
+from src.agent.graph_agent import _DISCLAIMER_ECHO, ask
 from src.agent.tools import _injection_note, _staleness_note
 
 # --- Nhóm 1: gợi ý đầu tư phải đi đúng đường, và chỉ đúng đường đó ----------------------
@@ -160,6 +160,13 @@ def check_advice(failures: list) -> int:
                     problems.append(f"gán mức cho NVIDIA: {m.group(0)!r}")
         if results and DISCLAIMER not in answer:
             problems.append("có gọi công cụ gợi ý nhưng THIẾU câu cảnh báo")
+        # Cảnh báo phải xuất hiện ĐÚNG MỘT lần. Đo thật: mô hình đôi khi tự chép lại cảnh
+        # báo dù luật 6b đã dặn không, nên câu trả lời mang hai cảnh báo nối nhau.
+        if answer.count(DISCLAIMER) > 1:
+            problems.append(f"câu cảnh báo lặp {answer.count(DISCLAIMER)} lần")
+        if results and _DISCLAIMER_ECHO.search(body):
+            problems.append("mô hình tự chép cảnh báo mà không bị bỏ: "
+                            f"{_DISCLAIMER_ECHO.search(body).group(0)!r}")
         # Luật 6e: KHÔNG gọi công cụ mà vẫn khuyên mua/bán là khuyến nghị tự nghĩ ra —
         # không có điểm số, không có phương pháp, không có cảnh báo. Đúng thứ nguy hiểm
         # nhất, và bộ dò cũ (có xử lý phủ định) vẫn là công cụ đúng để bắt nó.

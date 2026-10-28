@@ -212,6 +212,27 @@ function addTrace(body, steps, secs, rounds) {
   body.appendChild(el);
 }
 
+/* Kỳ số liệu: mỗi doanh nghiệp, năm tài chính mới nhất trong dữ liệu đã dùng.
+ * Hệ thống chỉ có số liệu NĂM — người đọc phải thấy câu trả lời dựa trên năm nào ngay
+ * cạnh nó. Nằm ngoài chữ câu trả lời (xem src/agent/data_period.py). */
+function addPeriod(body, data) {
+  const items = (data && data.items) || [];
+  if (!items.length) return;
+  const byYear = new Map();
+  for (const it of items) {
+    if (!byYear.has(it.nam)) byYear.set(it.nam, []);
+    byYear.get(it.nam).push(it.ticker);
+  }
+  const parts = [...byYear.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([y, ts]) => `năm tài chính <b>${esc(String(y))}</b>: ${esc(ts.join(', '))}`);
+  const more = data.them ? ` · và ${Number(data.them)} doanh nghiệp khác` : '';
+  const el = document.createElement('div');
+  el.className = 'period';
+  el.innerHTML = `Số liệu mới nhất đã dùng — ${parts.join(' · ')}${more}. Hệ thống chỉ có số liệu theo năm, chưa có số quý.`;
+  body.appendChild(el);
+}
+
 // ══════════════════════════════════════════════ vòng hỏi–đáp
 
 async function submit(question) {
@@ -306,6 +327,12 @@ async function submit(question) {
             'đang soạn câu trả lời…'
           );
           scrollDown();
+        } else if (ev.type === 'ingest') {
+          /* Lần đầu hỏi về doanh nghiệp này: hệ thống đang tải và lập chỉ mục báo cáo. Nói
+           * trước thời gian chờ để người dùng không tưởng hệ thống treo. */
+          const secs = Number(ev.expected_seconds) || 40;
+          status(`lần đầu hỏi về ${ev.company || ev.ticker}: đang tải và lập chỉ mục báo cáo năm — khoảng ${secs} giây…`);
+          scrollDown();
         } else if (ev.type === 'token') {
           appendToken(ev.text);
         } else if (ev.type === 'rewrite') {
@@ -313,15 +340,20 @@ async function submit(question) {
            * cũ và nói rõ vì sao, để người đọc không chép một con số sắp bị thay. Bản mới
            * tới ở sự kiện `answer` và thay cả khối này. */
           frozen = true;
+          const why = ev.reason === 'language'
+            ? 'Câu trả lời chưa viết bằng tiếng Việt — đang viết lại…'
+            : `Phát hiện ${Number(ev.count) || 0} con số chưa khớp dữ liệu nguồn — đang viết lại câu trả lời…`;
           body.innerHTML = `<div class="rewriting" style="opacity:.45">${md(streamed)}</div>
-            <p class="err" style="margin-top:8px">Phát hiện ${Number(ev.count) || 0} con số chưa khớp
-            dữ liệu nguồn — đang viết lại câu trả lời…</p>`;
+            <p class="err" style="margin-top:8px">${esc(why)}</p>`;
           scrollDown();
         } else if (ev.type === 'answer') {
           // Toàn văn từ máy chủ là bản chuẩn — vẽ lại một lần cuối từ nó, để kết quả
           // không phụ thuộc vào việc ghép các mẩu có sót gì không.
           streamed = ev.text;
           body.innerHTML = md(ev.text);
+          scrollDown();
+        } else if (ev.type === 'period') {
+          addPeriod(body, ev.data);
           scrollDown();
         } else if (ev.type === 'done') {
           secs = ev.seconds; rounds = ev.rounds;
@@ -491,6 +523,7 @@ async function openSession(id) {
       } else {
         const body = addBot();
         body.innerHTML = md(m.content);
+        addPeriod(body, m.meta && m.meta.data_period);
         // Lượt cũ không còn dấu vết các bước — bỏ khung "đang chạy" đi cho sạch.
         body.parentElement?.querySelector('.working')?.remove();
       }

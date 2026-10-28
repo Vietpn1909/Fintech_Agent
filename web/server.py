@@ -388,6 +388,19 @@ def _enrich(entry: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def _data_period(final: Dict[str, Any]) -> Dict[str, Any]:
+    """Kỳ số liệu của câu trả lời — xem src/agent/data_period.py.
+
+    Phần phụ: hỏng thì trả rỗng, không bao giờ kéo câu trả lời đã xong hỏng theo.
+    """
+    try:
+        from src.agent.data_period import latest_periods
+        return latest_periods(final.get("observations") or [])
+    except Exception:  # noqa: BLE001
+        logs.get("web").exception("web.data_period_failed")
+        return {"items": [], "them": 0}
+
+
 def _sse(event: Dict[str, Any]) -> str:
     return f"data: {json.dumps(event, ensure_ascii=False, default=str)}\n\n"
 
@@ -473,7 +486,9 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
                     "history": history,
                     "trace_id": trace_id,
                     "on_token": lambda piece: events.put(("token", piece)),
-                    "on_event": lambda ev: events.put(("rewrite", ev.get("count", 0))),
+                    "on_event": lambda ev: events.put(
+                        ("ingest", ev) if ev.get("type") == "ingest"
+                        else ("rewrite", ev.get("count", 0), ev.get("reason", "numbers"))),
                 },
                 stream_mode="updates",
             ):
@@ -496,6 +511,9 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             # cuối từ bản đầy đủ, nên không lệ thuộc vào việc ghép các mẩu có chuẩn hay
             # không. Client cũ chỉ nghe `answer` cũng vẫn chạy đúng.
             events.put(("answer", answer))
+            period = _data_period(final)
+            if period["items"]:
+                events.put(("period", period))
             events.put(("done", round(time.time() - started, 1), final.get("round", 0)))
 
         except Exception as exc:  # noqa: BLE001
@@ -524,7 +542,8 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
                         session_id, "assistant", final["answer"],
                         {"seconds": round(time.time() - started, 1),
                          "rounds": final.get("round", 0),
-                         "number_check": final.get("number_check")},
+                         "number_check": final.get("number_check"),
+                         "data_period": _data_period(final)},
                     )
             except Exception:  # noqa: BLE001
                 logs.get("web").exception("web.cleanup_failed", extra={"trace_id": trace_id})
@@ -551,11 +570,19 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
         elif kind == "queued":
             yield _sse({"type": "queued", "position": item[1]})
         elif kind == "rewrite":
-            yield _sse({"type": "rewrite", "count": item[1]})
+            yield _sse({"type": "rewrite", "count": item[1],
+                        "reason": item[2] if len(item) > 2 else "numbers"})
+        elif kind == "ingest":
+            ev = item[1]
+            yield _sse({"type": "ingest", "ticker": ev.get("ticker"),
+                        "company": ev.get("company"),
+                        "expected_seconds": ev.get("expected_seconds")})
         elif kind == "start":
             yield _sse({"type": "start", "question": item[1]})
         elif kind == "answer":
             yield _sse({"type": "answer", "text": item[1]})
+        elif kind == "period":
+            yield _sse({"type": "period", "data": item[1]})
         elif kind == "done":
             yield _sse({"type": "done", "seconds": item[1], "rounds": item[2]})
         elif kind == "fatal":
@@ -690,3 +717,61 @@ def index() -> FileResponse:
 @app.get("/chat")
 def chat_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "chat.html", headers=NO_CACHE)
+
+
+@app.get("/watch")
+def watch_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "watch.html", headers=NO_CACHE)
+
+
+# ------------------------------------------------------------------ theo dõi & cảnh báo
+#
+# Cùng các hàm của `scripts/20_watch.py` (src/agent/watch.py), đưa lên web. Bản dòng lệnh
+# chỉ người chạy máy chủ dùng được, trong khi loại cảnh báo đáng giá nhất — một năm tài
+# chính cũ bỗng mang giá trị khác — là thứ người theo dõi danh mục cần thấy nhất.
+# Không gọi LLM, nên không đi qua cổng LLM và không xếp hàng sau câu hỏi đang chạy.
+
+
+class WatchRequest(BaseModel):
+    company: str = Field(min_length=1, max_length=200)
+
+
+@app.get("/api/watch")
+def watch_overview(days: float = 30.0) -> Dict[str, Any]:
+    from src.agent import watch
+
+    return {"items": watch.watchlist(),
+            "alerts": watch.recent_alerts(days=max(0.0, min(days, 3650.0)), limit=100)}
+
+
+@app.post("/api/watch")
+def watch_add(req: WatchRequest) -> Dict[str, Any]:
+    from src.agent import watch
+
+    result = watch.add(req.company.strip())
+    # Bản web chụp ảnh nền NGAY khi thêm: không thì người dùng bấm "Kiểm tra" lần đầu chỉ
+    # nhận "đã lập nền", và phải chờ lần cập nhật dữ liệu kế tiếp mới thấy gì.
+    if result.get("status") == "ok" and not result.get("already_watched"):
+        try:
+            result["baseline"] = watch.check(result["ticker"])
+        except Exception as exc:  # noqa: BLE001
+            logs.get("web").exception("web.watch_baseline_failed")
+            result["baseline"] = {"status": "error", "error": str(exc)[:200]}
+    return result
+
+
+@app.delete("/api/watch/{ticker}")
+def watch_remove(ticker: str) -> Dict[str, Any]:
+    from src.agent import watch
+
+    return watch.remove(ticker)
+
+
+@app.post("/api/watch/check")
+def watch_check() -> Dict[str, Any]:
+    from src.agent import watch
+
+    summary = watch.check_all(save=True)
+    logs.log_ingest("watch_check", "ok", checked=summary["checked"],
+                    changes=summary["changes_total"], failures=len(summary["failures"]))
+    return summary

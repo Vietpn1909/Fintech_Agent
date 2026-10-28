@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <title>FinGraph — Trợ lý Phân tích Doanh nghiệp &amp; Đầu tư</title>
-<meta name="description" content="Agentic GraphRAG trên dữ liệu SEC EDGAR. Số liệu tài chính không bao giờ đi qua mô hình ngôn ngữ — 100% chính xác trên bộ kiểm thử.">
+<meta name="description" content="Agentic GraphRAG trên dữ liệu SEC EDGAR và VCI. Số liệu tra bằng mã lệnh, mọi con số trong câu trả lời được đối chiếu lại với dữ liệu nguồn trước khi tới tay người đọc.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
 <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -37,6 +37,7 @@
       <a href="#ask">Hỏi được gì</a>
       <a href="#how">Cách hoạt động</a>
       <a href="#trust">Vì sao tin được</a>
+      <a href="/watch">Theo dõi</a>
     </nav>
     <div class="status" id="status"><span class="dot dot-idle"></span><span>đang kiểm tra…</span></div>
     <a class="btn btn-primary nav-cta" href="/chat">Dùng thử</a>
@@ -54,8 +55,8 @@
           Trợ lý phân tích đọc báo cáo thường niên của <strong data-stat="companies_us">6.074</strong>
           doanh nghiệp niêm yết tại Mỹ, cộng thêm số liệu tài chính của
           <strong data-stat="companies_vn">1.532</strong> doanh nghiệp niêm yết tại Việt Nam.
-          Mọi con số lấy trực tiếp từ hồ sơ doanh nghiệp tự công bố —
-          <strong>mô hình ngôn ngữ không bao giờ được tự đọc số</strong>.
+          Mọi con số lấy trực tiếp từ hồ sơ doanh nghiệp tự công bố, và
+          <strong>được đối chiếu lại với dữ liệu nguồn trước khi tới tay bạn</strong>.
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="/chat">
@@ -140,7 +141,7 @@
       <div class="stat"><div class="stat-num" data-stat="text_chunks">23.869</div><div class="stat-label">đoạn văn đã lập chỉ mục</div></div>
       <div class="stat"><div class="stat-num" data-stat="knowledge_edges">2.153</div><div class="stat-label">quan hệ trích từ hồ sơ</div></div>
       <div class="stat"><div class="stat-num" data-stat="ownership_edges">10.701</div><div class="stat-label">quan hệ sở hữu</div></div>
-      <div class="stat stat-hl"><div class="stat-num">100%</div><div class="stat-label">chính xác số liệu (26/26)</div></div>
+      <div class="stat stat-hl"><div class="stat-num">97,5%</div><div class="stat-label">con số đúng trên bộ câu khó (158 số)</div></div>
     </div>
   </div>
 </section>
@@ -265,8 +266,10 @@
       <article class="card">
         <div><span class="tag tag-num">Số liệu</span></div>
         <h3>“Doanh thu NVIDIA năm 2026 là bao nhiêu?”</h3>
-        <p>Trả lời bằng cách <strong>tra từ điển</strong> trên dữ liệu XBRL đã nộp cho SEC. Con số
-          không đi qua mô hình ngôn ngữ ở bất kỳ khâu nào — nó chỉ được trình bày lại.</p>
+        <p>Trả lời bằng cách <strong>tra từ điển</strong> trên dữ liệu XBRL đã nộp cho SEC. Mô hình
+          ngôn ngữ không tự đọc số, chỉ trình bày lại — và vì trình bày lại vẫn có thể chép sai
+          (đo thật: viết doanh thu TSMC gấp 1.000 lần), mọi con số trong câu trả lời được đối chiếu
+          với dữ liệu nguồn, sai thì viết lại.</p>
         <p>Khi AI đọc một bảng biểu đã bị làm phẳng thành văn bản, nó rất dễ lấy nhầm cột hoặc
           nhầm đơn vị — và <strong>không báo lỗi gì cả</strong>.</p>
         <div class="card-foot">Nguồn: hồ sơ XBRL · <span data-stat="companies_us">6.074</span> doanh nghiệp Mỹ</div>
@@ -417,19 +420,21 @@
 
     <div class="eval-grid">
       <div class="eval-card eval-main">
-        <div class="eval-num">26<span>/26</span></div>
-        <div class="eval-label">độ chính xác số liệu</div>
-        <p>Câu hỏi được <strong>sinh tự động từ chính dữ liệu XBRL</strong>, nên đáp án chuẩn là con
-          số chính xác. Chấm bằng cách dò số trong câu trả lời: xác định, lặp lại được, không ai cãi được.</p>
+        <div class="eval-num">97,5<span>%</span></div>
+        <div class="eval-label">con số đúng trên bộ câu khó · 3 lượt chạy</div>
+        <p>158 con số trong chuỗi nhiều năm, bảng nhiều doanh nghiệp, báo cáo ngoại tệ. Chấm
+          <strong>chặt</strong>: phải đúng năm, đúng chỉ tiêu, đúng doanh nghiệp. Bản không có lớp đối chiếu
+          số đưa tới người đọc tới 10 con số sai bậc ở lượt chạy tệ nhất; bản đầy đủ: 0. Phần trượt còn lại
+          là một câu do lỗi phân giải tên, đã sửa. Bộ câu tra số thường: 56/56.</p>
       </div>
       <div class="eval-card">
-        <div class="eval-num">18<span>s</span></div>
-        <div class="eval-label">thời gian trung vị mỗi câu</div>
-        <p>Giảm từ 87–275 giây. Cải thiện đến từ việc tắt chuỗi suy nghĩ ở khối định tuyến và khối
-          trả lời — đo thật, độ chính xác không đổi.</p>
+        <div class="eval-num">4<span>s</span></div>
+        <div class="eval-label">thời gian trung vị mỗi câu tra số</div>
+        <p>Câu hỏi định tính phải đọc nhiều đoạn văn mất 10–20 giây, câu về mạng lưới sở hữu tới
+          25 giây. Đo trên bộ đánh giá 80 câu, một GPU 16 GB.</p>
       </div>
       <div class="eval-card">
-        <div class="eval-num">7</div>
+        <div class="eval-num">8</div>
         <div class="eval-label">bẫy dữ liệu SEC đã ghi lại</div>
         <p>Đều là <strong>lỗi âm thầm</strong>: không báo lỗi, chỉ lặng lẽ cho kết quả sai. Ví dụ trường
           <code>fy</code> trong XBRL là năm của <em>bản khai</em>, không phải năm của số liệu.</p>
@@ -451,8 +456,14 @@
           nằm ngoài cụm bán dẫn/đám mây sẽ không có đường đi.
           Riêng <span data-stat="tier_graph_ownership">1.524</span> doanh nghiệp Việt Nam có quan hệ <em>sở hữu</em>,
           nhưng đó là chuyện khác: hai doanh nghiệp chung một quỹ đầu tư không có nghĩa là họ làm ăn với nhau.</li>
-        <li><b>Chậm hơn dịch vụ đám mây.</b> Trung vị 9 giây, nhưng câu hỏi định tính phải đọc nhiều đoạn văn
-          vẫn mất tới 90 giây, vì mô hình chạy trên GPU 16 GB tại chỗ chứ không phải trên trung tâm dữ liệu.</li>
+        <li><b>Chậm hơn dịch vụ đám mây.</b> Câu tra số khoảng 4 giây, câu định tính 10–20 giây, câu về
+          mạng lưới sở hữu tới 25 giây, vì mô hình chạy trên GPU 16 GB tại chỗ chứ không phải trên trung tâm
+          dữ liệu. Hỏi doanh nghiệp Mỹ chưa có sẵn văn bản thì lần đầu phải chờ thêm 36–45 giây để nạp.</li>
+        <li><b>Chỉ có số liệu theo năm.</b> Chưa có số quý, nên câu trả lời có thể dựa trên năm tài chính đã
+          kết thúc hơn một năm trước. Mỗi câu trả lời ghi rõ năm tài chính mới nhất đã dùng.</li>
+        <li><b>Gợi ý đầu tư chưa được kiểm định ngược.</b> Mức “Nên mua / Theo dõi / Tránh” chấm từ báo cáo tài
+          chính năm theo công thức công bố, nhưng <em>chưa</em> được kiểm xem điểm năm trước có dự báo được kết
+          quả năm sau hay không. P/E, P/B tính trên vốn hóa của một ngày, chỉ để tham khảo, không tính vào điểm.</li>
       </ul>
     </div>
   </div>

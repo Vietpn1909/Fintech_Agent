@@ -23,8 +23,9 @@ hoạt hơn, nhưng đổi lại là thứ mà đồ án cần: kết quả đú
 from __future__ import annotations
 
 import re
+from contextvars import ContextVar
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from src.graph.schema import INFRA_RELATIONS, QUERYABLE_RELATIONS, STRUCTURED_RELATIONS
 from src.graph.store import GraphStore
@@ -51,6 +52,24 @@ _NOT_IN_SEC_HINT = (
 
 # Toán tử cho phép trong bộ lọc sàng lọc. Danh sách trắng, không nhận chuỗi tùy ý.
 _OPERATORS = {"gt": ">", "gte": ">=", "lt": "<", "lte": "<=", "eq": "="}
+
+# Kênh báo tiến độ tới giao diện, do khối thực thi (`node_execute`) đặt trong lúc chạy một
+# công cụ. Lần đầu hỏi về một doanh nghiệp Mỹ chưa có văn bản, `search_filings` phải tải
+# và lập chỉ mục 10-K mất 36–45 giây — không báo thì người dùng nhìn một vòng quay không
+# lời giải thích và tưởng hệ thống treo. Bộ đánh giá và dòng lệnh không đặt gì: kênh rỗng.
+PROGRESS: ContextVar[Optional[Callable[[Dict[str, Any]], None]]] = ContextVar(
+    "tool_progress", default=None)
+INGEST_EXPECTED_SECONDS = 40
+
+
+def _progress(event: Dict[str, Any]) -> None:
+    """Báo một sự kiện tiến độ. Phần phụ: hỏng thì bỏ qua, không làm hỏng công cụ."""
+    hook = PROGRESS.get()
+    if callable(hook):
+        try:
+            hook(event)
+        except Exception:  # noqa: BLE001
+            pass
 
 _graph: Optional[GraphStore] = None
 _vectors: Optional[VectorStore] = None
@@ -501,6 +520,8 @@ def search_filings(
             tickers.append(ticker)
             # Doanh nghiệp Việt Nam không có hồ sơ SEC để đi lấy — gọi thử chỉ tốn thời gian.
             if auto_ingest and not ticker.endswith(".VN") and is_text_indexed(ticker, vectors()) == 0:
+                _progress({"type": "ingest", "ticker": ticker, "company": r["best"]["name"],
+                           "expected_seconds": INGEST_EXPECTED_SECONDS})
                 result = ensure_text_available(ticker)
                 if result.get("status") == "indexed":
                     ingested.append(

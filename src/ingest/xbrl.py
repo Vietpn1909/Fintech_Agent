@@ -21,7 +21,8 @@ DANH SÁCH mã ưu tiên, thử lần lượt cho tới khi tìm thấy.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -308,11 +309,15 @@ def extract_facts_from_data(data: dict, ticker: str) -> List[FinancialFact]:
     fy_map = build_fiscal_year_map(taxonomy)
 
     facts: List[FinancialFact] = []
+    # metric -> năm -> MỌI ứng viên (bản ghi, mã, đơn vị), để bắt mã khai sai bậc — xem
+    # `_resolve_scale_conflicts`.
+    candidates: Dict[str, Dict[int, List[tuple]]] = {}
 
     for metric in METRIC_TAGS:
         # Thử mã us-gaap trước, rồi tới mã IFRS cho những năm còn trống
         tag_candidates = METRIC_TAGS[metric] + IFRS_METRIC_TAGS.get(metric, [])
         merged: Dict[int, tuple] = {}  # năm -> (bản ghi, mã, đơn vị)
+        seen = candidates.setdefault(metric, {})
 
         for tag in tag_candidates:
             node = taxonomy.get(tag)
@@ -325,6 +330,7 @@ def extract_facts_from_data(data: dict, ticker: str) -> List[FinancialFact]:
                 continue
 
             for fy, rec in _pick_annual(units[unit_key], fy_map).items():
+                seen.setdefault(fy, []).append((rec, tag, unit_key))
                 if fy not in merged:  # mã ưu tiên cao đã điền thì không ghi đè
                     merged[fy] = (rec, tag, unit_key)
 
@@ -347,8 +353,85 @@ def extract_facts_from_data(data: dict, ticker: str) -> List[FinancialFact]:
                 )
             )
 
+    facts = _resolve_scale_conflicts(facts, candidates)
     facts.extend(_derive_missing(facts, ticker, company))
     return facts
+
+
+# ⚠️ BẪY THỨ BA: DOANH NGHIỆP KHAI CÙNG MỘT CON SỐ BẰNG HAI MÃ, LỆCH NHAU ĐÚNG 1.000 LẦN.
+#
+# Đo thật: Tigo Energy (TYGO) khai doanh thu FY2025 là 103.536.000 USD ở mã `Revenues` và
+# 103.536.000.000 USD ở mã `RevenueFromContractWithCustomerExcludingAssessedTax` — cùng kỳ,
+# cùng bản khai. Mã thứ hai đứng trước trong danh sách ưu tiên nên thắng, và hệ thống ghi
+# doanh thu 103,5 TỶ USD cho một doanh nghiệp có tổng tài sản 78 triệu USD. Con số đó chen
+# vào top 50 doanh nghiệp Mỹ lớn nhất theo doanh thu.
+#
+# Chỉ can thiệp khi hai mã CÙNG NĂM, CÙNG ĐƠN VỊ lệch nhau đúng 10^3 hoặc 10^6 (sai số 1%) —
+# dấu hiệu chắc chắn một bên khai sai bậc. Khi đó chọn giá trị có bậc gần TỔNG TÀI SẢN cùng
+# năm nhất. Không có tổng tài sản để so thì giữ nguyên lựa chọn cũ: không đoán. EPS bỏ qua vì
+# số trên mỗi cổ phiếu không so được với tổng tài sản. Mọi trường hợp khác không đổi.
+#
+# Hai chốt chặn, cả hai đến từ việc chạy bản đầu trên toàn bộ 20.303 doanh nghiệp:
+#   * MỐC PHẢI ĐÁNG TIN. FCCC khai tổng tài sản FY2022 là 25 USD (các năm khác 53.000–137.000)
+#     — chính mốc cũng sai bậc, và bản đầu "sửa" lỗ −183.000 thành −183. Nay tổng tài sản năm
+#     đó phải cùng cỡ (lệch dưới _ANCHOR_SPREAD lần) với trung vị các năm khác của chính doanh
+#     nghiệp; không có năm khác để so thì không sửa.
+#   * KHÔNG LẬT DẤU. AppTech khai lỗ FY2022 là −16.281.000 ở mã này và +16.281 ở mã kia; bản
+#     đầu biến lỗ thành lãi. Mã thay thế phải cùng dấu.
+_SCALE_FACTORS = (1e3, 1e6)
+_SCALE_TOLERANCE = 0.01
+_SCALE_EXEMPT = {"total_assets", "eps_diluted"}
+_ANCHOR_SPREAD = 30.0
+
+
+def _scale_conflict(a: float, b: float) -> bool:
+    if not a or not b:
+        return False
+    hi, lo = max(abs(a), abs(b)), min(abs(a), abs(b))
+    return any(abs(hi / lo - f) <= _SCALE_TOLERANCE * f for f in _SCALE_FACTORS)
+
+
+def _trusted_anchor(assets: Dict[int, FinancialFact], year: int) -> Optional[FinancialFact]:
+    """Tổng tài sản năm `year`, CHỈ KHI nó cùng cỡ với các năm khác của doanh nghiệp."""
+    base = assets.get(year)
+    if base is None or base.value <= 0:
+        return None
+    others = sorted(f.value for y, f in assets.items()
+                    if y != year and f.unit == base.unit and f.value > 0)
+    if not others:
+        return None
+    median = others[len(others) // 2]
+    if not 1.0 / _ANCHOR_SPREAD <= base.value / median <= _ANCHOR_SPREAD:
+        return None
+    return base
+
+
+def _resolve_scale_conflicts(facts: List[FinancialFact],
+                             candidates: Dict[str, Dict[int, List[tuple]]]) -> List[FinancialFact]:
+    assets = {f.fiscal_year: f for f in facts if f.metric == "total_assets"}
+    out: List[FinancialFact] = []
+    for fact in facts:
+        base = None if fact.metric in _SCALE_EXEMPT else _trusted_anchor(assets, fact.fiscal_year)
+        if base is None or base.unit != fact.unit:
+            out.append(fact)
+            continue
+        rivals = [c for c in candidates.get(fact.metric, {}).get(fact.fiscal_year, [])
+                  if c[2] == fact.unit and _scale_conflict(fact.value, float(c[0]["val"]))
+                  and (float(c[0]["val"]) > 0) == (fact.value > 0)]
+        if not rivals:
+            out.append(fact)
+            continue
+
+        def distance(value: float) -> float:
+            return abs(math.log10(abs(value) / base.value))
+
+        rec, tag, _unit = min(rivals, key=lambda c: distance(float(c[0]["val"])))
+        if distance(float(rec["val"])) < distance(fact.value):
+            fact = replace(fact, value=float(rec["val"]), us_gaap_tag=tag,
+                           period_start=rec.get("start", ""), period_end=rec.get("end", ""),
+                           form=rec.get("form", ""), accession=rec.get("accn", ""))
+        out.append(fact)
+    return out
 
 
 def _derive_missing(facts: List[FinancialFact], ticker: str, company: str) -> List[FinancialFact]:

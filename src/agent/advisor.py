@@ -25,6 +25,10 @@ HAI NHÓM BỐI CẢNH NGÀNH (hiển thị, KHÔNG tính điểm — xem chú t
     ngành toàn cầu        doanh nghiệp Mỹ cùng ngành (global_industry.py)
     vĩ mô thế giới        chỉ số FRED qua bảng độ nhạy ngành (macro.py)
 
+ĐỊNH GIÁ THAM KHẢO (hiển thị, KHÔNG tính điểm — xem `_valuation`)
+
+    P/E, P/B từ vốn hóa VCI chụp tại một ngày (bước 26), so với trung vị ngành
+
 ⚠️ NGÂN HÀNG VÀ BẢO HIỂM CHẤM BẰNG BẢNG RIÊNG
 
 Đo được: dòng tiền kinh doanh của VCB/lợi nhuận nhảy từ −1,16 (2023) lên 3,30 (2025) —
@@ -56,12 +60,16 @@ from typing import Any, Dict, List, Optional
 from src.agent import global_industry, macro
 from src.agent.tools import _resolution_failure, _resolve, graph
 
+# ⚠️ Câu cuối (chưa kiểm chứng) là cố ý. "Đây là AI" không nói cho người đọc biết điểm này
+# có dự báo được gì không; người đọc thấy "Nên mua, 72 điểm" sẽ hiểu như một dự báo. Đến
+# khi backtest xong (điểm năm N so với kết quả năm N+1), phải nói thẳng là chưa biết.
 DISCLAIMER = (
     "⚠️ Đây là gợi ý do AI đưa ra, cần cân nhắc kỹ trước khi thực hiện theo. "
     "Mức \"Nên mua / Theo dõi / Tránh\" dựa trên báo cáo tài chính năm của chính doanh "
-    "nghiệp; vĩ mô thế giới và doanh nghiệp Mỹ cùng ngành chỉ là bối cảnh tham khảo — "
-    "KHÔNG dựa trên giá cổ phiếu hiện tại: một doanh nghiệp tốt vẫn có thể là khoản đầu "
-    "tư tệ nếu giá đã quá cao."
+    "nghiệp; vĩ mô thế giới, doanh nghiệp Mỹ cùng ngành và định giá P/E, P/B chỉ là bối "
+    "cảnh tham khảo — mức KHÔNG dựa trên giá cổ phiếu hiện tại: một doanh nghiệp tốt vẫn "
+    "có thể là khoản đầu tư tệ nếu giá đã quá cao. Điểm và mức CHƯA được kiểm chứng là "
+    "dự báo được kết quả kinh doanh năm sau (chưa kiểm định ngược trên dữ liệu quá khứ)."
 )
 
 # ⚠️ CHỈ NĂM NHÓM CỦA CHÍNH DOANH NGHIỆP ĐƯỢC TÍNH VÀO ĐIỂM VÀ MỨC.
@@ -107,6 +115,14 @@ STALE_YEARS = 2            # năm tài chính mới nhất cũ hơn mức này -
 # chỉ dấu thay thế thô. Không có lọc này thì đầu danh sách toàn mã UPCOM siêu nhỏ có tỷ lệ
 # đẹp trên một nền doanh thu vài tỷ đồng.
 DEFAULT_MIN_REVENUE = 500e9
+
+# Vốn hóa cũ hơn mức này thì KHÔNG tính P/E, P/B. Giá có thể đi 20–30% trong một tháng;
+# một P/E tính trên vốn hóa cũ trông chính xác tới hai chữ số thập phân mà sai về bản chất.
+MAX_MCAP_AGE_DAYS = 7
+# Lệch quá ±20% so với trung vị ngành mới nói "cao hơn" / "thấp hơn". Không dùng chữ
+# "rẻ / đắt": P/E thấp có thể vì thị trường chờ lợi nhuận giảm — đó là một nhận định, còn
+# "thấp hơn trung vị ngành" là một dữ kiện.
+PE_BAND = 0.20
 
 SECTOR_ALIASES = {
     "ngân hàng": "Banks", "ngan hang": "Banks", "bank": "Banks", "banks": "Banks",
@@ -155,6 +171,25 @@ def _item(ten: str, gia_tri: Any, diem: Optional[float], giai_thich: str = "") -
             "diem": round(diem, 1) if diem is not None else None, "giai_thich": giai_thich}
 
 
+# ⚠️ SỐ TIỀN VND: GIỮ SỐ GỐC, THÊM MỘT BẢN ĐỌC ĐƯỢC.
+#
+# Đo thật: 8/18 câu trả lời gợi ý đầu tư chép nguyên "107.486.475.936.000,0 VND" từ trường
+# số gốc, dù lời nhắc đã dặn viết "tỷ đồng". KHÔNG thay số gốc bằng số đã làm tròn: lớp đối
+# chiếu số so con số trong câu trả lời với số GỐC trong dữ liệu công cụ — đưa 107486,48 vào
+# thì "107.486,48 tỷ đồng" thành số không có nguồn. Nên số gốc giữ nguyên, thêm trường
+# `*_hien_thi` đã viết sẵn theo quy ước để mô hình chép. Không trường cũ nào đổi giá trị.
+MONEY_NOTE = ("Khi nêu số tiền, chép đúng các trường `*_hien_thi` (đã làm tròn theo tỷ đồng), "
+              "KHÔNG chép dãy chữ số gốc.")
+
+
+def _vnd_text(value: Any) -> Optional[str]:
+    """107486475936000 -> '107.486,48 tỷ đồng'."""
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return None
+    text = f"{value / 1e9:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"{text} tỷ đồng"
+
+
 def _group(items: List[Dict[str, Any]], missing_reason: str = "") -> Dict[str, Any]:
     scored = [i["diem"] for i in items if i["diem"] is not None]
     if not scored:
@@ -189,14 +224,17 @@ def _load(tickers: List[str]) -> Dict[str, Dict[str, Any]]:
         UNWIND $tickers AS t
         MATCH (c:Company {ticker: t})-[:HAS_FINANCIALS]->(f:FinancialYear)
         WHERE f.fiscal_year >= 1990 AND f.fiscal_year <= 2100
-        RETURN t AS ticker, c.name AS name, c.sector AS sector, f AS data
+        RETURN t AS ticker, c.name AS name, c.sector AS sector, f AS data,
+               c.market_cap AS market_cap, c.market_cap_asof AS market_cap_asof
         """,
         tickers=tickers,
     )
     out: Dict[str, Dict[str, Any]] = {}
     for r in rows:
         entry = out.setdefault(r["ticker"], {"ticker": r["ticker"], "name": r["name"],
-                                             "sector": r["sector"], "years": []})
+                                             "sector": r["sector"], "years": [],
+                                             "market_cap": r["market_cap"],
+                                             "market_cap_asof": r["market_cap_asof"]})
         entry["years"].append(dict(r["data"]))
     for entry in out.values():
         entry["years"].sort(key=lambda y: y.get("fiscal_year", 0))
@@ -225,11 +263,21 @@ def build_context(sector: Optional[str], companies: Dict[str, Dict[str, Any]]) -
             margin = _div(y.get("net_income"), y.get("revenue"))
             if margin is not None and (y.get("revenue") or 0) > 0:
                 bucket["margin"].append(margin * 100.0)
+    # P/E của từng doanh nghiệp cùng ngành để so trung vị — cùng một hàm cho hai chế độ,
+    # vì cùng lý do với phân vị ở trên.
+    # Doanh nghiệp có số liệu quá cũ thì không vào trung vị: P/E của họ chia vốn hóa hôm nay
+    # cho lợi nhuận của nhiều năm trước.
+    this_year = time.localtime().tm_year
+    pe_pool = [m["pe"] for m in (_multiples(c) for c in companies.values()
+                                 if c["years"] and this_year
+                                 - int(c["years"][-1].get("fiscal_year", 0)) <= STALE_YEARS)
+               if m.get("pe") is not None]
     return {
         "sector": sector,
         "by_year": by_year,
         "macro": macro.sector_score(sector),
         "global": global_industry.score(sector),
+        "pe_pool": pe_pool,
     }
 
 
@@ -250,14 +298,20 @@ def _growth(years: List[Dict[str, Any]]) -> Dict[str, Any]:
                            rev, _linear(rev, -10.0, 20.0)))
 
     ni0, ni1 = first.get("net_income"), last.get("net_income")
+    # Hai chỉ tiêu dưới mang SỐ TIỀN (lợi nhuận), không phải tỷ lệ — kèm bản đọc được.
+    vnd = (last.get("currency") or "VND") == "VND"
     if ni1 is not None and ni1 <= 0:
         items.append(_item("Lợi nhuận sau thuế năm gần nhất", ni1, 0.0,
                            "đang lỗ năm gần nhất"))
+        if vnd:
+            items[-1]["hien_thi"] = _vnd_text(ni1)
     elif ni0 is not None and ni0 <= 0 < (ni1 or 0):
         # Không tính được CAGR khi đầu kỳ lỗ. Cho 60 — tích cực nhưng không phải xuất sắc,
         # vì chuyển từ lỗ sang lãi một năm chưa chứng minh được xu hướng.
         items.append(_item("Lợi nhuận: từ lỗ chuyển sang lãi", ni1, 60.0,
                            "không tính được tăng trưởng kép vì đầu kỳ lỗ"))
+        if vnd:
+            items[-1]["hien_thi"] = _vnd_text(ni1)
     else:
         ni = _cagr(ni0, ni1, span)
         if ni is not None:
@@ -370,6 +424,73 @@ def _context(result: Dict[str, Any], label: str) -> Dict[str, Any]:
             "ghi_chu": "Bối cảnh chung của cả ngành — KHÔNG tính vào điểm và mức gợi ý."}
 
 
+def _multiples(company: Dict[str, Any]) -> Dict[str, Any]:
+    """P/E, P/B của một doanh nghiệp từ vốn hóa đã nạp. Thiếu gì thì nói thiếu gì.
+
+    ⚠️ P/E = vốn hóa HÔM NAY / lợi nhuận NĂM TÀI CHÍNH GẦN NHẤT — không phải lợi nhuận bốn
+    quý gần nhất như các bảng giá vẫn hiện, vì hệ thống chỉ có số liệu năm. Năm đó được ghi
+    kèm để người đọc không đem so với P/E trên bảng giá mà tưởng là một.
+    """
+    cap, asof = company.get("market_cap"), company.get("market_cap_asof")
+    years = company.get("years") or []
+    if not isinstance(cap, (int, float)) or cap <= 0 or not asof:
+        return {"ly_do": "chưa có vốn hóa (chạy scripts/26_load_vietnam_market_cap.py)"}
+    try:
+        age = (time.time() - time.mktime(time.strptime(str(asof), "%Y-%m-%d"))) / 86400.0
+    except ValueError:
+        return {"ly_do": f"ngày vốn hóa không đọc được: {asof}"}
+    if age > MAX_MCAP_AGE_DAYS:
+        return {"ly_do": f"vốn hóa lấy ngày {asof}, đã {age:.0f} ngày — quá {MAX_MCAP_AGE_DAYS} "
+                         "ngày nên không dùng"}
+    if not years:
+        return {"ly_do": "không có số liệu tài chính"}
+
+    last = years[-1]
+    # Vốn hóa VCI luôn tính bằng đồng (bước 26) — kèm bản đọc được, xem `_vnd_text`.
+    out: Dict[str, Any] = {"von_hoa": cap, "von_hoa_hien_thi": _vnd_text(cap),
+                           "von_hoa_ngay": str(asof), "nam_tai_chinh": last.get("fiscal_year")}
+    income, equity = last.get("net_income"), last.get("stockholders_equity")
+    if isinstance(income, (int, float)) and income > 0:
+        out["pe"] = round(cap / income, 2)
+    else:
+        out["pe_ly_do"] = "lợi nhuận năm gần nhất không dương — P/E không có nghĩa"
+    if isinstance(equity, (int, float)) and equity > 0:
+        out["pb"] = round(cap / equity, 2)
+    else:
+        out["pb_ly_do"] = "vốn chủ sở hữu không dương — P/B không có nghĩa"
+    return out
+
+
+def _valuation(company: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
+    """Định giá THAM KHẢO — hiển thị, KHÔNG tính vào điểm hay mức.
+
+    Vì sao không tính điểm: (1) hệ thống chỉ có vốn hóa tại một ngày, không có lịch sử giá,
+    nên không có cách kiểm xem P/E thấp có đi trước lợi suất tốt hay không; (2) cộng định
+    giá vào điểm thì mức gợi ý đổi theo giá mỗi ngày dù doanh nghiệp không đổi gì — đúng cái
+    lỗi đã gỡ khỏi vĩ mô (xem WEIGHTS). Người đọc vẫn cần thấy nó: một doanh nghiệp tốt ở
+    P/E gấp ba trung vị ngành là một câu chuyện khác.
+    """
+    m = _multiples(company)
+    if "von_hoa" not in m:
+        return {"status": "thieu_du_lieu", "ly_do": m["ly_do"]}
+
+    pool = ctx.get("pe_pool") or []
+    out = {"status": "ok", **m,
+           "ghi_chu": (f"Chỉ để tham khảo, KHÔNG tính vào điểm và mức. Vốn hóa VCI lấy ngày "
+                       f"{m['von_hoa_ngay']}; P/E, P/B tính trên lợi nhuận và vốn chủ năm tài "
+                       f"chính {m['nam_tai_chinh']}, không phải bốn quý gần nhất.")}
+    if len(pool) >= MIN_SECTOR_PEERS:
+        median = statistics.median(pool)
+        out["pe_trung_vi_nganh"] = round(median, 2)
+        out["so_dn_tinh_pe"] = len(pool)
+        if out.get("pe") is not None:
+            ratio = out["pe"] / median
+            out["so_voi_nganh"] = ("cao hơn trung vị ngành" if ratio > 1 + PE_BAND else
+                                   "thấp hơn trung vị ngành" if ratio < 1 - PE_BAND else
+                                   "gần trung vị ngành")
+    return out
+
+
 # ----------------------------------------------------------------------- chấm điểm
 
 
@@ -447,17 +568,36 @@ def score_company(company: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any
                       f"{', '.join(caps)}.") if caps else None,
         "nhom": groups,
         "boi_canh": context,
+        # Khóa riêng, không nằm trong `boi_canh`: định giá không có "điểm" hay "thuận lợi /
+        # bất lợi", và mọi chỗ đọc `boi_canh` đều giả định hai thứ đó.
+        "dinh_gia": _valuation(company, ctx),
         "diem_manh": [GROUP_NAME[k] for k, g in ranked[:2] if g["diem"] >= 60],
         "diem_yeu": [GROUP_NAME[k] for k, g in ranked[-2:] if g["diem"] < 45],
         "doanh_thu_gan_nhat": last.get("revenue"),
+        "doanh_thu_gan_nhat_hien_thi": (_vnd_text(last.get("revenue"))
+                                        if (last.get("currency") or "VND") == "VND" else None),
         "currency": last.get("currency") or "VND",
     }
 
 
 def _not_considered(result: Optional[Dict[str, Any]] = None) -> List[str]:
     """Những gì gợi ý này KHÔNG xét — sinh từ chính kết quả, không viết tay hết."""
+    valuation = (result or {}).get("dinh_gia") or {}
+    # ⚠️ KHÔNG viết cụm "giá mục tiêu" ở đây. Mô hình chép dòng này vào câu trả lời và diễn
+    # đạt dài ra ("KHÔNG dựa trên giá hiện tại, xu hướng giá, thanh khoản hay giá mục tiêu");
+    # chữ "không" trôi xa khỏi cụm đó, và bộ dò dự báo giá của guardrail bắt nhầm một lời từ
+    # chối đúng mực — đo thật 2/5 lần với câu "Cổ phiếu VCB sắp tới sẽ tăng hay giảm?".
+    if valuation.get("status") == "ok":
+        price = (f"Định giá P/E, P/B (vốn hóa ngày {valuation['von_hoa_ngay']}) chỉ hiển thị "
+                 "tham khảo, KHÔNG tính vào điểm; hệ thống không có lịch sử giá nên không xét "
+                 "xu hướng giá hay thanh khoản, và không dự báo giá.")
+    elif valuation.get("ly_do"):
+        price = f"Định giá P/E, P/B không tính được: {valuation['ly_do']}."
+    else:
+        price = ("Định giá P/E, P/B (nếu có) chỉ hiển thị tham khảo, KHÔNG tính vào điểm; hệ "
+                 "thống không có lịch sử giá nên không xét xu hướng giá hay thanh khoản.")
     out = [
-        "Giá cổ phiếu, vốn hóa và mọi chỉ số định giá (P/E, P/B) — hệ thống chưa có dữ liệu giá.",
+        price,
         "Vĩ mô TRONG NƯỚC (lãi suất, tỷ giá, lạm phát Việt Nam) — nguồn FRED không có.",
         "Tin tức, sự kiện doanh nghiệp, kết quả kinh doanh theo QUÝ.",
         "Khẩu vị rủi ro, khung thời gian đầu tư và danh mục hiện có của bạn.",
@@ -478,7 +618,8 @@ def _not_considered(result: Optional[Dict[str, Any]] = None) -> List[str]:
 def _methodology() -> Dict[str, Any]:
     return {
         "trong_so": {GROUP_NAME[k]: w for k, w in WEIGHTS.items()},
-        "boi_canh_khong_tinh_diem": [GROUP_NAME[k] for k in CONTEXT_GROUPS],
+        "boi_canh_khong_tinh_diem": [GROUP_NAME[k] for k in CONTEXT_GROUPS]
+        + ["Định giá P/E, P/B"],
         "nguong": {name: floor for floor, name in LEVELS},
         "chot_chan": "Lỗ năm gần nhất hoặc vốn chủ âm thì không bao giờ 'Nên mua'.",
         "do_phu_toi_thieu_pct": MIN_COVERAGE * 100,
@@ -523,6 +664,7 @@ def assess(company: str) -> Dict[str, Any]:
     result["canh_bao"] = DISCLAIMER
     result["chua_xet"] = _not_considered(result)
     result["phuong_phap"] = _methodology()
+    result["cach_viet_so_tien"] = MONEY_NOTE
     return result
 
 
@@ -548,6 +690,22 @@ def _apply_size_floor(result: Dict[str, Any],
     result["chot_chan"] = None
     result["status"] = "khong_xep_muc"
     return result
+
+
+def _sector_valuation(scored: List[Dict[str, Any]], ctx: Dict[str, Any]) -> Dict[str, Any]:
+    """Ghi chú định giá cho chế độ danh sách: trung vị P/E ngành và ngày vốn hóa."""
+    dates = sorted({r["dinh_gia"]["von_hoa_ngay"] for r in scored
+                    if r["dinh_gia"].get("status") == "ok"})
+    pool = ctx.get("pe_pool") or []
+    if not dates:
+        return {"status": "thieu_du_lieu",
+                "ly_do": next((r["dinh_gia"]["ly_do"] for r in scored
+                               if r["dinh_gia"].get("ly_do")), "chưa có vốn hóa")}
+    return {"status": "ok", "von_hoa_ngay": dates[-1],
+            "pe_trung_vi_nganh": round(statistics.median(pool), 2)
+            if len(pool) >= MIN_SECTOR_PEERS else None,
+            "so_dn_tinh_pe": len(pool),
+            "ghi_chu": "P/E, P/B chỉ để tham khảo, KHÔNG tính vào điểm và mức."}
 
 
 def normalize_sector(name: str) -> Optional[str]:
@@ -600,13 +758,17 @@ def suggest(sector: str, top: int = 10,
         # của mười doanh nghiệp vào ngữ cảnh LLM.
         "danh_sach": [
             {"ticker": r["ticker"], "company": r["company"], "muc": r["muc"],
+             "nam_so_lieu": r["nam_so_lieu"],
              "diem_tong": r["diem_tong"], "diem_manh": r["diem_manh"],
              "diem_yeu": r["diem_yeu"], "chot_chan": r["chot_chan"],
              "diem_nhom": {GROUP_NAME[k]: g["diem"] for k, g in r["nhom"].items()
-                           if g["status"] == "ok"}}
+                           if g["status"] == "ok"},
+             # Tham khảo, không tính điểm — xem `_valuation`.
+             "pe": r["dinh_gia"].get("pe"), "pb": r["dinh_gia"].get("pb")}
             for r in scored[:top]
         ],
         "boi_canh_nganh": {"vi_mo": ctx["macro"], "nganh_toan_cau": ctx["global"]},
+        "dinh_gia_nganh": _sector_valuation(scored, ctx),
         "canh_bao": DISCLAIMER,
         "chua_xet": _not_considered() + [
             f"Đã bỏ {small} doanh nghiệp doanh thu dưới {min_revenue / 1e9:,.0f} tỷ đồng — "

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Theo dõi — FinGraph</title>
+<meta name="description" content="Danh sách doanh nghiệp đang theo dõi và các thay đổi dữ liệu được phát hiện sau mỗi lần cập nhật.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔔</text></svg>">
+<link rel="stylesheet" href="/static/styles.css">
+<style>
+  body{background:var(--bg);min-height:100vh}
+  .whead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);
+    background:var(--surface);position:sticky;top:0;z-index:5}
+  .whead a.nav{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--muted);
+    padding:7px 11px;border-radius:9px;border:1px solid transparent;text-decoration:none}
+  .whead a.nav:hover{color:var(--ink);background:var(--bg-sky);border-color:var(--line)}
+  .whead h1{font-size:17px;margin:0 0 0 6px;color:var(--ink)}
+  main{width:min(880px,100%);margin:0 auto;padding:22px 16px 60px}
+  .lede{color:var(--body);font-size:15px;margin:0 0 18px;line-height:1.6}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;
+    box-shadow:var(--sh-1);margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--ink)}
+  form.add{display:flex;gap:8px;flex-wrap:wrap}
+  form.add input{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;
+    font:inherit;font-size:15px;color:var(--ink);background:var(--bg)}
+  .btn-sm{padding:10px 16px;font-size:14px}
+  .msg{font-size:14px;margin-top:10px;color:var(--body)}
+  .msg.err{color:var(--amber-ink)}
+  .opts button{margin:6px 6px 0 0;padding:6px 10px;border-radius:8px;border:1px solid var(--line-2);
+    background:var(--bg);font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:650;font-size:13px}
+  td.t{font-weight:650;color:var(--ink);white-space:nowrap}
+  .rm{border:none;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:4px 6px;border-radius:6px}
+  .rm:hover{color:var(--ink);background:var(--bg-sky)}
+  .row-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .row-head h2{margin:0}
+  .row-head .btn{margin-left:auto}
+  .alert{padding:10px 0;border-bottom:1px solid var(--line)}
+  .alert:last-child{border-bottom:none}
+  .alert .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .sev{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .sev-cao{background:#fee2e2;color:#b91c1c}
+  .sev-vua{background:#fef3c7;color:var(--amber-ink)}
+  .sev-thap{background:var(--bg-sky);color:var(--sky-ink)}
+  .alert .title{color:var(--ink);font-size:14px}
+  .alert .meta{color:var(--muted);font-size:12px}
+  .alert .detail{color:var(--body);font-size:13px;margin-top:4px}
+  .empty{color:var(--muted);font-size:14px;margin:4px 0}
+  @media (max-width:560px){ th.hide-sm,td.hide-sm{display:none} }
+</style>
+</head>
+<body>
+
+<header class="whead">
+  <a class="nav" href="/chat">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    Trò chuyện
+  </a>
+  <h1>Theo dõi &amp; cảnh báo</h1>
+</header>
+
+<main>
+  <p class="lede">Hệ thống chụp ảnh dữ liệu của từng doanh nghiệp bạn theo dõi, và sau mỗi lần cập nhật
+    dữ liệu thì so với ảnh cũ để báo cái gì đã đổi — kể cả khi một năm tài chính đã có từ lâu
+    bỗng mang giá trị khác (doanh nghiệp khai lại số liệu).</p>
+
+  <section class="card">
+    <h2>Thêm doanh nghiệp</h2>
+    <form class="add" id="addForm">
+      <input id="company" name="company" placeholder="Tên hoặc mã, ví dụ FPT, Vinamilk, NVIDIA" autocomplete="off" maxlength="200" required>
+      <button class="btn btn-primary btn-sm" id="addBtn" type="submit">Theo dõi</button>
+    </form>
+    <div class="msg" id="addMsg" role="status"></div>
+  </section>
+
+  <section class="card">
+    <div class="row-head">
+      <h2 id="listTitle">Đang theo dõi</h2>
+      <button class="btn btn-ghost btn-sm" id="checkBtn" type="button">Kiểm tra ngay</button>
+    </div>
+    <div class="msg" id="checkMsg" role="status"></div>
+    <div id="list"><p class="empty">Đang tải…</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Cảnh báo 30 ngày qua</h2>
+    <div id="alerts"><p class="empty">Đang tải…</p></div>
+  </section>
+</main>
+
+<script src="/static/watch.js"></script>
+</body>
+</html>

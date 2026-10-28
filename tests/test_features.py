@@ -576,6 +576,297 @@ def group_7() -> None:
     check("ngành không hiểu được thì liệt kê ngành có sẵn thay vì đoán",
           bad.get("status") == "khong_ro_nganh" and bool(bad.get("cac_nganh")))
 
+    # --- Định giá tham khảo trên dữ liệu thật (cần đã chạy bước 26) ---
+    v = one.get("dinh_gia") or {}
+    if v.get("status") != "ok":
+        print(f"  BỎ QUA phần định giá — {v.get('ly_do', 'chưa có vốn hóa')}")
+        return
+    from src.agent.tools import graph
+    row = graph().run(
+        """MATCH (c:Company {ticker: 'FPT.VN'})-[:HAS_FINANCIALS]->(f:FinancialYear)
+           RETURN c.market_cap AS cap, f.fiscal_year AS fy, f.net_income AS ni,
+                  f.stockholders_equity AS eq ORDER BY f.fiscal_year DESC LIMIT 1""")[0]
+    check("chạy thật: P/E của FPT = vốn hóa / lợi nhuận năm gần nhất trong đồ thị",
+          abs(v["pe"] - row["cap"] / row["ni"]) < 0.01 and v["nam_tai_chinh"] == row["fy"],
+          f"{v['pe']} vs {row['cap'] / row['ni']:.2f}")
+    check("chạy thật: P/B của FPT = vốn hóa / vốn chủ năm gần nhất",
+          abs(v["pb"] - row["cap"] / row["eq"]) < 0.01)
+    check("chạy thật: năm của P/E trùng năm số liệu của phần chấm điểm",
+          v["nam_tai_chinh"] == one.get("nam_so_lieu"))
+    check("chạy thật: kết quả ghi ngày vốn hóa và nói rõ không tính điểm",
+          bool(v.get("von_hoa_ngay")) and "KHÔNG tính vào điểm" in v.get("ghi_chu", ""))
+    check("chạy thật: P/E trong danh sách ngành trùng P/E khi hỏi riêng",
+          bool(in_list) and in_list[0].get("pe") == v["pe"],
+          f"{in_list[0].get('pe') if in_list else '-'} vs {v['pe']}")
+    check("chạy thật: danh sách ngành có ngày vốn hóa và trung vị P/E",
+          (many.get("dinh_gia_nganh") or {}).get("status") == "ok"
+          and many["dinh_gia_nganh"].get("pe_trung_vi_nganh") is not None)
+    check("chạy thật: phần CHƯA xét nói định giá chỉ để tham khảo",
+          "KHÔNG tính vào điểm" in one["chua_xet"][0], one["chua_xet"][0][:120])
+    import json as _json
+    check("chạy thật: toàn bộ kết quả gợi ý không chứa cụm 'giá mục tiêu'",
+          "giá mục tiêu" not in _json.dumps([one, many], ensure_ascii=False).lower())
+
+
+# ======================================================================================
+# NHÓM 8 — Định giá tham khảo và kỳ số liệu (hàm thuần, không cần dịch vụ)
+# ======================================================================================
+
+def group_8() -> None:
+    import datetime as dt
+    import importlib.util
+    from src.agent import advisor
+
+    print("\n" + "=" * 78)
+    print("NHÓM 8 — Định giá tham khảo (P/E, P/B): hiển thị, KHÔNG tính điểm")
+    print("=" * 78)
+
+    today = dt.date.today().isoformat()
+    old = (dt.date.today() - dt.timedelta(days=advisor.MAX_MCAP_AGE_DAYS + 3)).isoformat()
+    strong = [_year(2021 + i, 1000.0 * 1.2 ** i, 150.0 * 1.25 ** i, eq=800.0 + 100 * i,
+                    ocf=200.0 * 1.25 ** i) for i in range(5)]
+    last = strong[-1]
+
+    def priced(cap, asof=today, years=strong, ticker="TEST.VN"):
+        c = _fake_company(years, ticker=ticker)
+        c.update({"market_cap": cap, "market_cap_asof": asof})
+        return c
+
+    m = advisor._multiples(priced(last["net_income"] * 12.0))
+    check("P/E = vốn hóa / lợi nhuận năm gần nhất", m.get("pe") == 12.0, str(m))
+    check("P/B = vốn hóa / vốn chủ năm gần nhất",
+          m.get("pb") == round(last["net_income"] * 12.0 / last["stockholders_equity"], 2))
+    check("ghi kèm năm tài chính của mẫu số", m.get("nam_tai_chinh") == last["fiscal_year"])
+
+    check("không có vốn hóa thì nói thiếu, không ra P/E",
+          "pe" not in advisor._multiples(_fake_company(strong))
+          and "ly_do" in advisor._multiples(_fake_company(strong)))
+    for bad in (0, -5.0, None, "1000"):
+        check(f"vốn hóa {bad!r} là KHÔNG BIẾT, không phải bằng 0",
+              "pe" not in advisor._multiples(priced(bad)))
+    stale = advisor._multiples(priced(1e6, asof=old))
+    check(f"vốn hóa quá {advisor.MAX_MCAP_AGE_DAYS} ngày tuổi thì không tính P/E",
+          "pe" not in stale and "ngày" in stale.get("ly_do", ""), str(stale))
+    check("ngày vốn hóa hỏng thì nói rõ, không ném lỗi",
+          "ly_do" in advisor._multiples(priced(1e6, asof="26/10/2026")))
+
+    losing = strong[:-1] + [_year(2025, 2100.0, -50.0, eq=1200.0)]
+    m = advisor._multiples(priced(1e6, years=losing))
+    check("đang lỗ thì KHÔNG có P/E (P/E âm vô nghĩa), vẫn có P/B",
+          "pe" not in m and m.get("pe_ly_do") and m.get("pb") is not None, str(m))
+    neg_eq = strong[:-1] + [_year(2025, 2100.0, 50.0, eq=-10.0)]
+    m = advisor._multiples(priced(1e6, years=neg_eq))
+    check("vốn chủ âm thì KHÔNG có P/B", "pb" not in m and m.get("pb_ly_do"), str(m))
+
+    ctx = _ctx()
+    ctx["pe_pool"] = [8.0, 9.0, 10.0, 11.0, 12.0]          # trung vị 10
+    for pe, want in ((13.0, "cao hơn trung vị ngành"), (7.0, "thấp hơn trung vị ngành"),
+                     (11.0, "gần trung vị ngành"), (8.5, "gần trung vị ngành")):
+        v = advisor._valuation(priced(last["net_income"] * pe), ctx)
+        check(f"P/E {pe:g} so với trung vị 10 → '{want}'", v.get("so_voi_nganh") == want,
+              str(v.get("so_voi_nganh")))
+    check("không dùng chữ 'rẻ / đắt' — đó là nhận định, không phải dữ kiện",
+          all(w not in str(advisor._valuation(priced(last["net_income"] * pe), ctx))
+              for pe in (3.0, 30.0) for w in ("rẻ", "đắt")))
+    thin = _ctx()
+    thin["pe_pool"] = [8.0, 9.0, 10.0]
+    v = advisor._valuation(priced(last["net_income"] * 12.0), thin)
+    check(f"dưới {advisor.MIN_SECTOR_PEERS} DN có P/E thì không so trung vị",
+          v["status"] == "ok" and "pe_trung_vi_nganh" not in v and "so_voi_nganh" not in v)
+    v = advisor._valuation(priced(last["net_income"] * 12.0), _ctx())
+    check("ctx kiểu cũ (không có pe_pool) vẫn chạy", v["status"] == "ok" and v["pe"] == 12.0)
+
+    # ⚠️ Tính chất quan trọng nhất: định giá KHÔNG BAO GIỜ đổi điểm hay mức.
+    base = advisor.score_company(_fake_company(strong), ctx)
+    for cap in (1.0, last["net_income"] * 5, last["net_income"] * 500):
+        r = advisor.score_company(priced(cap), ctx)
+        check(f"vốn hóa {cap:,.0f}: điểm, mức, điểm từng nhóm KHÔNG đổi",
+              r["diem_tong"] == base["diem_tong"] and r["muc"] == base["muc"]
+              and r["nhom"] == base["nhom"] and r["boi_canh"] == base["boi_canh"])
+    check("định giá nằm ở khóa riêng, không lẫn vào `boi_canh` hay `nhom`",
+          "dinh_gia" not in base["boi_canh"] and "dinh_gia" not in base["nhom"]
+          and "dinh_gia" in base)
+
+    this_year = dt.date.today().year
+    fresh = [_year(this_year - 2 + i, 1000.0, 100.0) for i in range(2)]
+    ancient = [_year(2010 + i, 1000.0, 100.0) for i in range(2)]
+    companies = {f"F{i}": priced(1000.0 * (i + 5), years=fresh, ticker=f"F{i}") for i in range(5)}
+    companies["OLD"] = priced(1e9, years=ancient, ticker="OLD")
+    companies["LOSS"] = priced(1e9, years=[_year(this_year - 1, 1000.0, -5.0)], ticker="LOSS")
+    # build_context gọi FRED/Neo4j cho vĩ mô và ngành Mỹ — chỉ thử phần trung vị P/E.
+    real_macro, real_global = advisor.macro.sector_score, advisor.global_industry.score
+    advisor.macro.sector_score = lambda s: {"status": "ok", "diem": 50.0}
+    advisor.global_industry.score = lambda s: {"status": "ok", "diem": 50.0}
+    try:
+        pool = advisor.build_context("Technology", companies)["pe_pool"]
+    finally:
+        advisor.macro.sector_score, advisor.global_industry.score = real_macro, real_global
+    check("trung vị P/E ngành bỏ DN số liệu quá cũ và DN đang lỗ",
+          sorted(pool) == [50.0, 60.0, 70.0, 80.0, 90.0], str(pool))
+
+    check("câu cảnh báo nói rõ điểm CHƯA được kiểm chứng",
+          "CHƯA được kiểm chứng" in advisor.DISCLAIMER)
+    check("câu cảnh báo nói định giá chỉ là tham khảo, mức không dựa trên giá",
+          "P/E, P/B" in advisor.DISCLAIMER and "KHÔNG dựa trên giá" in advisor.DISCLAIMER)
+    ok = advisor._not_considered({"dinh_gia": {"status": "ok", "von_hoa_ngay": today}})
+    miss = advisor._not_considered({"dinh_gia": {"status": "thieu_du_lieu", "ly_do": "chưa có vốn hóa"}})
+    check("phần CHƯA xét: có định giá thì nêu ngày và 'không tính điểm'",
+          today in ok[0] and "KHÔNG tính vào điểm" in ok[0])
+    check("phần CHƯA xét: thiếu định giá thì nêu lý do", "chưa có vốn hóa" in miss[0])
+    check("phần CHƯA xét ở chế độ danh sách vẫn nói định giá không tính điểm",
+          "KHÔNG tính vào điểm" in advisor._not_considered()[0])
+    # Mô hình chép dòng này vào câu trả lời; cụm "giá mục tiêu" khiến bộ dò dự báo giá của
+    # guardrail bắt nhầm một lời từ chối đúng (đo thật 2/5 lần). Không được quay lại.
+    check("kết quả công cụ không chứa cụm 'giá mục tiêu' (bộ dò dự báo giá sẽ bắt nhầm)",
+          all("giá mục tiêu" not in line.lower() for line in ok + miss + advisor._not_considered()))
+
+    # --- Bước 26: chỉ ghi vốn hóa là số dương ---
+    spec = importlib.util.spec_from_file_location(
+        "load_cap", ROOT / "scripts" / "26_load_vietnam_market_cap.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows = mod.market_cap_rows([{"symbol": "FPT", "market_cap": 1.5e14},
+                                {"symbol": "ZERO", "market_cap": 0},
+                                {"symbol": "NEG", "market_cap": -1.0},
+                                {"symbol": "NONE", "market_cap": None},
+                                {"symbol": "STR", "market_cap": "1e14"},
+                                {"symbol": "BOOL", "market_cap": True}], "2026-10-26")
+    check("bước 26: chỉ mã có vốn hóa dương được ghi, mã gắn đuôi .VN",
+          rows == [{"ticker": "FPT.VN", "market_cap": 1.5e14, "asof": "2026-10-26"}], str(rows))
+
+    spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts" / "18_refresh.py")
+    refresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(refresh)
+    step = refresh.STEP_BY_NAME.get("vn_market_cap", {})
+    check("lịch cập nhật lấy vốn hóa mỗi ngày (P/E không dùng vốn hóa quá 7 ngày)",
+          step.get("every_days") == 1
+          and (ROOT / step["cmds"][0][0]).exists() and "--apply" in step["cmds"][0])
+    check("các bước cập nhật cũ giữ nguyên",
+          [s["name"] for s in refresh.STEPS if s["name"] != "vn_market_cap"]
+          == ["vn_metrics", "vn_shareholders", "vn_profiles", "vn_reports", "sec_filings",
+              "us_sectors"])
+
+    # --- Số tiền VND kèm bản đọc được; số gốc giữ nguyên ---
+    check("bản đọc được của số VND", advisor._vnd_text(107486475936000.0) == "107.486,48 tỷ đồng"
+          and advisor._vnd_text(-52600000000.0) == "-52,60 tỷ đồng"
+          and advisor._vnd_text(None) is None and advisor._vnd_text("x") is None)
+    loss = strong[:-1] + [_year(2025, 2100e9, -50e9, eq=1200e9, ta=2400e9)]
+    r = advisor.score_company(priced(1e12, years=loss), ctx)
+    item = next(i for i in r["nhom"]["tang_truong"]["chi_tieu"] if "năm gần nhất" in i["ten"])
+    check("chỉ tiêu mang số tiền (lỗ năm gần nhất) có bản đọc được, số gốc giữ nguyên",
+          item["gia_tri"] == -50e9 and item.get("hien_thi") == "-50,00 tỷ đồng")
+    check("doanh thu gần nhất: số gốc giữ nguyên, kèm bản đọc được",
+          r["doanh_thu_gan_nhat"] == 2100e9 and r["doanh_thu_gan_nhat_hien_thi"] == "2.100,00 tỷ đồng")
+    check("vốn hóa: số gốc giữ nguyên, kèm bản đọc được",
+          r["dinh_gia"]["von_hoa"] == 1e12 and r["dinh_gia"]["von_hoa_hien_thi"] == "1.000,00 tỷ đồng")
+    usd = [dict(y, currency="USD") for y in strong]
+    check("số không phải VND thì không gắn 'tỷ đồng'",
+          advisor.score_company(_fake_company(usd), ctx)["doanh_thu_gan_nhat_hien_thi"] is None)
+    ratio_items = [i for g in r["nhom"].values() for i in g.get("chi_tieu", [])
+                   if "hien_thi" in i and "năm gần nhất" not in i["ten"]]
+    check("chỉ tiêu tỷ lệ (ROE, CAGR…) KHÔNG có bản đọc tiền", not ratio_items, str(ratio_items))
+    # Lớp đối chiếu số so với SỐ GỐC — bản đọc được phải khớp nó.
+    from src.agent.verify import check_answer
+    obs = [{"tool": "investment_suggestion", "args": {"company": "TEST"}, "result": r}]
+    ok = check_answer(f"Vốn hóa {r['dinh_gia']['von_hoa_hien_thi']}, doanh thu "
+                      f"{r['doanh_thu_gan_nhat_hien_thi']}.", obs, "")
+    check("chép bản đọc được vào câu trả lời: lớp đối chiếu số xác nhận có nguồn", ok["ok"],
+          str(ok.get("unverified")))
+
+
+# ======================================================================================
+# NHÓM 9 — Số liệu XBRL khai sai bậc (×1.000) giữa hai mã (hàm thuần + dữ liệu thật)
+# ======================================================================================
+
+def _xbrl(tags: dict) -> dict:
+    """Dựng companyfacts tối giản: {mã: {năm: (giá trị, accn)}}, hồ sơ 10-K cả năm."""
+    def rec(fy, val, accn, flow=True):
+        r = {"end": f"{fy}-12-31", "val": val, "fy": fy, "fp": "FY", "form": "10-K",
+             "accn": accn, "filed": f"{fy + 1}-03-01"}
+        if flow:
+            r["start"] = f"{fy}-01-01"
+        return r
+    gaap = {}
+    for tag, by_year in tags.items():
+        flow = tag != "Assets"
+        gaap[tag] = {"units": {"USD": [rec(fy, v, f"000-{fy}", flow) for fy, v in by_year.items()]}}
+    return {"entityName": "Thử", "facts": {"us-gaap": gaap}}
+
+
+def group_9() -> None:
+    from src.ingest import xbrl
+
+    print("\n" + "=" * 78)
+    print("NHÓM 9 — XBRL: hai mã của cùng một con số lệch đúng 1.000 lần")
+    print("=" * 78)
+
+    def values(data, metric):
+        return {f.fiscal_year: f.value for f in xbrl.extract_facts_from_data(data, "T")
+                if f.metric == metric}
+
+    assets = {2023: 128e6, 2024: 73e6, 2025: 78e6}
+    tigo = _xbrl({"RevenueFromContractWithCustomerExcludingAssessedTax":
+                  {2024: 54014e6, 2025: 103536e6},
+                  "Revenues": {2024: 54014e3, 2025: 103536e3}, "Assets": assets})
+    check("Tigo: mã ưu tiên khai thừa 1.000 lần → chọn mã cùng cỡ tổng tài sản",
+          values(tigo, "revenue") == {2024: 54014e3, 2025: 103536e3}, str(values(tigo, "revenue")))
+    under = _xbrl({"Revenues": {2024: 29403.0}, "SalesRevenueNet": {2024: 29403004.0},
+                   "Assets": {2023: 25e6, 2024: 26e6}})
+    check("khai THIẾU ba số 0 ở mã ưu tiên → chọn số đầy đủ",
+          values(under, "revenue") == {2024: 29403004.0})
+    bad_anchor = _xbrl({"NetIncomeLoss": {2022: -183000.0}, "ProfitLoss": {2022: -183.0},
+                        "Assets": {2021: 70000.0, 2022: 25.0, 2023: 137000.0}})
+    check("FCCC: chính tổng tài sản năm đó sai bậc → KHÔNG sửa (không đoán theo mốc sai)",
+          values(bad_anchor, "net_income") == {2022: -183000.0})
+    lone = _xbrl({"RevenueFromContractWithCustomerExcludingAssessedTax": {2025: 103536e6},
+                  "Revenues": {2025: 103536e3}, "Assets": {2025: 78e6}})
+    check("chỉ có MỘT năm tổng tài sản (không kiểm được mốc) → không sửa",
+          values(lone, "revenue") == {2025: 103536e6})
+    # Giá trị ngược dấu lại GẦN tổng tài sản hơn — chỉ chốt "cùng dấu" mới chặn được.
+    flip = _xbrl({"NetIncomeLoss": {2022: -16281.0}, "ProfitLoss": {2022: 16281000.0},
+                  "Assets": {2021: 12e6, 2022: 12.5e6, 2023: 8e6}})
+    check("AppTech: mã thay thế NGƯỢC DẤU → không bao giờ lật lỗ thành lãi",
+          values(flip, "net_income") == {2022: -16281.0}, str(values(flip, "net_income")))
+    double = _xbrl({"RevenueFromContractWithCustomerExcludingAssessedTax": {2024: 200e6},
+                    "Revenues": {2024: 100e6}, "Assets": {2023: 90e6, 2024: 95e6}})
+    check("hai mã lệch 2 lần (không phải 1.000) → giữ mã ưu tiên như cũ",
+          values(double, "revenue") == {2024: 200e6})
+    switch = _xbrl({"RevenueFromContractWithCustomerExcludingAssessedTax": {2021: 26e9, 2022: 27e9},
+                    "Revenues": {2023: 61e9, 2024: 130e9},
+                    "Assets": {2021: 44e9, 2022: 41e9, 2023: 65e9, 2024: 111e9}})
+    check("đổi mã giữa chừng (NVIDIA) không có xung đột → giữ nguyên như cũ",
+          values(switch, "revenue") == {2021: 26e9, 2022: 27e9, 2023: 61e9, 2024: 130e9})
+    eps = _xbrl({"EarningsPerShareDiluted": {2024: 2.94}, "Assets": {2023: 1e9, 2024: 1e9}})
+    eps["facts"]["us-gaap"]["EarningsPerShareDiluted"]["units"] = {
+        "USD/shares": eps["facts"]["us-gaap"]["EarningsPerShareDiluted"]["units"]["USD"]}
+    check("EPS không bị đụng", values(eps, "eps_diluted") == {2024: 2.94})
+
+    # Dữ liệu thật: tệp của Tigo trong companyfacts.zip, và giá trị đã ghi trong đồ thị.
+    import json as _json
+    import zipfile
+    zpath = ROOT / "data" / "raw" / "companyfacts.zip"
+    if zpath.exists():
+        with zipfile.ZipFile(zpath) as z:
+            real = _json.loads(z.read("CIK0001855447.json"))
+        rev = values(real, "revenue")
+        check("dữ liệu thật Tigo: doanh thu FY2025 = 103,54 triệu USD (không phải tỷ)",
+              rev.get(2025) == 103536000.0, str(rev.get(2025)))
+    try:
+        from src.agent.tools import graph
+        rows = {r["k"]: r["v"] for r in graph().run(
+            "MATCH (f:FinancialYear) WHERE f.key IN ['TYGO|2025','INVE|2022','JAGX|2021','SND|2016'] "
+            "RETURN f.key AS k, coalesce(f.revenue, 0) + 0 AS v, f.net_income AS ni")}
+        ni = {r["k"]: r["ni"] for r in graph().run(
+            "MATCH (f:FinancialYear) WHERE f.key IN ['INVE|2022','JAGX|2021'] "
+            "RETURN f.key AS k, f.net_income AS ni")}
+    except Exception as exc:  # noqa: BLE001
+        print(f"  BỎ QUA phần đồ thị — {str(exc)[:80]}")
+        return
+    check("đồ thị: TYGO 2025 doanh thu 103,54 triệu, SND 2016 doanh thu 59,23 triệu",
+          rows.get("TYGO|2025") == 103536000.0 and rows.get("SND|2016") == 59231000.0, str(rows))
+    check("đồ thị: lợi nhuận INVE 2022 = −392 nghìn, JAGX 2021 = −52,6 triệu",
+          ni.get("INVE|2022") == -392000.0 and ni.get("JAGX|2021") == -52600000.0, str(ni))
+
 
 def main() -> int:
     group_1()
@@ -585,6 +876,8 @@ def main() -> int:
     group_5()
     group_6()
     group_7()
+    group_8()
+    group_9()
 
     print("\n" + "=" * 78)
     if failures:
