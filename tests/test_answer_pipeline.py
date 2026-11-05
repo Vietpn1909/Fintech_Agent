@@ -1097,11 +1097,153 @@ def group_advice_routing() -> None:
           and st2["trace"][-1]["advice_call_added"] is False)
 
 
+# ---------------------------------------------------------------- số có thể sai từ phía dữ liệu
+
+def group_data_quality() -> None:
+    print("NHÓM 15 — cảnh báo ngay cạnh con số có khả năng sai từ phía dữ liệu")
+    from src.agent import data_quality as dq
+    from src.agent import graph_agent as ga
+    from src.agent.verify import Fact
+
+    def yr(**kw):
+        return dict(kw)
+
+    # --- Nhận diện ---
+    mixed = {y: yr(total_assets=50e6 + y * 1000, total_liabilities=20e6, revenue=70e6, net_income=9e6)
+             for y in range(2019, 2024)}
+    mixed[2021]["net_income"] = 7608.0
+    check("số lẻ giữa các chỉ tiêu tròn nghìn cùng năm → đáng ngờ",
+          dq.suspect_values(mixed) == [(2021, "net_income", 7608.0)], str(dq.suspect_values(mixed)))
+    between = {2021: yr(total_assets=70000.0), 2022: yr(total_assets=25.0),
+               2023: yr(total_assets=60000.0), 2024: yr(total_assets=53000.0)}
+    check("năm kẹp giữa nhỏ hơn cả trước lẫn sau cỡ 1.000 lần → đáng ngờ",
+          dq.suspect_values(between) == [(2022, "total_assets", 25.0)])
+    # Luật cố ý thiên về chính xác: lệch ngoài dải thì bỏ sót, không gắn bừa.
+    wide = {2021: yr(total_assets=70000.0), 2022: yr(total_assets=25.0),
+            2023: yr(total_assets=137000.0), 2024: yr(total_assets=53000.0)}
+    check("số thật FCCC (năm sau lệch 3.800 lần, ngoài dải) → bỏ sót, không gắn",
+          dq.suspect_values(wide) == [])
+    small = {y: yr(total_assets=50e6, total_liabilities=20e6, revenue=70e6, net_income=9e6)
+             for y in range(2019, 2024)}
+    small[2021]["net_income"] = 16000.0
+    check("năm rất nhỏ nhưng số vẫn tròn nghìn (lãi thật gần bằng 0) → KHÔNG đáng ngờ",
+          dq.suspect_values(small) == [], str(dq.suspect_values(small)))
+    spac = {2020: yr(total_assets=147513.0, total_liabilities=122507.0, cash_and_equivalents=20011.0)}
+    for y in (2021, 2022, 2023):
+        spac[y] = yr(total_assets=120e6, total_liabilities=170e6, cash_and_equivalents=40e6)
+    check("SPAC: mọi chỉ tiêu năm đó đều lẻ và chỉ nhỏ ở đầu chuỗi → KHÔNG đáng ngờ",
+          dq.suspect_values(spac) == [], str(dq.suspect_values(spac)))
+    grow = {2016: yr(revenue=158333.0, total_assets=110234567.0, net_income=-81234567.0)}
+    for y in (2017, 2018, 2019, 2020):
+        grow[y] = yr(revenue=113e6, total_assets=300e6, net_income=-60e6)
+    check("công ty báo cáo tới từng đô-la năm đầu rồi mới làm tròn → KHÔNG đáng ngờ",
+          dq.suspect_values(grow) == [], str(dq.suspect_values(grow)))
+    high = {y: yr(total_assets=50123000.0 + y * 1000) for y in range(2019, 2024)}
+    high[2021]["total_assets"] = 67573000000.0
+    check("số tròn triệu giữa các năm chỉ tròn nghìn, lớn hơn cỡ 1.000 lần → đáng ngờ",
+          dq.suspect_values(high) == [(2021, "total_assets", 67573000000.0)])
+    millions = {y: yr(total_assets=50e6) for y in range(2019, 2024)}
+    millions[2021]["total_assets"] = 60e9
+    check("doanh nghiệp tròn triệu cả chuỗi (bước nhảy thật) → KHÔNG đáng ngờ",
+          dq.suspect_values(millions) == [])
+    exact = {y: yr(total_assets=33903509559.0 * (500 if y > 2020 else 1) + y) for y in range(2018, 2024)}
+    check("số đầy đủ tới từng đồng (VPBank Securities) → KHÔNG đáng ngờ", dq.suspect_values(exact) == [])
+    check("dưới ba năm thì không có gì để so", dq.suspect_values(
+        {2023: yr(revenue=5.0), 2024: yr(revenue=5e6)}) == [])
+
+    # --- Gắn ngay cạnh con số ---
+    apt = Fact(67573000000.0, 0, 2021, "total_assets", "APT")
+    obs = [{"tool": "lookup_financials", "result": {"ticker": "APT", "company": "Alpha Pro Tech",
+            "years": [{"fiscal_year": 2021, "total_assets": 67573000000.0},
+                      {"fiscal_year": 2022, "total_assets": 64803000.0}]}}]
+    w = f"({dq.WARNING})"
+    both = "Tổng tài sản của Alpha Pro Tech năm 2021 là 67,57 tỷ USD (67.573.000.000 USD), theo SEC."
+    out, n = dq.annotate(both, [apt], obs)
+    check("số viết hai dạng: đúng MỘT cảnh báo, sau dấu đóng ngoặc, chữ sau vẫn nguyên",
+          n == 1 and out == both.replace("USD), theo", f"USD) {w}, theo"), out)
+    one = "Tổng tài sản năm 2021 là **67,57 tỷ USD** theo SEC."
+    out, n = dq.annotate(one, [apt], obs)
+    check("số in đậm: cảnh báo sau dấu đóng, giữ khoảng trắng phía sau",
+          n == 1 and out == f"Tổng tài sản năm 2021 là **67,57 tỷ USD** {w} theo SEC.", out)
+    bare = "Tổng tài sản năm 2021 là 67.573.000.000 theo SEC."
+    out, n = dq.annotate(bare, [apt], obs)
+    check("số không kèm đơn vị: cảnh báo không dính vào chữ phía sau",
+          n == 1 and out == f"Tổng tài sản năm 2021 là 67.573.000.000 {w} theo SEC.", out)
+    two = "Tổng tài sản năm 2021 là 67,57 tỷ USD; năm 2022 là 64,80 triệu USD."
+    out, n = dq.annotate(two, [apt], obs)
+    check("nhiều năm: chỉ năm sai có cảnh báo, năm đúng không",
+          n == 1 and f"67,57 tỷ USD {w}; năm 2022 là 64,80 triệu USD." in out, out)
+    table = "| Năm | Tổng tài sản |\n|---|---|\n| 2021 | 67,57 tỷ USD |\n| 2022 | 64,80 triệu USD |"
+    out, n = dq.annotate(table, [apt], obs)
+    check("trong bảng: gắn đúng ô, không vỡ bảng",
+          n == 1 and f"| 2021 | 67,57 tỷ USD {w} |" in out and "| 2022 | 64,80 triệu USD |" in out, out)
+    other = "Doanh thu của Alpha Pro Tech năm 2023 là 67,57 tỷ USD."
+    check("cùng giá trị nhưng khác năm, khác chỉ tiêu → không gắn",
+          dq.annotate(other, [apt], obs) == (other, 0))
+    plain = "Tổng tài sản năm 2022 là 64,80 triệu USD."
+    check("không có số đáng ngờ → trả nguyên từng ký tự",
+          dq.annotate(plain, [apt], obs) == (plain, 0) and dq.annotate(plain, [], obs) == (plain, 0))
+    check("chữ cảnh báo không chứa chữ số (không làm lệch lớp đối chiếu số)",
+          not any(c.isdigit() for c in dq.WARNING))
+
+    # --- Trong khối trả lời ---
+    good = "Tổng tài sản năm 2021 là 67,57 tỷ USD."
+
+    def run(config=None, loader=None):
+        real_chat, real_load = ga.chat, dq._load_suspects
+        ga.chat = lambda messages, **kw: good
+        dq._load_suspects = loader or (lambda _o: [apt])
+        try:
+            state = {"question": "Tổng tài sản Alpha Pro Tech 2021?", "observations": obs, "trace": []}
+            if config:
+                state["config"] = config
+            return ga.node_answer(state)
+        finally:
+            ga.chat, dq._load_suspects = real_chat, real_load
+
+    out = run()
+    check("C4: câu trả lời cuối có cảnh báo, dấu vết ghi lại",
+          dq.WARNING in out["answer"] and out["trace"][-1]["data_warnings"] == 1)
+    check("số đáng ngờ vẫn KHỚP nguồn: không bị lớp đối chiếu báo nhầm", out["number_check"]["ok"])
+    out = run(config="C3")
+    check("C3 (đối chứng) → không gắn, giữ hành vi đã đo",
+          out["answer"] == good and out["trace"][-1]["data_warnings"] == 0)
+
+    def broken(_o):
+        raise RuntimeError("Neo4j hỏng giả")
+
+    out = run(loader=broken)
+    check("phần kiểm dữ liệu hỏng → trả nguyên câu trả lời, không sập",
+          out["answer"] == good and out["trace"][-1]["data_warnings"] == 0)
+
+    # --- Dữ liệu thật ---
+    try:
+        from src.agent import tools
+        tools.graph().driver.verify_connectivity()
+    except Exception as exc:  # noqa: BLE001
+        print(f"  BỎ QUA phần chạy thật — không kết nối được Neo4j ({str(exc)[:60]})")
+        return
+    real = {f.entity: f for f in dq._load_suspects(
+        [{"result": {"ticker": t, "fiscal_year": 2021, "revenue": 1.0}} for t in ("APT", "AAPL", "FPT.VN")])}
+    check("chạy thật: Alpha Pro Tech có số đáng ngờ, Apple không, doanh nghiệp Việt Nam không xét",
+          "APT" in real and real["APT"].year == 2021 and "AAPL" not in real and "FPT.VN" not in real,
+          str(list(real)))
+    qs = []
+    for name in ("testset_main.json", "testset_hard.json"):
+        qs += json.loads((ROOT / "experiments" / "2026-10-09_C1-C4" / name).read_text(encoding="utf-8"))
+    tickers = {(q.get("meta") or {}).get("ticker") for q in qs}
+    tickers |= {e["ticker"] for q in qs for e in (q.get("meta") or {}).get("expected", [])}
+    tickers = sorted(t for t in tickers if t and not t.endswith(".VN"))
+    flagged = dq._load_suspects([{"result": {"ticker": t, "fiscal_year": 2024, "revenue": 1.0}} for t in tickers])
+    check(f"chạy thật: {len(tickers)} doanh nghiệp Mỹ của bộ đánh giá KHÔNG có số đáng ngờ",
+          len(tickers) >= 10 and not flagged, str(flagged[:3]))
+
+
 def main() -> int:
     for group in (group_compact, group_direction, group_server, group_stream_rewrite,
                   group_remote_access, group_configs, group_strict_grader, group_data_period,
                   group_disclaimer_once, group_language, group_watch_web, group_ingest_notice,
-                  group_refusal_grader, group_advice_routing):
+                  group_refusal_grader, group_advice_routing, group_data_quality):
         print("=" * 78)
         group()
         print()

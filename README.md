@@ -551,7 +551,7 @@ máy chủ có GPU: sửa `fetch('/api/...')` thành URL của tunnel và gửi 
 | Agent đầu-cuối | ✅ | Chấm chặt: **56/56** câu tra số · **97,5%** trên bộ câu khó (3 lượt), 0 số sai bậc tới người đọc — xem [`experiments/`](experiments/) |
 | Chức năng ngoài hỏi–đáp | ✅ | Hồ sơ tự động · theo dõi & cảnh báo · mạng lưới sở hữu · so sánh ngành · **gợi ý đầu tư** (kèm P/E, P/B tham khảo) |
 | Sao lưu & khôi phục | ✅ | Neo4j + Qdrant · 348 MB/31 giây · **đã kiểm chứng khôi phục 10/10 chỉ tiêu** |
-| Kiểm thử | ✅ | **551 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 152 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc · 162 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý) |
+| Kiểm thử | ✅ | **575 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 152 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc · 186 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý, cảnh báo số có thể sai) |
 | Đa tiền tệ | ✅ | USD, EUR, JPY, TWD, CNY, DKK... có chặn trộn lẫn khi so sánh |
 | Chấm điểm RAGAS | ⏳ | Tùy chọn — thước đo dò số đã đủ mạnh và không cần LLM giám khảo |
 
@@ -979,6 +979,16 @@ nghiệp, đều đúng hướng; trong đồ thị (từ 2015) là 8 con số �
 Jaguar Health, Smart Sand — sửa bằng `scripts/28_fix_xbrl_scale.py`, chỉ ghi lại doanh nghiệp
 có khác biệt. Đối chiếu toàn bộ 59.802 bản ghi năm trước/sau: đúng 9 trường đổi (8 số + số
 hiệu bản khai của Smart Sand 2016, vì doanh thu nay lấy từ bản khai khác).
+
+**Khi chỉ có một mã thì không có gì để đối chiếu, nên không sửa mà cảnh báo.** Sai sót thuộc
+về dữ liệu doanh nghiệp khai, nên hệ thống giữ nguyên số và ghi "(⚠️ số liệu này có thể bị
+sai)" ngay cạnh con số trong câu trả lời (`src/agent/data_quality.py`, chỉ ở C4). Luật đơn
+giản "lệch 1.000 lần so với các năm khác" báo 1.245 số ở 666 doanh nghiệp, phần lớn là số
+đúng; thêm dấu hiệu từ dạng chữ số (số lẻ giữa các năm và các chỉ tiêu tròn nghìn) còn 30 số
+ở 24 doanh nghiệp, gồm số khai sai bậc và dòng dữ liệu trộn hai pháp nhân sau sáp nhập SPAC.
+Luật thiên về chính xác nên **bỏ sót được: không có cảnh báo không có nghĩa là số chắc đúng**.
+Số tính từ số đáng ngờ (CAGR, phân vị) không được gắn. Không doanh nghiệp nào của bộ đánh giá
+nằm trong danh sách.
 
 ---
 

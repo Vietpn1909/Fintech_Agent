@@ -46,6 +46,7 @@ from langgraph.graph import END, START, StateGraph
 
 from config.settings import settings
 from src.agent import tools
+from src.agent.data_quality import warn_suspect_numbers
 from src.agent.verify import check_answer, retry_instruction, warning_block
 from src.obs import logs
 from src.ingest.xbrl import METRIC_LABELS
@@ -1238,6 +1239,14 @@ def node_answer(state: AgentState) -> AgentState:
             # chép — đối chiếu lại để cảnh báo số liệu khớp đúng câu trả lời cuối.
             check = check_answer(answer, shown, state.get("question", ""))
 
+    # Số có khả năng sai từ PHÍA DỮ LIỆU (doanh nghiệp khai sai): không sửa, nhưng gắn cảnh báo
+    # ngay cạnh con số — xem src/agent/data_quality.py. Chỉ ở C4: C1–C3 giữ hành vi đã đo. Chữ
+    # cảnh báo không chứa số nào, nên không cần đối chiếu lại. Chữ đã stream không có cảnh báo,
+    # nhưng sự kiện `answer` cuối thay cả khối bằng bản này.
+    data_warnings = 0
+    if enforce:
+        answer, data_warnings = warn_suspect_numbers(answer, observations)
+
     # Vẫn còn số lạ thì NÓI THẲNG ra, không im lặng và cũng không tự sửa. Không biết phải
     # thay bằng giá trị nào: chép sai và bịa hẳn một dòng mới là hai ca khác nhau.
     if not check["ok"] and enforce:
@@ -1272,6 +1281,7 @@ def node_answer(state: AgentState) -> AgentState:
         "retried": retried,
         "disclaimer_echo_removed": echo_removed,
         "language_retried": lang_retried,
+        "data_warnings": data_warnings,
         "config": state.get("config") or DEFAULT_CONFIG,
         "verify_mode": cfg["verify"],
     })
