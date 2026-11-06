@@ -39,12 +39,12 @@ from typing import Any, Dict, Iterator, Optional
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.chat import store as chat_store
 from src.obs import logs
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -685,6 +685,39 @@ def delete_session(session_id: str) -> Dict[str, Any]:
     if not chat_store.delete_session(session_id):
         raise HTTPException(404, "Không có phiên này")
     return {"ok": True}
+
+
+# ------------------------------------------------------------------ xuất hồ sơ
+#
+# Không gọi LLM nên không đi qua cổng LLM: tải hồ sơ không phải xếp hàng sau câu hỏi đang chạy.
+
+_EXPORT_MEDIA = {
+    "pdf": "application/pdf",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+
+
+@app.get("/api/export/profile")
+def export_company_profile(
+    ticker: str = Query(min_length=1, max_length=32),
+    format: str = Query(pattern="^(pdf|xlsx)$"),
+) -> Response:
+    from src.agent import export_profile
+
+    try:
+        report = export_profile.build_report(ticker.strip())
+        if report["status"] != "ok":
+            raise HTTPException(404, report["message"])
+        content = (export_profile.to_pdf(report) if format == "pdf"
+                   else export_profile.to_xlsx(report))
+    except HTTPException:
+        raise
+    except Exception:  # noqa: BLE001
+        logs.get("web").exception("web.export_failed")
+        raise HTTPException(503, "Chưa tạo được hồ sơ, thử lại sau.")
+    name = export_profile.filename_for(report["ticker"], format, report["generated_at"])
+    return Response(content, media_type=_EXPORT_MEDIA[format],
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 # ------------------------------------------------------------------ trang tĩnh

@@ -43,6 +43,9 @@ langchain-core>=0.3.86
 # vì nó cần WebSocket riêng nên khó đặt sau reverse-proxy/CDN khi deploy.
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
+# Xuất hồ sơ doanh nghiệp (src/agent/export_profile.py): PDF và Excel.
+reportlab==5.1.0
+openpyxl==3.1.5
 
 # grandalf: vẽ sơ đồ LangGraph ra ASCII khi gỡ lỗi
 grandalf==0.8

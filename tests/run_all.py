@@ -2,7 +2,7 @@
 
 VÌ SAO CẦN
 
-Sáu bộ kiểm thử là sáu script rời, mỗi bộ cần một tập dịch vụ khác nhau: bộ đối chiếu số
+Các bộ kiểm thử là những script rời, mỗi bộ cần một tập dịch vụ khác nhau: bộ đối chiếu số
 không cần gì, bộ phân giải tên cần Neo4j, bộ guardrail cần cả LM Studio. Chạy tay từng
 tệp thì sớm muộn sẽ quên một tệp — và hồi quy nằm đúng ở tệp bị quên.
 
@@ -35,6 +35,7 @@ SUITES = [
     ("test_verify.py", ()),
     ("test_answer_pipeline.py", ()),
     ("test_features.py", ()),
+    ("test_export.py", ()),
     ("test_resolver.py", ("neo4j",)),
     ("test_vietnam.py", ("neo4j", "qdrant")),
     ("test_guardrails.py", ("neo4j", "qdrant", "llm")),
