@@ -107,6 +107,20 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
   line-height:1.5}
 .period b{color:var(--ink);font-weight:650}
 
+/* ═══════════════════════════════════════════════ tải hồ sơ */
+
+.export{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;
+  color:var(--muted)}
+.export b{color:var(--ink);font-weight:650}
+.export select,.export button{
+  font-family:inherit;font-size:13px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-2);border-radius:8px;padding:4px 11px;
+}
+.export button{cursor:pointer;font-weight:600;transition:border-color .18s,background .18s}
+.export button:hover:not(:disabled){border-color:var(--sky);background:var(--bg-sky)}
+.export button:disabled{opacity:.55;cursor:default}
+.export .err-text{color:#b91c1c}
+
 /* ═══════════════════════════════════════════════ dấu vết gấp lại */
 
 .trace{margin-top:14px;border:1px solid var(--line);border-radius:12px;

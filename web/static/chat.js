@@ -233,6 +233,64 @@ function addPeriod(body, data) {
   body.appendChild(el);
 }
 
+/* Tải hồ sơ doanh nghiệp: người dùng chọn PDF hoặc Excel. Danh sách mã lấy từ chính kỳ số liệu
+ * của câu trả lời, nên chỉ hiện với doanh nghiệp vừa có số liệu trong câu trả lời đó. */
+function addExport(body, data) {
+  const tickers = ((data && data.items) || []).map((it) => it.ticker);
+  if (!tickers.length) return;
+  const picker = tickers.length > 1
+    ? `<select class="export-ticker" aria-label="Chọn doanh nghiệp">${tickers.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select>`
+    : `<b class="export-ticker" data-ticker="${esc(tickers[0])}">${esc(tickers[0])}</b>`;
+  const el = document.createElement('div');
+  el.className = 'export';
+  el.innerHTML = `<span>Tải hồ sơ</span>${picker}
+    <button type="button" data-format="pdf">PDF</button>
+    <button type="button" data-format="xlsx">Excel</button>
+    <span class="export-msg" role="status"></span>`;
+  body.appendChild(el);
+}
+
+/* Tải bằng fetch thay vì một đường dẫn thẳng: lỗi (mã không có số liệu, máy chủ hỏng) hiện ngay
+ * cạnh nút, thay vì trình duyệt lưu một tệp hỏng hoặc rời khỏi trang đang đọc. */
+async function saveProfile(btn) {
+  const box = btn.closest('.export');
+  const picker = box.querySelector('.export-ticker');
+  const ticker = picker.value || picker.dataset.ticker;
+  const format = btn.dataset.format;
+  const msg = box.querySelector('.export-msg');
+  const buttons = box.querySelectorAll('button');
+  buttons.forEach((b) => { b.disabled = true; });
+  msg.className = 'export-msg';
+  msg.textContent = 'đang tạo tệp…';
+  try {
+    const res = await fetch(`/api/export/profile?ticker=${encodeURIComponent(ticker)}&format=${format}`);
+    if (!res.ok) {
+      const detail = await res.json().catch(() => ({}));
+      throw new Error(typeof detail.detail === 'string' ? detail.detail : `Máy chủ báo lỗi ${res.status}.`);
+    }
+    const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name ? name[1] : `ho_so_${ticker}.${format}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    msg.textContent = '';
+  } catch (err) {
+    msg.className = 'export-msg err-text';
+    msg.textContent = err.message || 'Không tải được hồ sơ.';
+  } finally {
+    buttons.forEach((b) => { b.disabled = false; });
+  }
+}
+
+thread.addEventListener('click', (e) => {
+  const btn = e.target.closest('.export button');
+  if (btn) saveProfile(btn);
+});
+
 // ══════════════════════════════════════════════ vòng hỏi–đáp
 
 async function submit(question) {
@@ -357,6 +415,7 @@ async function submit(question) {
           scrollDown();
         } else if (ev.type === 'period') {
           addPeriod(body, ev.data);
+          addExport(body, ev.data);
           scrollDown();
         } else if (ev.type === 'done') {
           secs = ev.seconds; rounds = ev.rounds;
@@ -527,6 +586,7 @@ async function openSession(id) {
         const body = addBot();
         body.innerHTML = md(m.content);
         addPeriod(body, m.meta && m.meta.data_period);
+        addExport(body, m.meta && m.meta.data_period);
         // Lượt cũ không còn dấu vết các bước — bỏ khung "đang chạy" đi cho sạch.
         body.parentElement?.querySelector('.working')?.remove();
       }
