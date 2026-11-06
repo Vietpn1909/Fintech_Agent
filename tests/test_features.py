@@ -868,6 +868,305 @@ def group_9() -> None:
           ni.get("INVE|2022") == -392000.0 and ni.get("JAGX|2021") == -52600000.0, str(ni))
 
 
+# ======================================================================================
+# NHÓM 10 — Đọc báo cáo năm mẫu 40-F (hàm thuần, HTML tự dựng; bản thật nếu đã có trên máy)
+# ======================================================================================
+
+def _para(text: str, n: int = 60) -> str:
+    return "\n\n".join(f"{text} {i}." for i in range(n))
+
+
+def group_10() -> None:
+    import tempfile
+    from types import SimpleNamespace
+    from src.ingest import form40f as f
+    from src.ingest import on_demand as od
+
+    print("\n" + "=" * 78)
+    print("NHÓM 10 — Báo cáo năm mẫu 40-F")
+    print("=" * 78)
+
+    filler = _para("The company operates mines and pays attention to long sentences here", 300)
+    long_text = lambda head: head + "\n\n" + filler  # noqa: E731
+
+    # --- Phân loại ---
+    check("tệp ngắn (chứng nhận, đồng thuận kiểm toán) → bỏ qua", f.classify("ngắn") == "other")
+    cover = long_text("FORM 40-F. Exhibits: Annual Information Form; Management's Discussion and Analysis")
+    check("tờ bìa dài nhắc tên phụ lục, là tệp chính → không phải nội dung",
+          f.classify(cover, primary=True) == "other")
+    gom = long_text("Annual Information Form\n\n" + "See the annual information form. " * 25)
+    check("AIF gộp trong tệp chính (CNQ) → vẫn đọc", f.classify(gom, primary=True) == "aif")
+    check("cụm nhắc ĐẦU TIÊN là tên tài liệu: AIF có nhắc báo cáo tài chính → AIF",
+          f.classify(long_text("EX-1 ANNUAL INFORMATION FORM. See consolidated financial statements.")) == "aif")
+    check("MD&A đầu tệp có nhắc Form 40-F và AIF → MD&A", f.classify(long_text(
+        "Management's Discussion and Analysis. Refer to our Form 40-F and annual information form.")) == "mda")
+    check("báo cáo tài chính mở đầu bằng trách nhiệm ban lãnh đạo → bỏ",
+          f.classify(long_text("Management's Responsibility for the statements.")) == "fs")
+    check("báo cáo năm có trang bìa riêng, nhắc MD&A nhiều lần → MD&A (RY, TRI)",
+          f.classify(long_text("Annual Report 2025") + "\n" + "management's discussion " * 25) == "mda")
+    check("không nhận ra gì → khác", f.classify(long_text("Code of Conduct")) == "other")
+
+    # --- Tách mục ---
+    aif = ("Table of contents\n\nRisk Factors | 16\n\nDescription of the Business\n\nDirectors and Officers\n\n"
+           + "DESCRIPTION OF THE BUSINESS\n\n" + _para("We operate mines", 30) + "\n\n"
+           + "RISK FACTORS\n\n" + _para("Commodity prices may fall", 30) + "\n\n"
+           + "Legal Proceedings\n\n" + _para("A claim was filed", 30) + "\n\n"
+           + "Directors and Officers\n\n" + _para("Mr Smith is a director", 30) + "\n\n"
+           + "Other Matters\n\n" + _para("Padding after the governance part to pass the drop limit", 800)
+           + "\n\n" + _para("Assorted other content", 30))
+    parts = f.split_document(aif, "aif")
+    check("AIF: tiêu đề gán về đúng nhãn của 10-K",
+          "We operate mines" in parts.get("1", "") and "Commodity prices" in parts.get("1A", "")
+          and "A claim was filed" in parts.get("3", ""), str(list(parts)))
+    check("dòng mục lục 'Risk Factors | 16' không phải tiêu đề, không tạo mục rỗng",
+          "| 16" not in parts.get("1A", ""))
+    check("phần ban lãnh đạo bị bỏ như ở 10-K", not any("Mr Smith" in v for v in parts.values()))
+    check("nội dung sau phần bị bỏ không mất theo: giữ dưới nhãn chung",
+          "Assorted other content" in parts.get("0", ""), str(list(parts)))
+    # Các ca dưới đều bắt được khi kiểm số đoạn của 30 doanh nghiệp đã nạp thật.
+    paged = ("RISKS AND UNCERTAINTIES\n\n" + _para("Cotton prices may rise", 30)
+             + "\n\nManagement's Discussion and Analysis\n\n" + _para("Tariffs may change", 30))
+    check("Gildan: đầu trang MD&A lặp lại không cắt cụt mục rủi ro",
+          "Tariffs may change" in f.split_document(paged, "mda").get("1A", ""))
+    fragments = ("Revenue grew in the year and\nabout this metric.\nand business\nthe financial condition and\n"
+                 + "information about risks\n" + _para("Plain analysis text", 60))
+    check("TD: mảnh câu bị ngắt dòng không thành tiêu đề",
+          list(f.split_document(fragments, "mda")) == ["7"], str(list(f.split_document(fragments, "mda"))))
+    check("tiêu đề ngắt giữa từ vẫn nhận ('onal Risks'), mảnh câu thì không",
+          f._heading_label("onal Risks") == f.SOFT_RISK and f._heading_label("about risks") is None)
+    dividend = "Dividend yield\n\n" + _para("Ratio analysis belongs to the discussion", 60)
+    check("TD: 'Dividend yield' trong MD&A không làm mất phần sau",
+          "Ratio analysis" in f.split_document(dividend, "mda").get("7", ""))
+    sheet = _para("Early discussion", 80) + "\n\nConsolidated Balance Sheet\n\n" + _para("Assets rose on lending", 80)
+    check("TD: tiểu mục 'Consolidated Balance Sheet' trong MD&A không phải báo cáo tài chính",
+          "Assets rose" in f._cut_financials(sheet))
+    telus = ("Audited Consolidated Financial Statements and Management's Discussion and Analysis\n\n"
+             + _para("Note 7 fair value of derivative", 200)
+             + "\n\nTELUS CORPORATION Management's discussion and analysis 2025\n\n"
+             + _para("Subscriber growth in the year", 700))
+    parts_tu = f.split_document(telus, "mda")
+    check("Telus: báo cáo tài chính đứng đầu tệp bị bỏ, MD&A phía sau giữ",
+          "Note 7" not in parts_tu.get("7", "") and "Subscriber growth" in parts_tu.get("7", ""))
+    no_title = "Consolidated Financial Statements\n\n" + _para("Content without any MD&A heading", 800)
+    check("mở đầu như báo cáo tài chính mà không có tiêu đề MD&A: giữ cả tệp, không mất trắng",
+          "Content without" in f.split_document(no_title, "mda").get("7", ""))
+    fortis = long_text("EX-99.3\n\nManagement Discussion and Analysis. See consolidated financial statements.")
+    check("Fortis: 'Management Discussion' không có 's vẫn là MD&A", f.classify(fortis) == "mda")
+    td_aif = long_text("ANNUAL INFOR\nMATION FORM. See our management's discussion.\n\nCORPORATE STRUCTURE\n\n"
+                       "GENERAL DEVELOPMENT OF THE BUSINESS")
+    check("TD: tên AIF bị ngắt dòng, nhận theo cấu trúc", f.classify(td_aif) == "aif")
+    tu_doc = long_text("Audited Consolidated Financial Statements") + "\n" + "management's discussion " * 25
+    check("Telus: tiêu đề là báo cáo tài chính nhưng nhắc MD&A nhiều lần → MD&A", f.classify(tu_doc) == "mda")
+
+    plain = f.split_document(_para("Nothing recognisable at all", 60), "mda")
+    check("MD&A không có tiêu đề nhận ra được → cả tệp về nhãn 7", list(plain) == ["7"])
+
+    fs_mid = (_para("Annual information content first", 80) + "\n\nConsolidated Financial Statements\n\n"
+              + _para("Note 12 fair value of derivative", 80) + "\n\nManagement's Discussion and Analysis\n\n"
+              + _para("Revenue grew because of volumes", 80))
+    cut = f._cut_financials(fs_mid)
+    check("CNQ: báo cáo tài chính nằm GIỮA → cắt đúng khoảng, MD&A phía sau còn nguyên",
+          "Note 12" not in cut and "Revenue grew" in cut and "Annual information content" in cut)
+    fs_end = _para("Management analysis", 80) + "\n\nIndependent Auditor's Report\n\n" + _para("Audit opinion", 80)
+    check("báo cáo tài chính ở cuối → cắt tới hết", "Audit opinion" not in f._cut_financials(fs_end))
+    toc = "Consolidated Financial Statements\n\n" + _para("Management analysis", 80)
+    check("dòng trùng tiêu đề ở phần đầu (mục lục) → KHÔNG cắt", "Management analysis" in f._cut_financials(toc))
+
+    soft = "Financial Risks\n\n" + "\n".join("Repurchased notes under a tender offer line." for _ in range(1500))
+    split = f.split_document(soft, "mda")
+    check(f"tiêu đề phụ '… Risks': chỉ giữ nhãn rủi ro trong {f.SOFT_RISK_CHARS:,} ký tự, phần sau về MD&A",
+          f.SOFT_RISK_CHARS <= len(split.get("1A", "")) < f.SOFT_RISK_CHARS + 100 and len(split.get("7", "")) > 1000)
+    hard = "Risk Factors\n\n" + "\n".join("Commodity prices may fall sharply this year." for _ in range(1500))
+    check("tiêu đề chính 'Risk Factors': không giới hạn", len(f.split_document(hard, "aif")["1A"]) > 50000)
+
+    # --- Nhiều tệp của một hồ sơ ---
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+
+        def write(name, body):
+            (d / name).write_text(f"<html><body>{body}</body></html>", encoding="utf-8")
+            return d / name
+
+        def p(text):
+            return "".join(f"<p>{t}</p>" for t in text.split("\n\n"))
+
+        files = [
+            write("cover.htm", "<ix:header>false FY 0000749098 P5Y</ix:header>" + p(long_text("FORM 40-F"))),
+            write("ex991.htm", p("Annual Information Form\n\nRISK FACTORS\n\n" + _para("Mine closure risk text", 1000))),
+            write("ex992.htm", p("Management's Discussion and Analysis\n\n" + _para("Volumes rose in the year", 1000))),
+            write("ex993.htm", "<ix:header>0.0250 P5Y</ix:header>" + p("Management's Responsibility\n\n" + _para("Balance sheet note", 1000))),
+            write("cert.htm", p("I certify this filing")),
+        ]
+        secs = f.parse_documents(files, primary="cover.htm")
+        joined = " ".join(s.text for s in secs.values())
+        check("kiểu ba phụ lục: có rủi ro từ AIF, MD&A từ phụ lục riêng",
+              "Mine closure risk" in secs["1A"].text and "Volumes rose" in secs["7"].text)
+        check("tờ bìa và báo cáo tài chính không vào kho",
+              "FORM 40-F" not in joined and "Balance sheet note" not in joined)
+        check("iXBRL ẩn bị bỏ, tệp gốc giữ nguyên", "0.0250" not in joined
+              and "0.0250" not in f.read_clean_text(files[3]) and b"0.0250" in files[3].read_bytes())
+        check("mục mang nhãn rõ là 40-F để trích dẫn", secs["1A"].title == "Risk Factors (40-F)")
+        odd = f.parse_documents([write("odd.htm", p(long_text("Some unusual title")))], primary="x.htm")
+        check("không nhận ra tài liệu nào: giữ tệp dài nhất dưới nhãn chung, không mất cả doanh nghiệp",
+              list(odd) == ["0"] and len(odd["0"].text) > 1000)
+        check("chỉ có tờ bìa → không có gì để nạp, không ném lỗi",
+              f.parse_documents([files[0]], primary="cover.htm") == {})
+
+    # --- Tải tài liệu: bỏ trang XBRL dựng sẵn ---
+    ref = SimpleNamespace(ticker="TST", doc_id="TST_40F_2025", accession="0001-26-1", company_name="Thử",
+                          form="40-F", fiscal_year="2025", filing_date="2026-03-01", document="main.htm",
+                          url="https://x/data/1/001/main.htm", cik="1", period_end="2025-12-31")
+    got = []
+
+    class Resp:
+        def __init__(self, payload=None, content=b"<p>x</p>"):
+            self.payload, self.content = payload, content
+
+        def json(self):
+            return self.payload
+
+    def fake_get(url):
+        got.append(url.rsplit("/", 1)[1])
+        names = ["main.htm", "ex991.htm", "R1.htm", "R23.htm", "0001-26-1-index.htm", "a.xml", "b.jpg"]
+        return Resp({"directory": {"item": [{"name": n} for n in names]}}) if url.endswith("index.json") else Resp()
+
+    real_get, real_raw, real_asdict = f._get, f.RAW_DIR, f.asdict
+    with tempfile.TemporaryDirectory() as tmp:
+        f._get, f.RAW_DIR, f.asdict = fake_get, Path(tmp), (lambda r: vars(r))
+        try:
+            paths = f.download_documents(ref)
+            again = len(got)
+            f.download_documents(ref)
+        finally:
+            f._get, f.RAW_DIR, f.asdict = real_get, real_raw, real_asdict
+    check("chỉ tải tệp nội dung: bỏ R*.htm, trang chỉ mục, tệp không phải HTML",
+          sorted(p.name for p in paths) == ["ex991.htm", "main.htm"], str(paths))
+    check("tệp đã có thì không tải lại", got[again:] == ["index.json"], str(got[again:]))
+
+    # --- Chọn đường nạp ---
+    calls = {"list": [], "start": [], "filing": 0, "f40": 0}
+
+    def fake_list(ticker, forms, limit):
+        calls["list"].append(list(forms))
+        form = fake_list.available.get(tuple(forms))
+        return [SimpleNamespace(form=form, doc_id=f"{ticker}_{form}_2025")] if form else []
+
+    class Store:
+        def upsert_chunks(self, chunks):
+            return len(chunks)
+
+    saved = (od.list_filings, od.download_filing, od.process_filing, f.process_40f, od.is_text_indexed,
+             od.download_companyfacts, od.GraphStore)
+    od.download_filing = lambda ref: calls.__setitem__("filing", calls["filing"] + 1) or "path"
+    od.process_filing = lambda path: (None, None, ["đoạn 10-K"], None)
+    od.is_text_indexed = lambda t, s=None: 0
+    od.download_companyfacts = lambda t: None
+    od.GraphStore = lambda: SimpleNamespace(set_tier=lambda *a: None, close=lambda: None)
+    od.list_filings = fake_list
+
+    def fake_40f(ref):
+        calls["f40"] += 1
+        if fake_40f.broken:
+            raise RuntimeError("hỏng giả")
+        return ["đoạn 40-F", "đoạn 2"]
+
+    f.process_40f, fake_40f.broken = fake_40f, False
+
+    def run(available, **kw):
+        fake_list.available = available
+        for k in calls:
+            calls[k] = [] if isinstance(calls[k], list) else 0
+        return od.ingest_company_text("TST", vector_store=Store(), on_start=calls["start"].append, **kw)
+
+    try:
+        every = ("10-K", "20-F", "40-F")
+        out = run({every: "10-K"})
+        check("bản mới nhất là 10-K: đúng đường cũ, MỘT lượt gọi SEC, không gọi bộ đọc 40-F",
+              out["status"] == "indexed" and calls["list"] == [list(every)] and calls["filing"] == 1
+              and calls["f40"] == 0, str(calls))
+        check("có 10-K: báo mẫu hồ sơ trước khi tải", calls["start"] == ["10-K"])
+        out = run({every: "40-F"})
+        check("bản mới nhất là 40-F: đi đường 40-F", out["status"] == "indexed" and out["chunks"] == 2
+              and calls["f40"] == 1 and calls["filing"] == 0, str(out))
+        check("đường 40-F báo đúng mẫu để nêu thời gian chờ", calls["start"] == ["40-F"])
+        out = run({})
+        check("không có hồ sơ nào: báo no_filings và KHÔNG hiện thông báo đang tải",
+              out["status"] == "no_filings" and calls["start"] == [], str(calls["start"]))
+        out = run({every: "40-F"}, forms=["10-K"])
+        check("người gọi nêu rõ mẫu thì không tự sang 40-F",
+              out["status"] == "no_filings" and calls["list"] == [["10-K"]])
+        fake_40f.broken = True
+        out = run({every: "40-F"})
+        check("đọc 40-F hỏng: báo lỗi có kiểm soát, không ném ngoại lệ", out["status"] == "error", str(out))
+        fake_40f.broken = False
+    finally:
+        od.list_filings, od.download_filing, od.process_filing, f.process_40f, od.is_text_indexed, \
+            od.download_companyfacts, od.GraphStore = saved
+
+    # GFL: 20-F năm 2020 còn trong danh sách, nhưng đã chuyển sang 40-F — phải lấy bản mới nhất.
+    from src.ingest import edgar
+    recent = {"form": ["6-K", "40-F/A", "40-F", "20-F"], "accessionNumber": ["a", "b", "c", "d"],
+              "filingDate": ["2026-05-01", "2026-04-01", "2026-02-18", "2021-03-01"],
+              "reportDate": ["", "2025-12-31", "2025-12-31", "2020-12-31"],
+              "primaryDocument": ["a.htm", "b.htm", "c.htm", "d.htm"]}
+    real_get, real_map = edgar._get, edgar.load_ticker_map
+    edgar._get = lambda url: SimpleNamespace(json=lambda: {"name": "GFL", "filings": {"recent": recent}})
+    edgar.load_ticker_map = lambda: {"GFL": {"cik": "0001", "name": "GFL"}}
+    try:
+        newest = edgar.list_filings("GFL", ["10-K", "20-F", "40-F"], 1)
+    finally:
+        edgar._get, edgar.load_ticker_map = real_get, real_map
+    check("doanh nghiệp đã chuyển mẫu: lấy 40-F gốc mới nhất, không lấy 20-F cũ hay bản sửa đổi",
+          [r.accession for r in newest] == ["c"], str([r.accession for r in newest]))
+
+    # Công cụ tìm kiếm: chưa biết có hồ sơ thì chưa báo.
+    from src.agent import tools
+    events = []
+    real = (tools._resolve, tools.is_text_indexed, tools.ensure_text_available, tools.vectors)
+    tools._resolve = lambda name, **kw: {"status": "ok", "best": {"ticker": "BN", "name": "Brookfield"}}
+    tools.is_text_indexed = lambda t, s=None: 0
+    tools.vectors = lambda: SimpleNamespace(search=lambda *a, **k: [])
+    tools.ensure_text_available = lambda t, on_start=None: {"status": "no_filings"}
+    token = tools.PROGRESS.set(events.append)
+    try:
+        tools.search_filings("rủi ro", companies=["BN"])
+        check("công cụ: không có hồ sơ → không hiện 'đang tải'", events == [], str(events))
+
+        def starts(t, on_start=None):
+            on_start("40-F")
+            return {"status": "indexed", "chunks": 5, "seconds": 1.0}
+
+        tools.ensure_text_available = starts
+        tools.search_filings("rủi ro", companies=["BN"])
+        check("công cụ: 40-F nêu thời gian chờ dài hơn 10-K",
+              len(events) == 1 and events[0]["expected_seconds"] > tools.INGEST_DEFAULT_SECONDS, str(events))
+    finally:
+        tools.PROGRESS.reset(token)
+        tools._resolve, tools.is_text_indexed, tools.ensure_text_available, tools.vectors = real
+
+    from src.agent.verify import _strip_citations
+    check("trích dẫn '(BCE 40-F FY2025)' không bị đọc như năm của con số",
+          "2025" not in _strip_citations("Doanh thu năm 2024 (BCE 40-F FY2025)."))
+
+    # Bản 40-F thật đã nạp trên máy (bước 27): mỗi doanh nghiệp phải có mục rủi ro.
+    raw = ROOT / "data" / "raw"
+    real_docs = [p for p in raw.glob("*/*_40F_*") if p.is_dir()] if raw.exists() else []
+    if not real_docs:
+        print("  BỎ QUA phần bản thật — chưa có bản 40-F nào trên máy")
+        return
+    import json as _json
+    thin = []
+    for folder in real_docs:
+        # Rogers dẫn chiếu MD&A sang một hồ sơ khác, nên bản 40-F chỉ có AIF: giới hạn đã biết.
+        if folder.name.startswith("RCI_"):
+            continue
+        meta = _json.loads((folder.parent / f"{folder.name}.meta.json").read_text(encoding="utf-8"))
+        secs = f.parse_documents([p for p in folder.iterdir()], primary=meta["document"])
+        if len(secs.get("1A").text if secs.get("1A") else "") < 10000:
+            thin.append(folder.name)
+    check(f"bản thật ({len(real_docs)} hồ sơ): mọi doanh nghiệp đều có mục rủi ro đủ dài", not thin, str(thin))
+
+
 def main() -> int:
     group_1()
     group_2()
@@ -878,6 +1177,7 @@ def main() -> int:
     group_7()
     group_8()
     group_9()
+    group_10()
 
     print("\n" + "=" * 78)
     if failures:

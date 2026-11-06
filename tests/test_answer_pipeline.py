@@ -892,8 +892,12 @@ def group_ingest_notice() -> None:
         {"status": "ok", "best": {"ticker": "FPT.VN", "name": "FPT Corporation"}}
         if name == "FPT" else {"status": "ok", "best": {"ticker": "ZZZT", "name": "Zeta Test Inc"}})
     tools.is_text_indexed = lambda t, s=None: indexed["n"]
-    tools.ensure_text_available = lambda t: (order.append("tải"),
-                                             {"status": "indexed", "chunks": 5, "seconds": 1.0})[1]
+    def fake_ensure(t, on_start=None):
+        on_start("10-K")
+        order.append("tải")
+        return {"status": "indexed", "chunks": 5, "seconds": 1.0}
+
+    tools.ensure_text_available = fake_ensure
     tools.vectors = lambda: FakeVS()
     try:
         token = tools.PROGRESS.set(lambda ev: order.append(ev))

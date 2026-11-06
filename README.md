@@ -539,7 +539,7 @@ máy chủ có GPU: sửa `fetch('/api/...')` thành URL của tunnel và gửi 
 | Bóc tách theo Item | ✅ | 2,25 triệu ký tự sạch, 8/8 bản khai đúng |
 | Trích xuất XBRL | ✅ | **48.025 bản ghi năm · 4.295 doanh nghiệp Mỹ có số liệu** |
 | Đồ thị nền | ✅ | **7.772 Company · 59.802 FinancialYear** (6.074 Mỹ + 1.532 Việt Nam) |
-| Vector index | ✅ | **78.854 chunk · 154 doanh nghiệp Mỹ** (gồm 98 DN doanh thu lớn nhất nạp sẵn bằng `27_preload_text.py`) + nạp theo yêu cầu (36–45 giây/công ty) |
+| Vector index | ✅ | **94.625 chunk**: 78.854 từ 10-K/20-F (154 DN, gồm 98 DN doanh thu lớn nhất nạp sẵn bằng `27_preload_text.py`) + 15.771 từ 40-F (30 DN Canada) + nạp theo yêu cầu (36–45 giây/công ty) |
 | Phân giải tên công ty | ✅ | Khớp theo ranh giới từ, neo vào CIK, chịu được gõ sai |
 | Bộ công cụ agent | ✅ | **12 công cụ**, kiểm thử trên dữ liệu thật, không gọi LLM |
 | Sơ đồ trạng thái LangGraph | ✅ | Biên dịch chạy được, có vòng lặp suy xét |
@@ -551,7 +551,7 @@ máy chủ có GPU: sửa `fetch('/api/...')` thành URL của tunnel và gửi 
 | Agent đầu-cuối | ✅ | Chấm chặt: **56/56** câu tra số · **97,5%** trên bộ câu khó (3 lượt), 0 số sai bậc tới người đọc — xem [`experiments/`](experiments/) |
 | Chức năng ngoài hỏi–đáp | ✅ | Hồ sơ tự động · theo dõi & cảnh báo · mạng lưới sở hữu · so sánh ngành · **gợi ý đầu tư** (kèm P/E, P/B tham khảo) |
 | Sao lưu & khôi phục | ✅ | Neo4j + Qdrant · 348 MB/31 giây · **đã kiểm chứng khôi phục 10/10 chỉ tiêu** |
-| Kiểm thử | ✅ | **575 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 152 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc · 186 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý, cảnh báo số có thể sai) |
+| Kiểm thử | ✅ | **623 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 200 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc, đọc 40-F · 186 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý, cảnh báo số có thể sai) |
 | Đa tiền tệ | ✅ | USD, EUR, JPY, TWD, CNY, DKK... có chặn trộn lẫn khi so sánh |
 | Chấm điểm RAGAS | ⏳ | Tùy chọn — thước đo dò số đã đủ mạnh và không cần LLM giám khảo |
 
@@ -878,7 +878,7 @@ Hoặc hỏi thẳng trong khung chat — agent tự chọn công cụ:
 
 ---
 
-## Tám cái bẫy đã gặp thật khi xử lý dữ liệu SEC
+## Chín cái bẫy đã gặp thật khi xử lý dữ liệu SEC
 
 Ghi lại vì đây là loại lỗi âm thầm — không báo lỗi, chỉ lặng lẽ cho ra kết quả sai.
 
@@ -989,6 +989,32 @@ giản "lệch 1.000 lần so với các năm khác" báo 1.245 số ở 666 doa
 Luật thiên về chính xác nên **bỏ sót được: không có cảnh báo không có nghĩa là số chắc đúng**.
 Số tính từ số đáng ngờ (CAGR, phân vị) không được gắn. Không doanh nghiệp nào của bộ đánh giá
 nằm trong danh sách.
+
+### 9. Doanh nghiệp Canada nộp 40-F, và 40-F chỉ là tờ bìa
+
+141 doanh nghiệp trong đồ thị có báo cáo năm gần nhất là mẫu 40-F (RBC, TD, Suncor, Magna…).
+Số liệu XBRL vẫn có, nhưng văn bản thì không: bước tải chỉ lấy 10-K/20-F, và kể cả lấy về thì
+tệp chính chỉ là tờ bìa. Nội dung nằm ở phụ lục, không đánh số Item, mỗi nơi xếp một kiểu: MGA,
+BCE tách ba phụ lục; CNQ gộp hết vào tệp chính và đặt báo cáo tài chính TRƯỚC MD&A; RY, TRI gộp
+MD&A với báo cáo tài chính.
+
+`src/ingest/form40f.py` đọc riêng mẫu này và cho ra cùng dạng mục như 10-K, nên chia đoạn, nhúng
+và bộ lọc "1A" dùng chung; `parser.py`, `chunker.py` không đổi một dòng. Phân loại từng tệp theo
+cụm được nhắc đầu tiên ở đầu tệp, tách mục theo tiêu đề thật trong thân bài, cắt báo cáo tài
+chính theo KHOẢNG (cắt tới hết tệp thì CNQ mất trắng MD&A). Dựa vào mục lục đã thử và bỏ: dòng
+số liệu trong bảng trông y hệt dòng mục lục. Viết trên 6 bản mẫu, kiểm chứng trên 6 bản khác
+ngành: cả 12 đều có mục rủi ro. **Nhãn mục là gần đúng**, nội dung vẫn tìm thấy đầy đủ.
+
+Bước nạp tra cả ba mẫu trong một lượt gọi SEC và lấy bản mới nhất. Bản đầu chỉ thử 40-F khi không
+có 10-K/20-F, nên GFL (đã sang 40-F) bị nạp báo cáo 20-F năm 2020. Thông báo "đang tải" nay chỉ
+hiện khi đã biết chắc có hồ sơ.
+
+**Đã nạp sẵn 30 doanh nghiệp hoạt động có tổng tài sản lớn nhất, 15.771 đoạn** (`27_preload_text.py
+--tickers`); các mã 40-F còn lại tự nạp khi có người hỏi, trung vị 54 giây. Số đoạn của 24 mã đầu
+làm lộ 6 lỗi mà 12 bản mẫu không lộ, vì "đã nạp xong" không có nghĩa là đã đọc đủ: Fortis viết
+"Management Discussion" không có 's, Telus đặt MD&A sau báo cáo tài chính, đầu trang MD&A lặp lại
+cắt cụt mục rủi ro của Gildan… Giới hạn còn lại: Rogers dẫn chiếu MD&A sang hồ sơ khác nên chỉ có
+AIF; AIF của Equinox không có xuống dòng nên không tách được mục, nội dung nằm ở nhãn chung.
 
 ---
 

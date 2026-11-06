@@ -59,7 +59,8 @@ _OPERATORS = {"gt": ">", "gte": ">=", "lt": "<", "lte": "<=", "eq": "="}
 # lời giải thích và tưởng hệ thống treo. Bộ đánh giá và dòng lệnh không đặt gì: kênh rỗng.
 PROGRESS: ContextVar[Optional[Callable[[Dict[str, Any]], None]]] = ContextVar(
     "tool_progress", default=None)
-INGEST_EXPECTED_SECONDS = 40
+INGEST_EXPECTED_SECONDS = {"40-F": 60}   # đo trên 24 hồ sơ thật: trung vị 54 giây, lâu nhất 70
+INGEST_DEFAULT_SECONDS = 40
 
 
 def _progress(event: Dict[str, Any]) -> None:
@@ -520,9 +521,11 @@ def search_filings(
             tickers.append(ticker)
             # Doanh nghiệp Việt Nam không có hồ sơ SEC để đi lấy — gọi thử chỉ tốn thời gian.
             if auto_ingest and not ticker.endswith(".VN") and is_text_indexed(ticker, vectors()) == 0:
-                _progress({"type": "ingest", "ticker": ticker, "company": r["best"]["name"],
-                           "expected_seconds": INGEST_EXPECTED_SECONDS})
-                result = ensure_text_available(ticker)
+                # Báo qua `on_start`: chỉ khi đã biết chắc có hồ sơ để tải.
+                def announce(form: str, ticker: str = ticker, name: str = r["best"]["name"]) -> None:
+                    _progress({"type": "ingest", "ticker": ticker, "company": name,
+                               "expected_seconds": INGEST_EXPECTED_SECONDS.get(form, INGEST_DEFAULT_SECONDS)})
+                result = ensure_text_available(ticker, on_start=announce)
                 if result.get("status") == "indexed":
                     ingested.append(
                         {"ticker": ticker, "chunks": result["chunks"], "seconds": result["seconds"]}

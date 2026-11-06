@@ -399,7 +399,7 @@ _PHRASE_RE = [(re.compile(r"(?<!\w)" + re.escape(p) + r"(?!\w)"), keys)
 # BCTN, 10-K, bản khai…), và cụm "MÃ FY2025, Item 7". "(FY2024)" đứng một mình thì GIỮ —
 # đó là cách mô hình hay ghi năm của chính con số.
 _CITATIONS = [
-    re.compile(r"\([^()]*\b(?:nguồn|source|item|trang|page|bctn|10-k|20-f|bản khai|"
+    re.compile(r"\([^()]*\b(?:nguồn|source|item|trang|page|bctn|10-k|20-f|40-f|bản khai|"
                r"báo cáo thường niên|annual report)\b[^()]*\)", re.I),
     re.compile(r"\b[A-Z]{1,6}(?:\.VN)?\s+FY\s?\d{4}\s*,?\s*Item\s*[\w.]+", re.I),
     re.compile(r"\bFY\s?\d{4}\s*,\s*Item\s*[\w.]+", re.I),

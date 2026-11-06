@@ -81,10 +81,19 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Nap san van ban 10-K cho doanh nghiep My lon nhat")
     ap.add_argument("--top", type=int, default=100)
     ap.add_argument("--apply", action="store_true", help="nap that")
+    # Doanh nghiệp Canada báo cáo bằng CAD nên không vào được danh sách xếp theo doanh thu USD;
+    # muốn nạp sẵn họ thì nêu thẳng mã. Mã đã có văn bản vẫn được bỏ qua.
+    ap.add_argument("--tickers", default=None, help="danh sach ma, cach nhau bang dau phay")
     args = ap.parse_args()
 
     store = VectorStore()
-    picked, skipped = candidates(store, args.top)
+    if args.tickers:
+        wanted = [t.strip().upper() for t in args.tickers.split(",") if t.strip()]
+        picked = [{"ticker": t, "name": t, "revenue": 0.0} for t in wanted
+                  if not is_text_indexed(t, store)]
+        skipped = []
+    else:
+        picked, skipped = candidates(store, args.top)
     for t, why in skipped:
         console.print(f"[dim]bỏ {t}: {why}[/]")
     console.print(f"[cyan]{len(picked)} doanh nghiệp chưa có văn bản sẽ được nạp[/]")

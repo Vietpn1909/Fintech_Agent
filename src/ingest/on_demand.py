@@ -26,12 +26,13 @@ import re
 import unicodedata
 import time
 from difflib import SequenceMatcher
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from qdrant_client.http import models as qm
 
 from config.settings import settings
 from src.graph.store import GraphStore
+from src.ingest import form40f
 from src.ingest.edgar import download_companyfacts, download_filing, list_filings, load_ticker_map
 from src.ingest.pipeline import process_filing
 from src.vector.store import VectorStore
@@ -689,13 +690,19 @@ def ingest_company_text(
     n_filings: int = 1,
     forms: Optional[List[str]] = None,
     vector_store: Optional[VectorStore] = None,
+    on_start: Optional[Callable[[str], None]] = None,
 ) -> Dict:
     """Tải và lập chỉ mục văn bản 10-K của một công ty ngay tại thời điểm cần.
 
     Trả về dict mô tả kết quả để agent nói lại với người dùng một cách trung thực
     ("tôi vừa lập chỉ mục báo cáo FY2024 của công ty này, mất 84 giây").
+
+    `on_start(mẫu hồ sơ)` được gọi NGAY TRƯỚC khi tải, tức khi đã biết chắc có hồ sơ. Bản trước
+    báo "đang tải, khoảng 40 giây" từ trước khi tra, nên với doanh nghiệp không có hồ sơ nào
+    thông báo hiện lên rồi thất bại ngay sau chưa đầy một giây.
     """
     ticker = ticker.upper()
+    default_forms = forms is None
     forms = forms or ["10-K", "20-F"]  # 20-F là form của doanh nghiệp ngoài Mỹ niêm yết ADR
     started = time.time()
     store = vector_store or VectorStore()
@@ -708,7 +715,13 @@ def ingest_company_text(
         }
 
     try:
-        refs = list_filings(ticker, forms, n_filings)
+        # Doanh nghiệp Canada nộp 40-F thay cho 10-K — xem src/ingest/form40f.py. Tra cả ba mẫu
+        # trong MỘT lượt gọi: danh sách SEC xếp mới nhất trước, nên lấy đúng bản mới nhất dù doanh
+        # nghiệp chuyển mẫu theo chiều nào. Bản đầu chỉ thử 40-F khi không có 10-K/20-F, và GFL
+        # (đã sang 40-F) bị nạp báo cáo 20-F năm 2020. Lọc đúng "40-F" nên không lấy bản sửa đổi
+        # 40-F/A (đo thật: 12/141 mã có bản mới nhất là bản sửa đổi, thường chỉ vài trang).
+        wanted = forms + [form40f.FORM] if default_forms else forms
+        refs = list_filings(ticker, wanted, n_filings)
     except ValueError as exc:
         return {"ticker": ticker, "status": "unknown_ticker", "error": str(exc)}
 
@@ -718,11 +731,17 @@ def ingest_company_text(
             "error": f"SEC không có bản khai {'/'.join(forms)} nào cho {ticker}",
         }
 
+    if callable(on_start):
+        on_start(refs[0].form)
+
     total_chunks, indexed = 0, []
     for ref in refs:
         try:
-            path = download_filing(ref)
-            _, _, vector_chunks, _ = process_filing(path)
+            if ref.form == form40f.FORM:
+                vector_chunks = form40f.process_40f(ref)
+            else:
+                path = download_filing(ref)
+                _, _, vector_chunks, _ = process_filing(path)
             if not vector_chunks:
                 continue
             total_chunks += store.upsert_chunks(vector_chunks)
@@ -757,7 +776,8 @@ def ingest_company_text(
     }
 
 
-def ensure_text_available(company_or_ticker: str) -> Dict:
+def ensure_text_available(company_or_ticker: str,
+                          on_start: Optional[Callable[[str], None]] = None) -> Dict:
     """Điểm vào cho agent: nhận tên hoặc mã, đảm bảo văn bản đã sẵn sàng để tìm kiếm.
 
     ⚠️ Ở ĐÂY KHỚP SAI CÒN TỆ HƠN CẢ TRẢ VỀ SỐ SAI.
@@ -773,7 +793,7 @@ def ensure_text_available(company_or_ticker: str) -> Dict:
                 "suggestions": [s["name"] for s in resolved.get("suggestions", [])]}
 
     best = resolved["best"]
-    result = ingest_company_text(best["ticker"])
+    result = ingest_company_text(best["ticker"], on_start=on_start)
     result["company"] = best["name"]
     result["alternatives"] = [c["ticker"] for c in resolved.get("alternatives", [])[:3]]
     return result
