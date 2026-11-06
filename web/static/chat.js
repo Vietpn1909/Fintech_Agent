@@ -350,6 +350,9 @@ async function submit(question) {
           // Toàn văn từ máy chủ là bản chuẩn — vẽ lại một lần cuối từ nó, để kết quả
           // không phụ thuộc vào việc ghép các mẩu có sót gì không.
           streamed = ev.text;
+          // Không còn chữ nào tới sau bản này. Một khung hình đã hẹn từ mẩu cuối mà vẽ sau
+          // dòng này sẽ dựng lại cả khối và xóa mất kỳ số liệu, nút tải hồ sơ gắn phía dưới.
+          frozen = true;
           body.innerHTML = md(ev.text);
           scrollDown();
         } else if (ev.type === 'period') {
