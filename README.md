@@ -417,6 +417,15 @@ Tên mơ hồ (ACB vừa là ngân hàng Việt Nam vừa là Aurora Cannabis) t
 không tự chọn; chọn bên Mỹ thì trang gửi lại TÊN đầy đủ chứ không gửi mã trần "ACB" — mã trần
 vốn mơ hồ, gửi lại nó chỉ nhận lại đúng câu hỏi cũ (bắt được khi viết ca kiểm thử).
 
+**Tải hồ sơ doanh nghiệp: PDF hoặc Excel.** Dưới câu trả lời có số liệu là dòng "Tải hồ sơ", người
+dùng chọn mã (nếu câu trả lời có nhiều doanh nghiệp) rồi bấm PDF hoặc Excel. PDF để đọc và gửi đi:
+số đã làm tròn, năm năm gần nhất. Excel để tính tiếp: số gốc chưa làm tròn, đủ mọi năm, mỗi năm ghi
+mã hồ sơ nguồn. Hồ sơ dựng trực tiếp từ đồ thị và `advisor.assess`, không qua LLM, nên mức và điểm
+luôn trùng khung chat, và không phải xếp hàng sau câu hỏi đang chạy. Số "có thể bị sai" được đánh
+dấu ngay tại ô. Doanh nghiệp Mỹ chỉ có số liệu, không có điểm và mức. Không quy đổi đồng tiền; đơn
+vị đi theo từng năm vì 52 doanh nghiệp có nhiều đồng tiền trong chuỗi năm của mình. Mã lệnh ở
+[src/agent/export_profile.py](src/agent/export_profile.py).
+
 **Báo trước khi phải tự tải báo cáo.** Lần đầu hỏi về một doanh nghiệp Mỹ chưa có văn bản,
 `search_filings` tải và lập chỉ mục 10-K mất 36–45 giây. Nay trang chat hiện "lần đầu hỏi về
 X: đang tải và lập chỉ mục báo cáo năm — khoảng 40 giây…" thay cho một vòng quay không lời
@@ -551,7 +560,7 @@ máy chủ có GPU: sửa `fetch('/api/...')` thành URL của tunnel và gửi 
 | Agent đầu-cuối | ✅ | Chấm chặt: **56/56** câu tra số · **97,5%** trên bộ câu khó (3 lượt), 0 số sai bậc tới người đọc — xem [`experiments/`](experiments/) |
 | Chức năng ngoài hỏi–đáp | ✅ | Hồ sơ tự động · theo dõi & cảnh báo · mạng lưới sở hữu · so sánh ngành · **gợi ý đầu tư** (kèm P/E, P/B tham khảo) |
 | Sao lưu & khôi phục | ✅ | Neo4j + Qdrant · 348 MB/31 giây · **đã kiểm chứng khôi phục 10/10 chỉ tiêu** |
-| Kiểm thử | ✅ | **623 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 200 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc, đọc 40-F · 186 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý, cảnh báo số có thể sai) |
+| Kiểm thử | ✅ | **746 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 123 xuất hồ sơ PDF/Excel · 200 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc, đọc 40-F · 186 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý, cảnh báo số có thể sai) |
 | Đa tiền tệ | ✅ | USD, EUR, JPY, TWD, CNY, DKK... có chặn trộn lẫn khi so sánh |
 | Chấm điểm RAGAS | ⏳ | Tùy chọn — thước đo dò số đã đủ mạnh và không cần LLM giám khảo |
 
@@ -1825,6 +1834,7 @@ src/agent/
     ownership.py            Mạng lưới sở hữu nhiều tầng — kinh tế KHÁC kiểm soát
     peers.py                So sánh ngành: tự tìm nhóm, xếp hạng, chặn trộn đồng tiền
     advisor.py              Gợi ý đầu tư: điểm 5 nhóm + bối cảnh ngành, chốt chặn, cảnh báo bắt buộc
+    export_profile.py       Xuất hồ sơ một doanh nghiệp ra PDF hoặc Excel, không qua LLM
     macro.py                Vĩ mô thế giới từ FRED + bảng độ nhạy ngành (giả định công bố)
     global_industry.py      Tín hiệu từ doanh nghiệp Mỹ cùng ngành, ánh xạ ngành ↔ SIC
 src/eval/
@@ -1852,9 +1862,11 @@ tests/test_vietnam.py       Tầng Việt Nam: nhận đúng, báo nhập nhằn
 tests/test_verify.py        Lớp đối chiếu số: 29 ca phải bắt, 49 ca không được báo nhầm
 tests/test_answer_pipeline.py  Thu gọn dữ liệu, chiều cạnh đồ thị, máy chủ không kẹt, viết lại khi stream,
                             mã truy cập từ xa, công tắc đối chứng C1–C4
-tests/run_all.py            Chạy cả sáu bộ bằng một lệnh, báo rõ bộ nào bỏ qua vì thiếu dịch vụ
+tests/run_all.py            Chạy cả bảy bộ bằng một lệnh, báo rõ bộ nào bỏ qua vì thiếu dịch vụ
 tests/test_guardrails.py    Các luật trong prompt — chỉ chứng minh được bằng cách hỏi thật
 tests/test_features.py      Ba chức năng mới: theo dõi, mạng lưới sở hữu, so sánh ngành
+tests/test_export.py        Xuất hồ sơ: số trong tệp trùng đồ thị, cảnh báo không rơi, chỉ đọc
+assets/fonts/               Font Be Vietnam Pro (giấy phép OFL) nhúng vào bản PDF
 run_web.py                  Kiểm tra phụ thuộc rồi khởi động máy chủ
 app/streamlit_app.py        (cũ) Giao diện Streamlit — giữ lại để gỡ lỗi, xem mục Giao diện web
 scripts/                    Các bước chạy, đánh số theo thứ tự
