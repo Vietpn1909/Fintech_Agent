@@ -27,7 +27,12 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .back svg{transition:transform .25s var(--ease)}
 .back:hover svg{transform:translateX(-3px)}
 .chead .brand{margin-left:2px}
-.chead-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.chead-right{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+/* Thiếu chỗ thì chỉ chữ trạng thái co lại ("thiếu: Neo4j, Qd…"), chi tiết còn ở title. Nút và
+   logo giữ nguyên cỡ: để chúng co theo thì chữ xuống dòng và thanh tiêu đề vỡ hàng. */
+.chead .back,.chead .brand{flex:0 0 auto}
+.chead .status{min-width:0}
+.chead .status span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 /* ═══════════════════════════════════════════════ vùng cuộn */
 
@@ -195,6 +200,12 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
   .thread{padding-top:22px}
   .m-user .bubble{max-width:88%}
   .chead .brand span:last-child{display:none}
+  /* Năm mục trên một hàng không đủ chỗ: nút chỉ còn biểu tượng, tên nằm ở aria-label. */
+  .chead{gap:8px;padding-right:12px}
+  .chead-right{gap:2px}
+  .chead .back{padding:7px 9px}
+  .chead .back-label{display:none}
+  .chead .status{padding:6px 10px}
 }
 
 
