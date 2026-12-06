@@ -124,10 +124,11 @@ function renderSuggestions() {
   const box = $('#suggest');
   if (!box) return;
   box.innerHTML = '';
-  SAMPLES.forEach((s) => {
+  SAMPLES.forEach((s, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'sg';
+    b.style.setProperty('--i', i);
     b.innerHTML = `<span class="tag ${s.cls}">${esc(s.tag)}</span><span>${esc(s.q)}</span>`;
     b.addEventListener('click', () => { if (!busy) submit(s.q); });
     box.appendChild(b);
@@ -593,9 +594,18 @@ async function newSession() {
 // Dựng lại màn hình chào. Trước đây nút "Mới" gọi location.reload() nên không cần hàm
 // này; giờ chuyển phiên không tải lại trang thì phải tự dựng.
 function renderWelcome() {
+  // Giữ giống hệt phần .welcome trong chat.html, để bấm "Mới" không ra một màn chào khác.
   thread.innerHTML = `<div class="welcome" id="welcome">
+      <div class="welcome-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="#1652f0"/>
+          <rect x="8" y="17" width="4" height="8" rx="1.5" fill="#fff"/>
+          <rect x="14" y="12" width="4" height="13" rx="1.5" fill="#fff"/>
+          <rect x="20" y="7" width="4" height="18" rx="1.5" fill="#19c8b0"/>
+        </svg>
+      </div>
       <h1>Hôm nay bạn muốn tìm hiểu doanh nghiệp nào?</h1>
-      <p>Hỏi về số liệu tài chính, nội dung báo cáo thường niên, hoặc quan hệ giữa các doanh nghiệp.</p>
+      <p>Hỏi về số liệu tài chính, nội dung báo cáo thường niên, hoặc quan hệ giữa các doanh nghiệp. Trợ lý tự chọn nguồn dữ liệu phù hợp.</p>
       <div class="suggest" id="suggest"></div>
     </div>`;
   renderSuggestions();
