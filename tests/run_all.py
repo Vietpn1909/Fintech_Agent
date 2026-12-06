@@ -36,6 +36,7 @@ SUITES = [
     ("test_answer_pipeline.py", ()),
     ("test_features.py", ()),
     ("test_export.py", ()),
+    ("test_web_pages.py", ()),
     ("test_resolver.py", ("neo4j",)),
     ("test_vietnam.py", ("neo4j", "qdrant")),
     ("test_guardrails.py", ("neo4j", "qdrant", "llm")),
