@@ -293,6 +293,27 @@ thread.addEventListener('click', (e) => {
 
 // ══════════════════════════════════════════════ vòng hỏi–đáp
 
+const MIN_QUESTION = 3;
+
+/* Lỗi HTTP thành một câu đọc được. Lỗi 4xx nghĩa là máy chủ vẫn chạy và đã từ chối yêu cầu, nên
+ * không được kèm lời nhắc kiểm tra LM Studio: lời nhắc đó làm người dùng đi sửa sai chỗ. */
+async function requestError(res) {
+  let detail = null;
+  try { detail = (await res.json()).detail; } catch (_) { /* không phải JSON */ }
+  let message = `Máy chủ báo lỗi ${res.status}.`;
+  if (res.status === 422 && Array.isArray(detail)) {
+    const tooShort = detail.find((d) => d.type === 'string_too_short');
+    const tooLong = detail.find((d) => d.type === 'string_too_long');
+    if (tooShort) message = `Câu hỏi quá ngắn, cần ít nhất ${tooShort.ctx?.min_length ?? MIN_QUESTION} ký tự.`;
+    else if (tooLong) message = `Câu hỏi quá dài, tối đa ${tooLong.ctx?.max_length ?? 1000} ký tự.`;
+  } else if (typeof detail === 'string') {
+    message = detail;
+  }
+  const err = new Error(message);
+  err.rejected = res.status >= 400 && res.status < 500;
+  return err;
+}
+
 async function submit(question) {
   if (busy) return;
   // Chưa có phiên nào thì tạo ngay, TRƯỚC khi gửi câu hỏi — nếu tạo sau thì câu đầu tiên
@@ -345,7 +366,7 @@ async function submit(question) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, session_id: currentSession }),
     });
-    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    if (!res.ok || !res.body) throw await requestError(res);
 
     /* Đọc SSE bằng tay thay vì dùng EventSource, vì EventSource CHỈ làm được GET — mà
      * câu hỏi phải đi bằng POST (dài, và không nên nằm trong URL hay log máy chủ). */
@@ -427,7 +448,8 @@ async function submit(question) {
       }
     }
   } catch (err) {
-    fail(String(err.message || err),
+    // Máy chủ đã đọc và từ chối câu hỏi thì lỗi nằm ở câu hỏi, không phải ở LM Studio hay Docker.
+    fail(String(err.message || err), err.rejected ? '' :
       'Kiểm tra máy chủ còn chạy không, và LM Studio đã bật server chưa (tab Developer → Start Server).');
   } finally {
     busy = false;
@@ -467,6 +489,7 @@ async function loadHealth() {
 
 const input = $('#input');
 input.addEventListener('input', () => {
+  input.setCustomValidity('');
   input.style.height = 'auto';
   input.style.height = Math.min(input.scrollHeight, 160) + 'px';
 });
@@ -479,6 +502,13 @@ $('#composer').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = input.value.trim();
   if (!q || busy) return;
+  // Máy chủ chỉ nhận câu hỏi từ MIN_QUESTION ký tự (AskRequest trong web/server.py). Chặn ngay ở
+  // đây: gửi đi thì chỉ nhận lại lỗi 422 và một phiên trò chuyện rỗng.
+  if (q.length < MIN_QUESTION) {
+    input.setCustomValidity(`Câu hỏi cần ít nhất ${MIN_QUESTION} ký tự, ví dụ "Doanh thu FPT năm 2025".`);
+    input.reportValidity();
+    return;
+  }
   input.value = '';
   input.style.height = 'auto';
   submit(q);
