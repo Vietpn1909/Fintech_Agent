@@ -255,11 +255,14 @@ def group_5() -> None:
     header("NHÓM 5 — Lời nói thật còn nguyên sau khi đổi giao diện")
     plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", PAGES["index"]))
     for phrase in ("Giới hạn — nói thẳng", "Báo cáo thường niên Việt Nam mới phủ rổ VN30", "Không quy đổi tỷ giá",
-                   "Đồ thị trích từ hồ sơ chỉ phủ", "Chậm hơn dịch vụ đám mây", "Chỉ có số liệu theo năm",
+                   "Đồ thị trích từ hồ sơ chỉ phủ", "Mô hình đang dùng chưa được chấm lại", "Câu hỏi được gửi ra ngoài",
+                   "Chỉ có số liệu theo năm",
                    "Gợi ý đầu tư chưa được kiểm định ngược", "Bộ câu tra số thường: 56/56",
                    "con số đúng trên bộ câu khó", "Đây là gợi ý do AI đưa ra, cần cân nhắc kỹ"):
         check(f"còn câu: {phrase}", phrase in plain)
-    for stale in ("100% chính xác", "số không bao giờ đi qua mô hình", "8.001"):
+    # Mô hình gọi qua API: không được hứa "chạy hoàn toàn trên máy" hay "không gửi dữ liệu ra ngoài".
+    for stale in ("100% chính xác", "số không bao giờ đi qua mô hình", "8.001", "chạy hoàn toàn trên máy",
+                  "không gửi dữ liệu ra ngoài"):
         check(f"không còn câu cũ: {stale}", stale not in plain)
 
 

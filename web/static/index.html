@@ -59,7 +59,7 @@
   <div class="wrap">
     <div class="hero-grid">
       <div class="hero-copy">
-        <div class="badge"><span class="dot"></span>Dữ liệu SEC EDGAR và VCI · chạy hoàn toàn trên máy local</div>
+        <div class="badge"><span class="dot"></span>Dữ liệu SEC EDGAR và VCI · mọi con số đều đối chiếu với nguồn</div>
         <h1>
           <span class="line">Hỏi về doanh nghiệp.</span>
           <span class="line grad">Nhận số liệu thật, không phải số bịa.</span>
@@ -309,13 +309,13 @@
         <h3>Mũi tên quay ngược là thứ làm nên agent</h3>
         <p>Nó cho phép hệ thống nhận ra mình thiếu dữ liệu và tự đi lấy thêm, thay vì trả lời bừa
           bằng những gì có sẵn.</p>
-        <p>Tối đa <strong>3 vòng</strong> — model chạy local mà thả tự do sẽ lặp vô hạn khi gặp câu
-          hỏi nó không giải được, và người dùng ngồi chờ mãi không có gì.</p>
+        <p>Tối đa <strong>3 vòng</strong> — mô hình thả tự do có thể lặp mãi khi gặp câu hỏi nó
+          không giải được, và người dùng ngồi chờ mãi không có gì.</p>
       </div>
       <div class="note" data-reveal>
         <h3>Mô hình ngôn ngữ không được viết truy vấn</h3>
-        <p>Cách phổ biến là đưa lược đồ đồ thị cho AI rồi bảo nó sinh câu truy vấn Cypher. Với model
-          nhỏ chạy local, cách đó hỏng theo ba đường: sai cú pháp, <strong>sai ngữ nghĩa mà không có
+        <p>Cách phổ biến là đưa lược đồ đồ thị cho AI rồi bảo nó sinh câu truy vấn Cypher. Cách đó
+          hỏng theo ba đường: sai cú pháp, <strong>sai ngữ nghĩa mà không có
           dấu hiệu gì</strong>, hoặc bị dụ sinh ra lệnh xóa dữ liệu.</p>
         <p>Ở đây mọi truy vấn được viết sẵn và tham số hóa. Mô hình chỉ chọn công cụ và điền tham số
           có kiểu rõ ràng.</p>
@@ -349,7 +349,7 @@
           </svg>
           <div>
             <div class="eval-num">97,5<span>%</span></div>
-            <div class="eval-label">con số đúng trên bộ câu khó · 3 lượt chạy</div>
+            <div class="eval-label">con số đúng trên bộ câu khó · 3 lượt chạy · Gemma 4 26B</div>
           </div>
         </div>
         <p>158 con số trong chuỗi nhiều năm, bảng nhiều doanh nghiệp, báo cáo ngoại tệ. Chấm
@@ -361,7 +361,7 @@
         <div class="eval-num">4<span>s</span></div>
         <div class="eval-label">thời gian trung vị mỗi câu tra số</div>
         <p>Câu hỏi định tính phải đọc nhiều đoạn văn mất 10–20 giây, câu về mạng lưới sở hữu tới
-          25 giây. Đo trên bộ đánh giá 80 câu, một GPU 16 GB.</p>
+          25 giây. Đo với Gemma 4 26B chạy trên một GPU 16 GB, bộ đánh giá 80 câu.</p>
       </div>
       <div class="eval-card" data-reveal>
         <div class="eval-num">9</div>
@@ -386,9 +386,12 @@
           nằm ngoài cụm bán dẫn/đám mây sẽ không có đường đi.
           Riêng <span data-stat="tier_graph_ownership">1.524</span> doanh nghiệp Việt Nam có quan hệ <em>sở hữu</em>,
           nhưng đó là chuyện khác: hai doanh nghiệp chung một quỹ đầu tư không có nghĩa là họ làm ăn với nhau.</li>
-        <li><b>Chậm hơn dịch vụ đám mây.</b> Câu tra số khoảng 4 giây, câu định tính 10–20 giây, câu về
-          mạng lưới sở hữu tới 25 giây, vì mô hình chạy trên GPU 16 GB tại chỗ chứ không phải trên trung tâm
-          dữ liệu. Hỏi doanh nghiệp Mỹ chưa có sẵn văn bản thì lần đầu phải chờ thêm 36–45 giây để nạp.</li>
+        <li><b>Mô hình đang dùng chưa được chấm lại.</b> Các con số đánh giá ở trên đo với Gemma 4 26B chạy
+          trên máy. Hiện hệ thống gọi DeepSeek V4 Flash qua Tencent EdgeOne, chưa chạy lại bộ đánh giá. Lớp
+          đối chiếu số vẫn soát mọi con số như cũ, nhưng tỷ lệ đúng của mô hình mới chưa được đo.</li>
+        <li><b>Câu hỏi được gửi ra ngoài.</b> Câu hỏi và dữ liệu công cụ cần để trả lời được gửi tới nhà
+          cung cấp mô hình. Cơ sở dữ liệu, chỉ mục văn bản và lịch sử trò chuyện vẫn nằm trên máy. Hỏi doanh
+          nghiệp Mỹ chưa có sẵn văn bản thì lần đầu phải chờ thêm 36–45 giây để nạp.</li>
         <li><b>Chỉ có số liệu theo năm.</b> Chưa có số quý, nên câu trả lời có thể dựa trên năm tài chính đã
           kết thúc hơn một năm trước. Mỗi câu trả lời ghi rõ năm tài chính mới nhất đã dùng.</li>
         <li><b>Gợi ý đầu tư chưa được kiểm định ngược.</b> Mức “Nên mua / Theo dõi / Tránh” chấm từ báo cáo tài
@@ -405,13 +408,13 @@
     <div class="sec-head" data-reveal>
       <p class="eyebrow">Công nghệ</p>
       <h2>Những gì chạy bên dưới</h2>
-      <p>Toàn bộ chạy trên máy cá nhân. Không gọi API trả phí, không gửi dữ liệu ra ngoài.</p>
+      <p>Cơ sở dữ liệu và tìm kiếm chạy trên máy cá nhân. Riêng mô hình ngôn ngữ được gọi qua API.</p>
     </div>
     <div class="stack">
       <div class="tech" data-reveal><b>Neo4j</b><span>cơ sở dữ liệu đồ thị — lưu quan hệ, đi được nhiều bước liên tiếp</span></div>
       <div class="tech" data-reveal><b>Qdrant</b><span>cơ sở dữ liệu vector — tìm theo ý nghĩa, không theo từ khóa</span></div>
       <div class="tech" data-reveal><b>LangGraph</b><span>máy trạng thái điều phối bốn khối và vòng lặp suy xét</span></div>
-      <div class="tech" data-reveal><b>LM Studio</b><span>mô hình ngôn ngữ chạy ngay trên máy, dữ liệu không rời khỏi máy</span></div>
+      <div class="tech" data-reveal><b>DeepSeek V4 Flash</b><span>mô hình ngôn ngữ gọi qua Tencent EdgeOne; đổi một dòng cấu hình là quay về chạy trên máy bằng LM Studio</span></div>
       <div class="tech" data-reveal><b>fastembed</b><span>nhúng vector trên CPU, cố ý chừa toàn bộ VRAM cho mô hình</span></div>
       <div class="tech" data-reveal><b>FastAPI</b><span>API và luồng sự kiện thời gian thực cho giao diện này</span></div>
     </div>
