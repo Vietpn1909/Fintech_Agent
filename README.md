@@ -302,6 +302,22 @@ request không khai danh tính (Fair Access Policy).
 Bật LM Studio → tab **Developer** → **Start Server**, đặt **Context Length ≥ 16384**
 (mặc định 4096 sẽ cắt cụt chunk và làm hỏng bước trích xuất đồ thị).
 
+**Hoặc gọi mô hình qua API.** Mã gọi mô hình theo chuẩn OpenAI, nên đổi nơi chạy chỉ là đổi bốn
+biến `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_REASONING_MODEL`, `LLM_EXTRACTION_MODEL` trong `.env` rồi
+khởi động lại máy chủ. Hiện máy chủ web dùng DeepSeek V4 Flash qua Tencent EdgeOne Makers
+(`https://ai-gateway.edgeone.link/v1`, model `@makers/deepseek-v4-flash`); dòng LM Studio cũ giữ
+lại dưới dạng chú thích để quay về. Cần biết khi đổi:
+
+- **Các con số đánh giá trong README đo với Gemma 4 26B chạy local.** Đổi mô hình là phải chạy lại
+  `08_run_eval.py` và `test_guardrails.py` trước khi dùng các con số đó cho mô hình mới. DeepSeek V4.1
+  Flash (qua OpenRouter) đã đạt 60/60, 56/56 và 158/158 câu khó; bản V4 đang dùng chưa được chấm.
+- **Câu hỏi và dữ liệu công cụ được gửi tới nhà cung cấp.** Cơ sở dữ liệu, chỉ mục và lịch sử trò
+  chuyện vẫn ở trên máy.
+- **Mô hình phải tắt được phần suy nghĩ** (`reasoning_effort="none"`) và nhận ép khuôn JSON. Gemma 4
+  31B miễn phí trên Requesty không tắt được nên chậm gấp bốn lần; Claude Haiku 5.5 qua OpenRouter gọi
+  công cụ thiếu tham số.
+- **Cổng không có `/models`** (như EdgeOne) vẫn được tính là sống, xem `src/llm/client.py:ping`.
+
 ## Chạy pipeline
 
 ```bash
@@ -475,7 +491,7 @@ lớp đối chiếu số và bộ chấm, chèn thêm một dòng đầy năm l
 
 | Điểm cuối | Việc |
 |---|---|
-| `GET /api/health` | trạng thái Neo4j / Qdrant / LM Studio, tách riêng từng cái |
+| `GET /api/health` | trạng thái Neo4j / Qdrant / mô hình ngôn ngữ, tách riêng từng cái; `llm_local` cho biết mô hình chạy trên máy hay qua API |
 | `GET /api/stats` | số liệu độ phủ (cache 60 giây) |
 | `GET /api/coverage?q=` | hệ thống đang có gì về một doanh nghiệp |
 | `POST /api/ask` | hỏi, nhận luồng SSE từng bước |
@@ -515,9 +531,9 @@ nên truy cập từ máy khác phải có mã (mục dưới).
 
 ### Deploy
 
-Ràng buộc quyết định mọi thứ: **mô hình ngôn ngữ chạy trên GPU của máy này**. Máy chủ web
-phải nằm ở nơi gọi được LM Studio, nên không thể đẩy toàn bộ lên một dịch vụ đám mây
-thông thường.
+Khi dùng LM Studio, ràng buộc quyết định mọi thứ là **mô hình ngôn ngữ chạy trên GPU của máy
+này**: máy chủ web phải nằm ở nơi gọi được LM Studio. Khi gọi mô hình qua API thì ràng buộc này
+không còn, nhưng máy chủ vẫn cần Neo4j và Qdrant chạy cùng.
 
 ```bash
 # Trong mạng LAN — đủ cho demo trước lớp hoặc hội đồng
