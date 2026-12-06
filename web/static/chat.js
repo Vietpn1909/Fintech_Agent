@@ -451,7 +451,8 @@ async function submit(question) {
   } catch (err) {
     // Máy chủ đã đọc và từ chối câu hỏi thì lỗi nằm ở câu hỏi, không phải ở LM Studio hay Docker.
     fail(String(err.message || err), err.rejected ? '' :
-      'Kiểm tra máy chủ còn chạy không, và LM Studio đã bật server chưa (tab Developer → Start Server).');
+      llmLocal ? 'Kiểm tra máy chủ còn chạy không, và LM Studio đã bật server chưa (tab Developer → Start Server).'
+               : 'Kiểm tra máy chủ còn chạy không, và dịch vụ mô hình còn truy cập được không (khóa API, hạn mức, mạng).');
   } finally {
     busy = false;
     // Làm mới danh sách để tiêu đề phiên (lấy từ câu hỏi đầu tiên) hiện ra ngay.
@@ -463,6 +464,9 @@ async function submit(question) {
 
 // ══════════════════════════════════════════════ đèn trạng thái
 
+// Mô hình chạy trên máy (LM Studio) hay qua API — để lời nhắc khi lỗi chỉ đúng chỗ cần sửa.
+let llmLocal = true;
+
 async function loadHealth() {
   const box = $('#status');
   const paint = (cls, text, title) => {
@@ -471,15 +475,19 @@ async function loadHealth() {
   };
   try {
     const h = await (await fetch('/api/health')).json();
-    if (h.ready) { paint('dot-ok', 'sẵn sàng', 'Neo4j, Qdrant và LM Studio đều phản hồi'); return; }
+    llmLocal = h.llm_local !== false;
+    if (h.ready) { paint('dot-ok', 'sẵn sàng', 'Neo4j, Qdrant và mô hình ngôn ngữ đều phản hồi'); return; }
 
     const down = [];
     if (!h.neo4j) down.push('Neo4j');
     if (!h.qdrant) down.push('Qdrant');
-    if (!h.llm) down.push('LM Studio');
+    // Chỉ nhắc LM Studio khi máy chủ đang dùng nó; dùng dịch vụ ngoài thì lỗi là ở khóa hoặc mạng.
+    const llmName = llmLocal ? 'LM Studio' : 'mô hình ngôn ngữ';
+    if (!h.llm) down.push(llmName);
     paint('dot-bad', 'thiếu: ' + down.join(', '),
-      down.includes('LM Studio')
-        ? 'Bật LM Studio → tab Developer → Start Server'
+      !h.llm
+        ? (h.llm_local === false ? `Không gọi được dịch vụ mô hình: ${(h.detail && h.detail.llm) || 'kiểm tra khóa API và mạng'}`
+                                 : 'Bật LM Studio → tab Developer → Start Server')
         : 'Chạy: docker compose up -d');
   } catch (_) {
     paint('dot-bad', 'máy chủ không phản hồi');

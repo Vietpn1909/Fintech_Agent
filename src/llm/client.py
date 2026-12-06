@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from openai import OpenAI
 from tenacity import retry, stop_after_attempt, wait_exponential
@@ -47,6 +47,35 @@ def get_client() -> OpenAI:
             max_retries=0,  # tự quản lý retry bằng tenacity để kiểm soát nhịp
         )
     return _client
+
+
+def is_local() -> bool:
+    """Mô hình chạy trên chính máy này (LM Studio) hay ở dịch vụ bên ngoài."""
+    from urllib.parse import urlparse
+
+    return (urlparse(settings.llm_base_url).hostname or "") in ("localhost", "127.0.0.1", "::1")
+
+
+def ping(timeout: float = 5.0) -> Tuple[bool, str]:
+    """Máy chủ mô hình có phản hồi và nhận khóa không. Không tốn token nào.
+
+    ⚠️ KHÔNG ĐƯỢC ĐÒI `/models` TRẢ 200. LM Studio và OpenRouter có đường này, nhưng cổng
+    Tencent EdgeOne thì không (404) dù gọi mô hình vẫn chạy bình thường; đòi 200 thì đèn trạng
+    thái báo "thiếu" suốt và bộ kiểm thử bỏ qua cả bộ guardrail. Nên 404 vẫn tính là sống, còn
+    401/403 (khóa bị từ chối) và lỗi máy chủ thì không.
+    """
+    import httpx
+
+    try:
+        resp = httpx.get(f"{settings.llm_base_url}/models", timeout=timeout,
+                         headers={"Authorization": f"Bearer {settings.llm_api_key}"})
+    except Exception as exc:  # noqa: BLE001
+        return False, str(exc)[:200]
+    if resp.status_code in (200, 404):
+        return True, ""
+    if resp.status_code in (401, 403):
+        return False, f"khóa API bị từ chối (HTTP {resp.status_code})"
+    return False, f"HTTP {resp.status_code}"
 
 
 def list_models() -> List[str]:

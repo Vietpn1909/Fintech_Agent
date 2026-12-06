@@ -315,15 +315,13 @@ def health() -> Dict[str, Any]:
     except Exception as exc:  # noqa: BLE001
         status["detail"]["qdrant"] = str(exc)[:200]
 
-    try:
-        import httpx
+    from src.llm.client import is_local, ping
 
-        resp = httpx.get(f"{settings.llm_base_url}/models", timeout=5)
-        status["llm"] = resp.status_code == 200
-        if not status["llm"]:
-            status["detail"]["llm"] = f"HTTP {resp.status_code}"
-    except Exception as exc:  # noqa: BLE001
-        status["detail"]["llm"] = str(exc)[:200]
+    status["llm"], why = ping()
+    if why:
+        status["detail"]["llm"] = why
+    # Tên hiện trên đèn trạng thái khi mô hình hỏng: chỉ nhắc LM Studio khi đúng là đang dùng nó.
+    status["llm_local"] = is_local()
 
     # Số câu hỏi đang chờ hoặc đang chạy. Giữ lại vì chính con số này đã lộ ra lỗi rò
     # rỉ cổng: nó đứng yên ở 1 trong khi không còn luồng agent nào chạy.

@@ -63,15 +63,18 @@ async function loadHealth() {
   };
   try {
     const h = await (await fetch('/api/health')).json();
-    if (h.ready) { paint('dot-ok', 'sẵn sàng', 'Neo4j, Qdrant và LM Studio đều phản hồi'); return; }
+    if (h.ready) { paint('dot-ok', 'sẵn sàng', 'Neo4j, Qdrant và mô hình ngôn ngữ đều phản hồi'); return; }
 
     const down = [];
     if (!h.neo4j) down.push('Neo4j');
     if (!h.qdrant) down.push('Qdrant');
-    if (!h.llm) down.push('LM Studio');
+    // Chỉ nhắc LM Studio khi máy chủ đang dùng nó; dùng dịch vụ ngoài thì lỗi là ở khóa hoặc mạng.
+    const llmName = h.llm_local === false ? 'mô hình ngôn ngữ' : 'LM Studio';
+    if (!h.llm) down.push(llmName);
     paint('dot-bad', 'thiếu: ' + down.join(', '),
-      down.includes('LM Studio')
-        ? 'Bật LM Studio → tab Developer → Start Server'
+      !h.llm
+        ? (h.llm_local === false ? `Không gọi được dịch vụ mô hình: ${(h.detail && h.detail.llm) || 'kiểm tra khóa API và mạng'}`
+                                 : 'Bật LM Studio → tab Developer → Start Server')
         : 'Chạy: docker compose up -d');
   } catch (_) {
     paint('dot-bad', 'máy chủ không phản hồi');

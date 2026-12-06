@@ -57,12 +57,12 @@ def _probe() -> dict:
         alive["neo4j"] = True
     except Exception:  # noqa: BLE001
         alive["neo4j"] = False
-    for name, url in (("qdrant", f"{settings.qdrant_url}/collections"),
-                      ("llm", f"{settings.llm_base_url}/models")):
-        try:
-            alive[name] = httpx.get(url, timeout=5).status_code == 200
-        except Exception:  # noqa: BLE001
-            alive[name] = False
+    try:
+        alive["qdrant"] = httpx.get(f"{settings.qdrant_url}/collections", timeout=5).status_code == 200
+    except Exception:  # noqa: BLE001
+        alive["qdrant"] = False
+    from src.llm.client import ping
+    alive["llm"] = ping()[0]
     return alive
 
 
