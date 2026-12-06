@@ -417,6 +417,13 @@ Tên mơ hồ (ACB vừa là ngân hàng Việt Nam vừa là Aurora Cannabis) t
 không tự chọn; chọn bên Mỹ thì trang gửi lại TÊN đầy đủ chứ không gửi mã trần "ACB" — mã trần
 vốn mơ hồ, gửi lại nó chỉ nhận lại đúng câu hỏi cũ (bắt được khi viết ca kiểm thử).
 
+**Giao diện: tông sáng, chuyển động có ý nghĩa.** Điểm nhấn ở trang chủ là màn minh họa một câu
+trả lời: câu hỏi được gõ ra, các bước sáng dần, con số đếm lên, rồi đóng dấu khớp nguồn. Số trong đó
+là số thật, `tests/test_web_pages.py` đối chiếu với đồ thị nên không thể lệch âm thầm. Chuyển động chỉ
+dùng transform và opacity, có nút tạm dừng, và đứng yên khi bật "giảm chuyển động". Tắt JavaScript
+hay API hỏng thì trang vẫn đọc được với số dự phòng. Font tự lưu trong `web/static/fonts/`, trang
+không tải gì từ bên ngoài.
+
 **Tải hồ sơ doanh nghiệp: PDF hoặc Excel.** Dưới câu trả lời có số liệu là dòng "Tải hồ sơ", người
 dùng chọn mã (nếu câu trả lời có nhiều doanh nghiệp) rồi bấm PDF hoặc Excel. PDF để đọc và gửi đi:
 số đã làm tròn, năm năm gần nhất. Excel để tính tiếp: số gốc chưa làm tròn, đủ mọi năm, mỗi năm ghi
@@ -560,7 +567,7 @@ máy chủ có GPU: sửa `fetch('/api/...')` thành URL của tunnel và gửi 
 | Agent đầu-cuối | ✅ | Chấm chặt: **56/56** câu tra số · **97,5%** trên bộ câu khó (3 lượt), 0 số sai bậc tới người đọc — xem [`experiments/`](experiments/) |
 | Chức năng ngoài hỏi–đáp | ✅ | Hồ sơ tự động · theo dõi & cảnh báo · mạng lưới sở hữu · so sánh ngành · **gợi ý đầu tư** (kèm P/E, P/B tham khảo) |
 | Sao lưu & khôi phục | ✅ | Neo4j + Qdrant · 348 MB/31 giây · **đã kiểm chứng khôi phục 10/10 chỉ tiêu** |
-| Kiểm thử | ✅ | **746 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 123 xuất hồ sơ PDF/Excel · 200 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc, đọc 40-F · 186 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý, cảnh báo số có thể sai) |
+| Kiểm thử | ✅ | **864 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 123 xuất hồ sơ PDF/Excel · 118 giao diện tĩnh · 200 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc, đọc 40-F · 186 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý, cảnh báo số có thể sai) |
 | Đa tiền tệ | ✅ | USD, EUR, JPY, TWD, CNY, DKK... có chặn trộn lẫn khi so sánh |
 | Chấm điểm RAGAS | ⏳ | Tùy chọn — thước đo dò số đã đủ mạnh và không cần LLM giám khảo |
 
@@ -1848,7 +1855,8 @@ web/static/index.html       Trang chủ: agent biết gì, hỏi được gì, h
 web/static/chat.html        Trang trò chuyện, không có gì ngoài hội thoại
 web/static/styles.css       Hệ thiết kế dùng chung: màu, nút, chuyển động
 web/static/chat.css         Riêng cho trang trò chuyện
-web/static/home.js          Hiện dần khi cuộn, đếm số, đổ số liệu thật vào trang
+web/static/fonts/           Font Be Vietnam Pro tự lưu, không gọi Google Fonts
+web/static/home.js          Đổ số liệu thật, màn minh họa câu trả lời, hiện dần khi cuộn, đếm số
 web/static/chat.js          Đọc SSE, dựng Markdown, gấp dấu vết agent lại
 src/graph/curation.py       Áp bảng dọn thực thể NGAY TẠI bước nạp (bền qua chạy lại)
 src/ingest/vietnam.py       Tầng số liệu doanh nghiệp Việt Nam, gọi thẳng API VCI
@@ -1866,6 +1874,7 @@ tests/run_all.py            Chạy cả bảy bộ bằng một lệnh, báo rõ
 tests/test_guardrails.py    Các luật trong prompt — chỉ chứng minh được bằng cách hỏi thật
 tests/test_features.py      Ba chức năng mới: theo dõi, mạng lưới sở hữu, so sánh ngành
 tests/test_export.py        Xuất hồ sơ: số trong tệp trùng đồ thị, cảnh báo không rơi, chỉ đọc
+tests/test_web_pages.py     Giao diện: biến CSS, tương phản, chuyển động, ID khớp JS, số minh họa trùng đồ thị
 assets/fonts/               Font Be Vietnam Pro (giấy phép OFL) nhúng vào bản PDF
 run_web.py                  Kiểm tra phụ thuộc rồi khởi động máy chủ
 app/streamlit_app.py        (cũ) Giao diện Streamlit — giữ lại để gỡ lỗi, xem mục Giao diện web
