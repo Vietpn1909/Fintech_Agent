@@ -36,6 +36,13 @@ console = Console()
 RESULTS_PATH = PROCESSED_DIR / "eval_results.json"
 
 
+def _dicts(items) -> list:
+    """Chỉ giữ phần tử dạng bảng. Hồ sơ tự động (brief.py) có trường `relations` là danh sách
+    chuỗi, không phải cạnh đồ thị; bản trước gọi .get() trên chuỗi và làm sập cả lượt chạy
+    đánh giá ở câu thứ 69/80 (gặp khi thử DeepSeek, model này gọi công cụ hồ sơ)."""
+    return [x for x in (items or []) if isinstance(x, dict)]
+
+
 def collect_contexts(observations) -> list:
     """Gom các đoạn văn bản mà agent thực sự đã dùng — RAGAS cần chúng làm 'context'."""
     contexts = []
@@ -43,17 +50,17 @@ def collect_contexts(observations) -> list:
         result = obs.get("result")
         if not isinstance(result, dict):
             continue
-        for hit in result.get("results", []) or []:
+        for hit in _dicts(result.get("results")):
             if hit.get("text"):
                 contexts.append(hit["text"][:1500])
-        for rel in result.get("relations", []) or []:
+        for rel in _dicts(result.get("relations")):
             if rel.get("evidence"):
                 contexts.append(f"{rel['source']} -[{rel['relation']}]-> {rel['target']}: {rel['evidence']}")
         # Kết quả graph_path — trước đây không được gom nên RAGAS chấm câu bắc cầu như
         # thể agent không có căn cứ nào.
         for key in ("business_paths", "ownership_paths"):
-            for path in result.get(key, []) or []:
-                for edge in path.get("edges", []):
+            for path in _dicts(result.get(key)):
+                for edge in _dicts(path.get("edges")):
                     contexts.append(f"{edge['source']} -[{edge['relation']}]-> "
                                     f"{edge['target']}: {edge.get('evidence') or ''}")
         # Số liệu tài chính cũng là ngữ cảnh — nếu không đưa vào, RAGAS sẽ chấm mọi câu
