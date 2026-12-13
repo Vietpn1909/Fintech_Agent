@@ -387,7 +387,7 @@
           Riêng <span data-stat="tier_graph_ownership">1.524</span> doanh nghiệp Việt Nam có quan hệ <em>sở hữu</em>,
           nhưng đó là chuyện khác: hai doanh nghiệp chung một quỹ đầu tư không có nghĩa là họ làm ăn với nhau.</li>
         <li><b>Mô hình đang dùng chưa được chấm lại.</b> Các con số đánh giá ở trên đo với Gemma 4 26B chạy
-          trên máy. Hiện hệ thống gọi DeepSeek V4 Flash qua Tencent EdgeOne, chưa chạy lại bộ đánh giá. Lớp
+          trên máy. Mô hình hiện dùng (<span data-llm>gọi qua API</span>) chưa chạy lại bộ đánh giá. Lớp
           đối chiếu số vẫn soát mọi con số như cũ, nhưng tỷ lệ đúng của mô hình mới chưa được đo.</li>
         <li><b>Câu hỏi được gửi ra ngoài.</b> Câu hỏi và dữ liệu công cụ cần để trả lời được gửi tới nhà
           cung cấp mô hình. Cơ sở dữ liệu, chỉ mục văn bản và lịch sử trò chuyện vẫn nằm trên máy. Hỏi doanh
@@ -414,7 +414,7 @@
       <div class="tech" data-reveal><b>Neo4j</b><span>cơ sở dữ liệu đồ thị — lưu quan hệ, đi được nhiều bước liên tiếp</span></div>
       <div class="tech" data-reveal><b>Qdrant</b><span>cơ sở dữ liệu vector — tìm theo ý nghĩa, không theo từ khóa</span></div>
       <div class="tech" data-reveal><b>LangGraph</b><span>máy trạng thái điều phối bốn khối và vòng lặp suy xét</span></div>
-      <div class="tech" data-reveal><b>DeepSeek V4 Flash</b><span>mô hình ngôn ngữ gọi qua Tencent EdgeOne; đổi một dòng cấu hình là quay về chạy trên máy bằng LM Studio</span></div>
+      <div class="tech" data-reveal><b data-llm-model>Mô hình ngôn ngữ</b><span>gọi qua <span data-llm-provider>API</span>, tương thích OpenAI; đổi cấu hình là chuyển nhà cung cấp hoặc quay về chạy trên máy bằng LM Studio</span></div>
       <div class="tech" data-reveal><b>fastembed</b><span>nhúng vector trên CPU, cố ý chừa toàn bộ VRAM cho mô hình</span></div>
       <div class="tech" data-reveal><b>FastAPI</b><span>API và luồng sự kiện thời gian thực cho giao diện này</span></div>
     </div>

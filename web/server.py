@@ -183,6 +183,12 @@ _queue_depth = {"n": 0}
 _stats_cache: Dict[str, Any] = {"at": 0.0, "data": None}
 
 
+def _llm_provider() -> str:
+    from src.llm.client import provider_name
+
+    return provider_name()
+
+
 def collect_stats() -> Dict[str, Any]:
     """Số liệu độ phủ cho trang chủ. Cache 60 giây — đây là truy vấn đếm toàn đồ thị."""
     if _stats_cache["data"] and time.time() - _stats_cache["at"] < 60:
@@ -275,6 +281,7 @@ def collect_stats() -> Dict[str, Any]:
             "graph_from_ownership": from_ownership[0]["n"] if from_ownership else 0,
         },
         "model": settings.llm_reasoning_model,
+        "llm_provider": _llm_provider(),
     }
     _stats_cache.update({"at": time.time(), "data": data})
     return data

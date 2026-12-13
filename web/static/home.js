@@ -50,6 +50,13 @@ async function loadStats() {
         .forEach((el) => { el.textContent = nf.format(val); });
     }
     if (s.model) $('#modelName').textContent = s.model;
+    // Tên mô hình và nơi chạy lấy từ cấu hình máy chủ: đổi nhà cung cấp không phải sửa trang.
+    if (s.model) {
+      const where = s.llm_provider ? ` qua ${s.llm_provider}` : '';
+      document.querySelectorAll('[data-llm]').forEach((el) => { el.textContent = s.model + where; });
+      document.querySelectorAll('[data-llm-model]').forEach((el) => { el.textContent = s.model; });
+    }
+    if (s.llm_provider) document.querySelectorAll('[data-llm-provider]').forEach((el) => { el.textContent = s.llm_provider; });
   } catch (_) { /* trang giới thiệu vẫn phải đọc được khi Docker chưa bật */ }
 }
 
