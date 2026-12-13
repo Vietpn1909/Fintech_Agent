@@ -67,6 +67,7 @@ PYTHON = str(ROOT / ".venv" / "Scripts" / "python.exe")
 #   mô tả DN  gần như không đổi         -> 90 ngày
 #   BCTN      công bố khoảng tháng Tư   -> 30 ngày; tra sớm chỉ tốn HEAD request
 #   SEC       hồ sơ nộp bất cứ lúc nào  -> 1 ngày
+#   vốn hóa   đổi theo giá mỗi phiên    -> 1 ngày
 STEPS: List[Dict[str, Any]] = [
     {
         "name": "vn_metrics",
@@ -74,6 +75,15 @@ STEPS: List[Dict[str, Any]] = [
         "label": "Số liệu tài chính Việt Nam (VCI)",
         "cmds": [["scripts/12_load_vietnam_metrics.py", "--apply"]],
         "watch": ["financial_years", "vn_latest_year"],
+    },
+    {
+        # Vốn hóa đổi theo giá mỗi phiên, và gợi ý đầu tư bỏ hẳn P/E khi vốn hóa quá cũ
+        # (advisor.MAX_MCAP_AGE_DAYS) — nên lấy mỗi ngày. Một lần gọi API cho cả sàn.
+        "name": "vn_market_cap",
+        "every_days": 1,
+        "label": "Vốn hóa thị trường Việt Nam (VCI)",
+        "cmds": [["scripts/26_load_vietnam_market_cap.py", "--apply"]],
+        "watch": [],
     },
     {
         "name": "vn_shareholders",

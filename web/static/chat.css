@@ -27,38 +27,55 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .back svg{transition:transform .25s var(--ease)}
 .back:hover svg{transform:translateX(-3px)}
 .chead .brand{margin-left:2px}
-.chead-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.chead-right{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+/* Thiếu chỗ thì chỉ chữ trạng thái co lại ("thiếu: Neo4j, Qd…"), chi tiết còn ở title. Nút và
+   logo giữ nguyên cỡ: để chúng co theo thì chữ xuống dòng và thanh tiêu đề vỡ hàng. */
+.chead .back,.chead .brand{flex:0 0 auto}
+.chead .status{min-width:0}
+.chead .status span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 /* ═══════════════════════════════════════════════ vùng cuộn */
 
 .scroller{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain}
 .scroller::-webkit-scrollbar{width:10px}
-.scroller::-webkit-scrollbar-thumb{background:#cfe3f5;border-radius:10px;
+.scroller::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:10px;
   border:3px solid var(--bg);background-clip:padding-box}
-.scroller::-webkit-scrollbar-thumb:hover{background:#b4d2ea;background-clip:padding-box}
-.thread{width:min(830px,92vw);margin:0 auto;padding:34px 0 40px}
+.scroller::-webkit-scrollbar-thumb:hover{background:var(--faint);background-clip:padding-box}
+/* Tính theo bề rộng khung chứa, không theo cửa sổ: thanh bên chiếm 264px nên 830px hay 92vw đều
+   có thể rộng hơn phần còn lại, và nội dung tràn ngang ở cửa sổ 901–1094px. */
+.thread{width:min(830px,calc(100% - 40px));margin:0 auto;padding:34px 0 40px}
 
 /* ═══════════════════════════════════════════════ màn hình chào */
 
-.welcome{text-align:center;padding:36px 0 18px}
-.welcome-art{width:min(360px,80%);margin:0 auto 20px;display:block}
-.welcome h1{font-size:clamp(24px,3.6vw,32px);margin:0 0 12px;font-weight:730}
-.welcome p{margin:0 auto 32px;max-width:520px;font-size:16px;color:var(--muted)}
+.welcome{text-align:center;padding:18px 0 18px}
+.welcome-mark{position:relative;width:56px;height:56px;margin:0 auto 18px;animation:pop .5s var(--spring) both}
+.welcome-mark svg{position:relative;display:block;width:56px;height:56px;filter:drop-shadow(0 10px 18px rgba(22,82,240,.3))}
+/* Hai vòng lan ra từ biểu tượng, chạy vài nhịp rồi tự dừng. */
+.welcome-mark::before,.welcome-mark::after{content:"";position:absolute;inset:0;border-radius:22px;
+  border:2px solid var(--sky);opacity:0;animation:ring 2.4s var(--ease) .3s 4}
+.welcome-mark::after{animation-delay:1.1s;border-color:var(--mint)}
+@keyframes ring{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.85)}}
+.welcome h1{font-size:clamp(25px,3.6vw,34px);margin:0 0 12px;line-height:1.25;animation:rise .6s var(--ease) .08s both}
+.welcome p{margin:0 auto 30px;max-width:540px;font-size:16px;color:var(--muted);animation:rise .6s var(--ease) .16s both}
 
-.suggest{display:grid;grid-template-columns:1fr 1fr;gap:11px;text-align:left}
+.suggest{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
 .sg{
-  display:flex;gap:13px;align-items:flex-start;background:var(--surface);
+  display:flex;gap:13px;align-items:flex-start;background:var(--surface);min-height:44px;
   border:1px solid var(--line);border-radius:14px;padding:15px 17px;cursor:pointer;
   font-family:inherit;font-size:14.5px;line-height:1.5;color:var(--body);
   box-shadow:var(--sh-1);text-align:left;
-  transition:box-shadow .26s var(--ease),border-color .26s;
+  transition:box-shadow .26s var(--ease),border-color .26s,transform .18s var(--ease);
+  animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*55ms + .22s);
 }
-.sg:hover{box-shadow:var(--sh-2);border-color:var(--sky)}
+.sg:hover{box-shadow:var(--sh-2);border-color:var(--sky);transform:translateY(-2px)}
+.sg:active{transform:scale(.985)}
 .sg .tag{flex:0 0 auto;margin-top:1px}
+/* Số gợi ý lẻ: thẻ cuối trải hết hàng thay vì để trống một ô. */
+.sg:last-child:nth-child(odd){grid-column:1 / -1}
 
 /* ═══════════════════════════════════════════════ tin nhắn */
 
-.msg{margin-bottom:26px}
+.msg{margin-bottom:26px;animation:rise .38s var(--ease) both}
 
 /* Người dùng: bong bóng lệch phải. Quy ước quen thuộc, và nó tách bạch ai đang nói mà
    không cần nhãn chữ. */
@@ -82,13 +99,13 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .body ul,.body ol{margin:0 0 12px;padding-left:22px}
 .body li{margin-bottom:5px}
 .body li::marker{color:var(--mint)}
-.body h3,.body h4,.body h5{font-size:16px;margin:20px 0 9px;font-weight:680}
-.body strong{color:var(--ink);font-weight:640}
+.body h3,.body h4,.body h5{font-size:16px;margin:20px 0 9px;font-weight:600}
+.body strong{color:var(--ink);font-weight:600}
 .body table{border-collapse:collapse;margin:0 0 14px;font-size:14px;
   display:block;overflow-x:auto;max-width:100%;border-radius:10px}
 .body th,.body td{border-bottom:1px solid var(--line);padding:9px 14px;
   text-align:left;white-space:nowrap}
-.body thead th{background:var(--bg-alt);color:var(--muted);font-weight:650;
+.body thead th{background:var(--bg-alt);color:var(--muted);font-weight:600;
   font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
 .body td.num,.body th.num{text-align:right;font-family:var(--mono)}
 .body tbody tr:last-child td{border-bottom:none}
@@ -98,7 +115,33 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .working{display:flex;align-items:center;gap:11px;color:var(--muted);font-size:15px}
 .spin{width:15px;height:15px;border:2px solid var(--line-2);border-top-color:var(--sky);
   border-radius:50%;animation:spin .75s linear infinite;flex:0 0 auto}
-.working em{font-style:normal;color:var(--body)}
+/* Vệt sáng chạy qua dòng trạng thái: đang làm việc, không phải đang treo. */
+.working em{font-style:normal;color:transparent;font-weight:500;
+  background:linear-gradient(100deg,var(--body) 35%,var(--sky) 50%,var(--body) 65%);background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;animation:shine 2s linear infinite}
+
+/* ═══════════════════════════════════════════════ kỳ số liệu */
+
+.period{margin-top:12px;padding:8px 12px;border-left:3px solid var(--sky);
+  background:var(--bg-sky);border-radius:0 8px 8px 0;font-size:13px;color:var(--body);
+  line-height:1.5;animation:rise .4s var(--ease) both}
+.period b{color:var(--ink);font-weight:600}
+
+/* ═══════════════════════════════════════════════ tải hồ sơ */
+
+.export{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;
+  color:var(--muted);animation:rise .4s var(--ease) .06s both}
+.export b{color:var(--ink);font-weight:600}
+.export select,.export button{
+  font-family:inherit;font-size:13px;color:var(--ink);background:var(--surface);min-height:34px;
+  border:1px solid var(--line-2);border-radius:9px;padding:4px 12px;
+}
+.export button{cursor:pointer;font-weight:600;
+  transition:border-color .18s,background .18s,transform .14s var(--ease)}
+.export button:hover:not(:disabled){border-color:var(--sky);background:var(--bg-sky)}
+.export button:active:not(:disabled){transform:scale(.96)}
+.export button:disabled{opacity:.55;cursor:default}
+.export .err-text{color:#b91c1c}
 
 /* ═══════════════════════════════════════════════ dấu vết gấp lại */
 
@@ -112,7 +155,7 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .trace summary:hover{background:var(--surface-2);color:var(--ink)}
 .trace summary .chev{transition:transform .28s var(--ease);flex:0 0 auto}
 .trace[open] summary .chev{transform:rotate(90deg)}
-.trace summary b{color:var(--ink);font-weight:640}
+.trace summary b{color:var(--ink);font-weight:600}
 .trace-body{padding:6px 16px 14px;border-top:1px solid var(--line)}
 
 .step{position:relative;padding:0 0 15px 20px;border-left:2px solid var(--line);margin-left:6px}
@@ -123,7 +166,7 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .s-execute::before{border-color:var(--sky)}
 .s-reflect::before{border-color:var(--violet)}
 .s-compose::before{border-color:var(--amber)}
-.step-t{font-size:13.5px;font-weight:640;color:var(--ink);display:flex;
+.step-t{font-size:13.5px;font-weight:600;color:var(--ink);display:flex;
   align-items:baseline;gap:9px}
 .step-s{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto}
 .step-d{font-size:12.8px;color:var(--muted);margin-top:2px}
@@ -134,12 +177,12 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
   border-radius:7px;padding:7px 10px;margin-top:7px;overflow-x:auto;
   white-space:pre-wrap;word-break:break-word}
 .ok{color:var(--mint-ink)}
-.more{color:var(--amber)}
+.more{color:var(--amber-ink)}
 .skip{opacity:.5}
 
 /* ═══════════════════════════════════════════════ lỗi */
 
-.err{border:1px solid rgba(251,113,133,.4);background:#fff5f7;border-radius:12px;padding:15px 17px}
+.err{border:1px solid rgba(225,29,72,.34);background:#fff5f7;border-radius:12px;padding:15px 17px}
 .err b{color:var(--coral)}
 .err p{margin:7px 0 0;font-size:14px;color:var(--body)}
 
@@ -148,33 +191,33 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .dock{flex:0 0 auto;padding:0 0 22px;background:
   linear-gradient(180deg,rgba(255,255,255,0),var(--bg) 34%)}
 .composer{
-  width:min(830px,92vw);margin:0 auto;display:flex;gap:11px;align-items:flex-end;
+  width:min(830px,calc(100% - 40px));margin:0 auto;display:flex;gap:11px;align-items:flex-end;
   background:var(--surface);border:1px solid var(--line-2);border-radius:20px;
   padding:10px 10px 10px 20px;box-shadow:var(--sh-2);
   transition:border-color .22s,box-shadow .22s;
 }
-.composer:focus-within{border-color:var(--sky);box-shadow:0 0 0 4px rgba(14,165,233,.13),var(--sh-2)}
+.composer:focus-within{border-color:var(--sky);box-shadow:0 0 0 4px rgba(22,82,240,.13),var(--sh-2)}
+/* Ô nhập đã có viền và quầng sáng khi đang gõ; thêm vòng nét đứt của trình duyệt chỉ làm rối. */
+.composer textarea:focus-visible{outline:none}
 .composer textarea{
   flex:1;border:none;outline:none;background:none;resize:none;
-  font-family:inherit;font-size:15.5px;line-height:1.6;color:var(--ink);
+  /* 16px: nhỏ hơn thì iOS tự phóng to trang khi chạm vào ô nhập. */
+  font-family:inherit;font-size:16px;line-height:1.6;color:var(--ink);
   padding:9px 0;max-height:160px;
 }
 .composer textarea::placeholder{color:var(--faint)}
 .send{
   width:44px;height:44px;flex:0 0 auto;border:none;border-radius:14px;cursor:pointer;
   background:var(--grad);color:#fff;display:grid;place-items:center;
-  box-shadow:var(--sh-sky);transition:box-shadow .22s var(--ease),opacity .2s;
+  box-shadow:var(--sh-sky);transition:box-shadow .22s var(--ease),opacity .2s,transform .14s var(--ease);
 }
-.send:hover:not(:disabled){box-shadow:0 14px 30px -8px rgba(14,165,233,.6)}
+.send svg{transition:transform .22s var(--ease)}
+.send:hover:not(:disabled){box-shadow:0 14px 30px -8px rgba(22,82,240,.6)}
+.send:hover:not(:disabled) svg{transform:translate(2px,-2px)}
+.send:active:not(:disabled){transform:scale(.93)}
 .send:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
-.hint{width:min(830px,92vw);margin:9px auto 0;font-size:12px;color:var(--faint);text-align:center}
+.hint{width:min(830px,calc(100% - 40px));margin:9px auto 0;font-size:12.5px;color:var(--faint);text-align:center}
 
-@media (max-width:640px){
-  .suggest{grid-template-columns:1fr}
-  .thread{padding-top:22px}
-  .m-user .bubble{max-width:88%}
-  .chead .brand span:last-child{display:none}
-}
 
 
 /* ---------------------------------------------------------------- thanh bên phiên
@@ -194,13 +237,13 @@ body.sb-off{--sb-w:0px}
 .sb-new{
   width:100%;display:flex;align-items:center;justify-content:center;gap:7px;
   padding:10px 12px;border-radius:10px;border:1px solid var(--line);
-  background:var(--card);color:var(--ink);font:inherit;font-weight:620;font-size:13.5px;
+  background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:13.5px;
   cursor:pointer;transition:all .18s var(--ease);white-space:nowrap
 }
 .sb-new:hover{border-color:var(--sky);box-shadow:var(--sh-1)}
 .sb-list{flex:1 1 auto;overflow-y:auto;padding:4px 8px 8px;min-width:var(--sb-w)}
 .sb-list::-webkit-scrollbar{width:8px}
-.sb-list::-webkit-scrollbar-thumb{background:#cfe3f5;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+.sb-list::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 
 .sb-item{
   display:flex;align-items:center;gap:6px;width:100%;
@@ -208,17 +251,18 @@ body.sb-off{--sb-w:0px}
   cursor:pointer;transition:background .15s var(--ease)
 }
 .sb-item:hover{background:var(--card)}
-.sb-item.on{background:var(--card);box-shadow:inset 2px 0 0 var(--sky)}
+.sb-item.on{background:var(--card);box-shadow:inset 3px 0 0 var(--sky),var(--sh-1)}
 .sb-title{
   flex:1 1 auto;min-width:0;font-size:13.2px;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 }
-.sb-item.on .sb-title{font-weight:620}
+.sb-item.on .sb-title{font-weight:600}
 .sb-del{
   flex:0 0 auto;opacity:0;border:0;background:none;color:var(--muted);
   cursor:pointer;padding:3px;border-radius:6px;line-height:0;transition:all .15s var(--ease)
 }
 .sb-item:hover .sb-del{opacity:1}
+.sb-item:focus-within .sb-del,.sb-del:focus-visible{opacity:1}
 .sb-del:hover{color:#dc2626;background:#fee2e2}
 .sb-empty{padding:14px 10px;font-size:12.8px;color:var(--muted);line-height:1.55}
 .sb-foot{
@@ -244,4 +288,33 @@ body.sb-off{--sb-w:0px}
   body.sb-on{--sb-w:264px}
   body.sb-on .sidebar{box-shadow:var(--sh-2)}
   .chead,.scroller,.dock{margin-left:0}
+}
+
+/* ĐỂ CUỐI FILE: cùng độ ưu tiên thì khai báo sau thắng. Đứng trước phần thanh bên thì .sb-toggle,
+   .chead và .sb-del ở dưới đè mất, và nút xóa phiên không bao giờ hiện trên màn hình cảm ứng. */
+@media (max-width:640px){
+  .suggest{grid-template-columns:1fr}
+  .thread{padding-top:22px}
+  .m-user .bubble{max-width:88%}
+  .chead .brand span:last-child{display:none}
+  /* Năm mục trên một hàng không đủ chỗ: nút chỉ còn biểu tượng, tên nằm ở aria-label. Vùng bấm vẫn
+     đủ 44px theo khuyến nghị cho màn hình cảm ứng. */
+  .chead{gap:6px;padding-right:10px;padding-left:60px}
+  .chead-right{gap:2px}
+  .chead .back{padding:0;width:44px;height:44px;justify-content:center}
+  .chead .back:hover svg{transform:none}
+  .chead .back-label{display:none}
+  .chead .brand{min-width:44px;min-height:44px;justify-content:center;margin-left:0}
+  .chead .status{padding:6px 10px}
+  .sb-toggle{width:44px;height:44px;display:grid;place-items:center;padding:0;top:9px;left:calc(var(--sb-w) + 8px)}
+  .export select,.export button{min-height:44px}
+  /* Nhãn và thông báo mỗi thứ một hàng, để ô chọn và hai nút ở chung một hàng. */
+  .export>span:first-child,.export .export-msg:not(:empty){flex-basis:100%}
+  .sb-item{min-height:44px}
+  .sb-new{min-height:44px}
+}
+/* Màn hình cảm ứng không có "rê chuột": nút xóa phiên phải luôn thấy được và đủ lớn để bấm. */
+@media (hover:none){
+  .sb-del{opacity:1;min-width:44px;min-height:44px;display:grid;place-items:center}
+  .export select,.export button{min-height:44px}
 }

@@ -1,7 +1,7 @@
 # --- Cấu hình & tiện ích ---
 python-dotenv==1.0.1
 pydantic==2.10.4
-pydantic-settings>=2.7.0
+pydantic-settings==2.15.0
 tenacity==9.0.0
 rich==13.9.4
 tqdm==4.67.1
@@ -17,11 +17,16 @@ neo4j==5.27.0
 qdrant-client==1.12.2
 
 # --- Embedding: ONNX chạy CPU, không chiếm VRAM của LLM ---
-fastembed>=0.8.0
+# GHIM CỨNG, không dùng >=. 75.610 đoạn trong Qdrant đã được nhúng bằng đúng bản này. Bản
+# khác có thể đổi cách tính vector — chính fastembed từng đổi model đa ngữ từ CLS sang
+# mean pooling — và khi đó câu hỏi được nhúng một kiểu, kho đã lưu kiểu khác: tìm kiếm vẫn
+# trả kết quả, chỉ là kết quả sai, không có lỗi nào báo ra. Muốn nâng cấp thì phải nhúng
+# lại toàn bộ kho (xem scripts/06 và 15).
+fastembed==0.8.0
 # Bóc chữ từ PDF báo cáo thường niên Việt Nam (scripts/15). Chọn pypdfium2 thay vì
 # PyMuPDF vì PyMuPDF là AGPL — bất tiện cho một dự án đưa lên GitHub công khai.
 pypdfium2==5.13.0
-mmh3>=5.3.0
+mmh3==5.3.0
 
 # --- LLM: LM Studio expose API tương thích OpenAI ---
 openai==1.59.6
@@ -38,6 +43,9 @@ langchain-core>=0.3.86
 # vì nó cần WebSocket riêng nên khó đặt sau reverse-proxy/CDN khi deploy.
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
+# Xuất hồ sơ doanh nghiệp (src/agent/export_profile.py): PDF và Excel.
+reportlab==5.1.0
+openpyxl==3.1.5
 
 # grandalf: vẽ sơ đồ LangGraph ra ASCII khi gỡ lỗi
 grandalf==0.8

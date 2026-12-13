@@ -176,6 +176,115 @@ USD", "chuyển từ lỗ sang lãi", khoảng giá trị "150-200 tỷ"…). S�
 tiên lấy từ những lần báo nhầm CÓ THẬT khi chạy trên dữ liệu thật; sáu ca sau khoá phần
 đọc dấu.
 
+#### Con số có thật, nhưng gắn nhầm năm hoặc nhầm chỉ tiêu
+
+Bản đầu chỉ hỏi *"con số này có trùng **bất kỳ** giá trị nào công cụ trả về không"*. Một
+lần `lookup_financials` trả 8–12 năm × 14 chỉ tiêu, tức 80–130 giá trị cỡ tỷ, mỗi giá trị
+phủ một khoảng ±1%. Vì vậy có hai lỗ hổng:
+
+- *"Doanh thu năm 2024 là X"* trong khi X là doanh thu năm 2022, hay lợi nhuận hoạt động
+  bị gọi là lợi nhuận sau thuế: **lọt 100%**, vì con số đó có thật.
+- Với dữ liệu đủ 14 chỉ tiêu, một con số bị chép lệch 3–30% có **33–46%** khả năng trùng
+  ngẫu nhiên với giá trị khác (đo trên FPT, NVIDIA, Vinamilk).
+
+Nay mỗi con số nguồn mang theo năm (`fiscal_year`) và chỉ tiêu (khóa của nó, hoặc của nút
+cha, hoặc trường `metric`). Mỗi con số trong câu trả lời mang theo năm và chỉ tiêu mà câu
+chứa nó nói tới. Câu đó được đọc theo thứ tự: mệnh đề → cả câu → tiêu đề phía trên (với gạch
+đầu dòng và hàng bảng) → tiêu đề cột của bảng. Chỉ báo khi **cả hai phía** đều nói rõ và
+mâu thuẫn nhau.
+
+Đo trên 92 lần viết câu trả lời thật của bộ đánh giá:
+
+| | Bộ cũ | Bộ mới |
+|---|---:|---:|
+| Báo nhầm câu trả lời đúng | 0 | **0** |
+| Con số khớp nguồn được ràng buộc theo năm/chỉ tiêu | — | 98% |
+| Đột biến: thay bằng giá trị của **năm khác** (38 ca) | 0% | **100%** |
+| Đột biến: thay bằng giá trị của **chỉ tiêu khác** (72 ca) | 0% | **100%** |
+| Đột biến: chép lệch 3–30% (609 ca) | 94% | 99% |
+
+Chạy thêm 18 câu hỏi mới, đa dạng cách trình bày (bảng, gạch đầu dòng, ngân hàng, nhiều
+doanh nghiệp), với code mới. 17 câu không có cảnh báo nào. Câu còn lại bắt được một lỗi
+thật mà bộ cũ không thấy: hỏi *"tình hình tài chính của Amazon năm 2024"*, mô hình đem toàn
+bộ số liệu **năm 2025** trong hồ sơ tự động viết thành năm 2024. Viết lại vẫn sai, nên câu
+trả lời cuối mang cảnh báo nêu đúng từng con số "thật ra là … năm 2025".
+
+#### Con số có thật, nhưng của doanh nghiệp khác
+
+*"Doanh thu Apple 2024 là 245,12 tỷ USD"* khi 245,12 tỷ là doanh thu Microsoft: đúng năm,
+đúng chỉ tiêu, chỉ sai chủ thể. Đây là lỗi Acer→Macerich của bộ phân giải, chỉ là lần này
+nằm ở khâu viết. Mỗi con số nguồn giờ mang theo mã doanh nghiệp của dict gần nhất có
+`ticker`.
+
+Tên doanh nghiệp trong câu trả lời được nhận diện bằng một từ điển dựng **từ chính dữ liệu
+công cụ** của lượt đó: mã chứng khoán (chỉ dạng viết hoa, từ 3 ký tự), tên đầy đủ, tên bỏ
+hậu tố pháp lý ("NVIDIA CORP" → "NVIDIA"), tên người dùng đã gõ khi gọi công cụ
+("Vinamilk" → VNM.VN), và bảng viết tắt của ontology (TSMC, AMD…).
+
+**Chốt an toàn:** chỉ báo nhầm doanh nghiệp khi chủ thật của con số cũng được nhắc ở đâu
+đó trong câu trả lời bằng một tên nhận ra được. Mô hình hay gọi doanh nghiệp bằng tên mà từ
+điển không có. Không có chốt này, câu *"Vinamilk đạt X trong khi FPT đạt Y"* sẽ chỉ nhận ra
+FPT, và X (của Vinamilk) bị báo là số gán nhầm cho FPT.
+
+Bản đầu bắt được 76% ca đột biến nhầm doanh nghiệp và còn ba giới hạn. Cả ba đã được thu
+hẹp, mỗi bước đều đo lại để chắc không sinh báo nhầm:
+
+| Giới hạn | Cách xử lý |
+|---|---|
+| **Số gần nhau dưới 1%** (Walmart 642,64 tỷ / Amazon 637,96 tỷ chênh 0,73%) | Khớp theo **độ chính xác của con số được viết**: "637,96 tỷ" chính xác tới 0,01 tỷ nên chỉ Amazon khớp. Viết thô ("khoảng 640 tỷ") thì lùi về sai số 1% như cũ, nên không thể sinh thêm báo động "không có nguồn" |
+| **Hai doanh nghiệp trong cùng mệnh đề** | Chỉ gắn khi cấu trúc không mơ hồ: "lần lượt" (thứ tự i ↔ i), số đứng sát sau tên ("Apple (391 tỷ)", "Apple ghi nhận doanh thu là 391 tỷ"), sở hữu sau số ("391 tỷ của Alphabet"). Tên đứng sau từ so sánh ("vượt Microsoft đạt 391 tỷ") không được gắn |
+| **Chủ thật không được nhắc tên** (24% ca lọt của bản đầu) | Chốt an toàn giờ **tìm** tên lạ thay vì giả định nó có thể tồn tại: chỗ chứa số có tên riêng không nhận ra ("Vinamilk", "Sữa", "Copilot") thì giữ chốt, không có thì đủ căn cứ để báo. Câu trả lời chỉ nhắc đúng một doanh nghiệp thì đó là chủ thể mặc định, trừ khi câu chứa số ám chỉ doanh nghiệp khác ("doanh nghiệp đứng thứ hai có doanh thu X") |
+
+Kết quả đo:
+
+| | Bộ cũ | Bản đầu | Bản hiện tại |
+|---|---:|---:|---:|
+| Báo nhầm trên 111 câu trả lời thật | — | 0 | **0** |
+| Báo nhầm trên 14 câu hỏi so sánh nhiều doanh nghiệp mới (chạy thật) | — | — | **0** |
+| Báo nhầm trên 144 câu so sánh ĐÚNG sinh tự động (12 kiểu câu × 12 cặp) | — | — | **0** |
+| Đột biến nhầm doanh nghiệp trên câu trả lời thật (99 ca) | 11% | 76% | **90%** |
+| Câu so sánh sinh tự động bị tráo số (144 ca) | — | — | **92%** |
+| Đột biến nhầm chỉ tiêu (72 ca) | 0% | 99% | **100%** |
+
+Phần còn lọt có chủ đích. Ở câu so sánh sinh tự động, mọi ca lọt đều là kiểu "A lớn hơn B —
+**doanh nghiệp này** đạt Y": "doanh nghiệp này" chỉ ai là mơ hồ cả với người đọc. Ở câu trả
+lời thật, phần lọt là các con số nằm trong danh sách nhiều doanh nghiệp mà dòng chứa số không
+nêu tên ai.
+
+Lần chạy 14 câu so sánh mới bắt được một lỗi thật: chi phí R&D của TSMC viết thành
+"204.181,80 tỷ TWD", gấp 1.000 lần số thật. Lần viết lại đã sửa đúng.
+
+Rà lại code cũng tìm ra năm ca **báo nhầm**, tất cả đã sửa và có ca hồi quy:
+- ô bảng có số đầy đủ trong cột "(tỷ USD)" bị nhân thêm một tỷ lần;
+- "tổng nguồn vốn" (tổng tài sản theo kế toán Việt Nam) chưa có trong từ điển chỉ tiêu;
+- "tăng từ X" không nêu năm cũ;
+- năm ở khóa cặp đôi (`last_value` ↔ `last_year`) không được đọc;
+- EPS "7,17 USD" bị báo là bịa vì chỉ cách đọc 717 được đem so. Lỗi này có từ bản đầu.
+
+Dòng cuối: trên câu trả lời thật, dữ liệu công cụ thường nhỏ (agent chỉ xin 1–2 chỉ tiêu)
+nên lỗi chép lệch vốn đã bị bắt gần hết; phần tăng thêm đến từ ràng buộc doanh nghiệp
+(mục dưới). Cái lợi chính nằm ở lỗi gắn nhầm. Còn lại một điểm mù: con số đứng trong câu không nêu năm lẫn chỉ tiêu thì không có gì
+để ràng buộc.
+
+Bản đầu của lớp gắn ngữ cảnh chỉ bắt được 56% lỗi nhầm năm, vì nó chỉ nhìn trong câu. Phép
+thử đột biến chỉ ra khuôn mô hình hay viết nhất: năm nằm ở dòng tiêu đề
+(`**1. Năm tài chính 2023:**`), con số nằm ở gạch đầu dòng bên dưới. Đọc thêm tiêu đề thì
+lên 100%.
+
+Ô bảng ghi bậc ở tiêu đề cột (`| Doanh thu (tỷ USD) |` … `| 391,04 |`) trước đây **không
+được đối chiếu gì cả**: 391,04 nhỏ hơn ngưỡng một triệu nên bị bỏ qua. Nay bậc ở tiêu đề
+cột, hoặc ở ô đầu hàng khi bảng xoay chiều, được áp vào ô.
+
+**Luồng web giờ cũng được viết lại.** Trước đây chỉ luồng không stream (luồng bộ đánh giá
+dùng) được viết lại khi có số sai; người dùng web chỉ nhận cảnh báo. Nay trình duyệt nhận sự
+kiện `rewrite`, bản đang hiện bị làm mờ kèm lời giải thích, và bản đã sửa thay thế nó.
+
+**Lớp đối chiếu so với đúng thứ mô hình đã thấy.** Dữ liệu công cụ quá dài không còn bị cắt
+chuỗi thô ở ký tự 9.000; cách cũ cắt mất `gaps` của hồ sơ tự động và `luu_y_bat_buoc` của
+mạng lưới sở hữu. Nay các khóa cảnh báo được đưa lên đầu và không bao giờ bị lược. Phần lược
+là phần đuôi của danh sách dài nhất, có dấu ghi rõ đã lược bao nhiêu mục
+(`compact` trong `graph_agent.py`).
+
 ---
 
 ## Cài đặt
@@ -192,6 +301,22 @@ request không khai danh tính (Fair Access Policy).
 
 Bật LM Studio → tab **Developer** → **Start Server**, đặt **Context Length ≥ 16384**
 (mặc định 4096 sẽ cắt cụt chunk và làm hỏng bước trích xuất đồ thị).
+
+**Hoặc gọi mô hình qua API.** Mã gọi mô hình theo chuẩn OpenAI, nên đổi nơi chạy chỉ là đổi bốn
+biến `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_REASONING_MODEL`, `LLM_EXTRACTION_MODEL` trong `.env` rồi
+khởi động lại máy chủ. Hiện máy chủ web dùng DeepSeek V4 Flash qua Tencent EdgeOne Makers
+(`https://ai-gateway.edgeone.link/v1`, model `@makers/deepseek-v4-flash`); dòng LM Studio cũ giữ
+lại dưới dạng chú thích để quay về. Cần biết khi đổi:
+
+- **Các con số đánh giá trong README đo với Gemma 4 26B chạy local.** Đổi mô hình là phải chạy lại
+  `08_run_eval.py` và `test_guardrails.py` trước khi dùng các con số đó cho mô hình mới. DeepSeek V4.1
+  Flash (qua OpenRouter) đã đạt 60/60, 56/56 và 158/158 câu khó; bản V4 đang dùng chưa được chấm.
+- **Câu hỏi và dữ liệu công cụ được gửi tới nhà cung cấp.** Cơ sở dữ liệu, chỉ mục và lịch sử trò
+  chuyện vẫn ở trên máy.
+- **Mô hình phải tắt được phần suy nghĩ** (`reasoning_effort="none"`) và nhận ép khuôn JSON. Gemma 4
+  31B miễn phí trên Requesty không tắt được nên chậm gấp bốn lần; Claude Haiku 5.5 qua OpenRouter gọi
+  công cụ thiếu tham số.
+- **Cổng không có `/models`** (như EdgeOne) vẫn được tính là sống, xem `src/llm/client.py:ping`.
 
 ## Chạy pipeline
 
@@ -233,6 +358,9 @@ curl -L -H "User-Agent: Ten Ban email@cua.ban" -o data/raw/companyfacts.zip \
 .venv/Scripts/python.exe scripts/22_peers.py FPT           # so sanh voi nhom cung nganh
 .venv/Scripts/python.exe scripts/24_load_us_sectors.py --apply  # ma nganh SIC cho DN My (~45 phut, 1 lan)
 .venv/Scripts/python.exe scripts/25_suggest.py FPT         # goi y dau tu (can FRED_API_KEY)
+.venv/Scripts/python.exe scripts/26_load_vietnam_market_cap.py --apply  # von hoa VN cho P/E, P/B (vai giay)
+.venv/Scripts/python.exe scripts/27_preload_text.py --apply  # nap san 10-K cho 100 DN My lon nhat (~70 phut, chay lai duoc)
+.venv/Scripts/python.exe scripts/28_fix_xbrl_scale.py --apply  # sua so XBRL khai sai bac (chi DN co khac biet)
 
 # --- Vận hành ---
 .venv/Scripts/python.exe scripts/23_backup.py --backup     # sao luu Neo4j + Qdrant (~31 giay)
@@ -243,11 +371,16 @@ curl -L -H "User-Agent: Ten Ban email@cua.ban" -o data/raw/companyfacts.zip \
 .venv/Scripts/python.exe scripts/17_show_logs.py --tail 10 # 10 luot gan nhat
 .venv/Scripts/python.exe scripts/17_show_logs.py --tools   # thong ke trang thai cong cu
 
+# --- Kiểm thử: một lệnh cho cả sáu bộ ---
+.venv/Scripts/python.exe tests/run_all.py            # mọi bộ chạy được, bộ thiếu dịch vụ báo BỎ QUA
+.venv/Scripts/python.exe tests/run_all.py --strict   # thiếu dịch vụ cũng tính là hỏng
+
 # --- Đánh giá ---
 .venv/Scripts/python.exe scripts/07_build_testset.py                 # sinh 34 câu hỏi
 .venv/Scripts/python.exe scripts/08_run_eval.py --numeric-only       # chấm xác định (Mỹ)
 .venv/Scripts/python.exe scripts/08_run_eval.py --vietnam --numeric-only   # bộ Việt Nam
 .venv/Scripts/python.exe scripts/08_run_eval.py --all --numeric-only       # cả hai bộ
+.venv/Scripts/python.exe scripts/08_run_eval.py --all --numeric-only --config C2   # đối chứng C1–C4
 .venv/Scripts/python.exe scripts/08_run_eval.py                      # thêm RAGAS
 
 # --- Giao diện web ---
@@ -293,6 +426,51 @@ Dấu vết suy luận vẫn giữ ở trang chat, nhưng **gấp lại** dướ
 (*"Trợ lý đã làm gì · 3 truy vấn · 42s · 2 vòng"*). Nó là điểm mạnh của hệ thống nên
 không bỏ được, nhưng người dùng bình thường không cần nhìn — ai muốn xem thì bấm mở.
 
+**Trang `/watch` — theo dõi & cảnh báo trên web.** Cùng các hàm của `scripts/20_watch.py`,
+nay người dùng web cũng thêm / bỏ doanh nghiệp, bấm "Kiểm tra ngay" và đọc cảnh báo 30 ngày
+qua. Khác bản dòng lệnh ở một chỗ: thêm mã là chụp ảnh nền ngay, không đợi lần kiểm tra đầu.
+Tên mơ hồ (ACB vừa là ngân hàng Việt Nam vừa là Aurora Cannabis) thì trang hiện lựa chọn,
+không tự chọn; chọn bên Mỹ thì trang gửi lại TÊN đầy đủ chứ không gửi mã trần "ACB" — mã trần
+vốn mơ hồ, gửi lại nó chỉ nhận lại đúng câu hỏi cũ (bắt được khi viết ca kiểm thử).
+
+**Giao diện: tông sáng, chuyển động có ý nghĩa.** Điểm nhấn ở trang chủ là màn minh họa một câu
+trả lời: câu hỏi được gõ ra, các bước sáng dần, con số đếm lên, rồi đóng dấu khớp nguồn. Số trong đó
+là số thật, `tests/test_web_pages.py` đối chiếu với đồ thị nên không thể lệch âm thầm. Chuyển động chỉ
+dùng transform và opacity, có nút tạm dừng, và đứng yên khi bật "giảm chuyển động". Tắt JavaScript
+hay API hỏng thì trang vẫn đọc được với số dự phòng. Font tự lưu trong `web/static/fonts/`, trang
+không tải gì từ bên ngoài.
+
+**Tải hồ sơ doanh nghiệp: PDF hoặc Excel.** Dưới câu trả lời có số liệu là dòng "Tải hồ sơ", người
+dùng chọn mã (nếu câu trả lời có nhiều doanh nghiệp) rồi bấm PDF hoặc Excel. PDF để đọc và gửi đi:
+số đã làm tròn, năm năm gần nhất. Excel để tính tiếp: số gốc chưa làm tròn, đủ mọi năm, mỗi năm ghi
+mã hồ sơ nguồn. Hồ sơ dựng trực tiếp từ đồ thị và `advisor.assess`, không qua LLM, nên mức và điểm
+luôn trùng khung chat, và không phải xếp hàng sau câu hỏi đang chạy. Số "có thể bị sai" được đánh
+dấu ngay tại ô. Doanh nghiệp Mỹ chỉ có số liệu, không có điểm và mức. Không quy đổi đồng tiền; đơn
+vị đi theo từng năm vì 52 doanh nghiệp có nhiều đồng tiền trong chuỗi năm của mình. Mã lệnh ở
+[src/agent/export_profile.py](src/agent/export_profile.py).
+
+**Báo trước khi phải tự tải báo cáo.** Lần đầu hỏi về một doanh nghiệp Mỹ chưa có văn bản,
+`search_filings` tải và lập chỉ mục 10-K mất 36–45 giây. Nay trang chat hiện "lần đầu hỏi về
+X: đang tải và lập chỉ mục báo cáo năm — khoảng 40 giây…" thay cho một vòng quay không lời
+giải thích. Công cụ báo qua kênh `tools.PROGRESS` mà khối thực thi gắn vào `on_event` của
+lượt; bộ đánh giá và dòng lệnh không gắn gì nên chạy y như cũ.
+
+**Câu trả lời phải là tiếng Việt.** Cấu hình C2 từng trả lời bằng tiếng Bồ Đào Nha ("51,574
+bilhões USD"). Ở C4, câu trả lời có tỷ lệ từ mang dấu tiếng Việt dưới 0,28 thì được viết lại
+một lần trước khi đối chiếu số. Ngưỡng đo trên kho câu trả lời thật: tiếng Việt thấp nhất
+0,373, tiếng Bồ Đào Nha cao nhất 0,211. C1–C3 giữ nguyên để không đổi thực nghiệm đối chứng.
+
+**Số tiền VND viết gọn:** "70.112,83 tỷ đồng" thay cho "70.112.825.100.710,00 VND". Lớp đối
+chiếu số và bộ chấm đều đọc được dạng này, và vẫn bắt được bản sai bậc ("70.112,83 triệu").
+
+**Kỳ số liệu ngay dưới câu trả lời** (*"Số liệu mới nhất đã dùng — năm tài chính 2025:
+FPT.VN"*). Hệ thống chỉ có số liệu năm, nên một câu trả lời hôm nay có thể dựa trên năm tài
+chính đã kết thúc hơn một năm trước; người đọc phải thấy điều đó mà không cần tự suy.
+`src/agent/data_period.py` đọc năm mới nhất của từng doanh nghiệp trong dữ liệu công cụ
+bằng chính bộ đọc của lớp đối chiếu số. Dòng này đi bằng sự kiện SSE riêng (`period`) và
+được lưu cùng lịch sử phiên, **không chèn vào chữ câu trả lời**: chữ đó là đầu vào của
+lớp đối chiếu số và bộ chấm, chèn thêm một dòng đầy năm là đổi đầu vào của cả hai.
+
 ### Có gì trong đó
 
 - **Câu trả lời chạy dần ra màn hình.** Tổng thời gian không đổi, nhưng chữ bắt đầu
@@ -313,7 +491,7 @@ không bỏ được, nhưng người dùng bình thường không cần nhìn �
 
 | Điểm cuối | Việc |
 |---|---|
-| `GET /api/health` | trạng thái Neo4j / Qdrant / LM Studio, tách riêng từng cái |
+| `GET /api/health` | trạng thái Neo4j / Qdrant / mô hình ngôn ngữ, tách riêng từng cái; `llm_local` cho biết mô hình chạy trên máy hay qua API |
 | `GET /api/stats` | số liệu độ phủ (cache 60 giây) |
 | `GET /api/coverage?q=` | hệ thống đang có gì về một doanh nghiệp |
 | `POST /api/ask` | hỏi, nhận luồng SSE từng bước |
@@ -347,16 +525,15 @@ Lưu ở SQLite riêng (`data/chat.db`) chứ không nhét vào Neo4j/Qdrant: ha
 thức, đây là nhật ký hội thoại. Trộn vào nhau thì thống kê độ phủ ở trang chủ bắt đầu
 lẫn, và một lần nạp lại dữ liệu có thể cuốn mất lịch sử chat.
 
-⚠️ **Chưa có đăng nhập.** Cột `owner` có sẵn và luôn mang giá trị `local` để sau này thêm
-xác thực không phải chuyển đổi dữ liệu, nhưng hiện tại ai mở được trang là thấy mọi phiên.
-
-
+⚠️ **Chưa có tài khoản người dùng.** Cột `owner` có sẵn và luôn mang giá trị `local` để sau
+này thêm tài khoản mà không phải chuyển đổi dữ liệu. Ai vào được trang là thấy mọi phiên,
+nên truy cập từ máy khác phải có mã (mục dưới).
 
 ### Deploy
 
-Ràng buộc quyết định mọi thứ: **mô hình ngôn ngữ chạy trên GPU của máy này**. Máy chủ web
-phải nằm ở nơi gọi được LM Studio, nên không thể đẩy toàn bộ lên một dịch vụ đám mây
-thông thường.
+Khi dùng LM Studio, ràng buộc quyết định mọi thứ là **mô hình ngôn ngữ chạy trên GPU của máy
+này**: máy chủ web phải nằm ở nơi gọi được LM Studio. Khi gọi mô hình qua API thì ràng buộc này
+không còn, nhưng máy chủ vẫn cần Neo4j và Qdrant chạy cùng.
 
 ```bash
 # Trong mạng LAN — đủ cho demo trước lớp hoặc hội đồng
@@ -366,10 +543,23 @@ thông thường.
 cloudflared tunnel --url http://localhost:8000
 ```
 
+**Truy cập từ máy khác bắt buộc có mã.** Bản trước không có lớp xác thực nào, nên ai có
+đường dẫn LAN hay tunnel là xóa được mọi phiên trò chuyện, chiếm được GPU, và khiến agent
+tự tải rồi **ghi vĩnh viễn** 10-K của doanh nghiệp bất kỳ vào kho vector.
+
+Cách hoạt động:
+- Dùng trên chính máy chạy máy chủ: không đổi gì.
+- Từ máy khác: mở đường dẫn `…/chat?token=<mã>` một lần, máy chủ đặt cookie, sau đó trang
+  chạy bình thường. `run_web.py --lan` in sẵn đường dẫn đầy đủ.
+- Mã đặt trong `.env` (`ACCESS_TOKEN=`). Để trống thì máy chủ tự sinh mỗi lần khởi động và
+  in ra console.
+- Truy cập qua cloudflared cũng tính là **từ xa**, dù nó chuyển tiếp vào 127.0.0.1. Máy chủ
+  nhận ra nhờ header `Cf-Connecting-Ip` / `X-Forwarded-For`.
+
 Nếu cần một trang giới thiệu **luôn online**: `web/static/` là HTML/CSS/JS thuần, không
 có bước build, đẩy thẳng lên GitHub Pages hay bất kỳ CDN nào cũng chạy. Chỉ phần demo cần
-máy chủ có GPU — sửa `fetch('/api/...')` trong `app.js` thành URL của tunnel là xong (CORS
-đã mở sẵn ở `web/server.py`).
+máy chủ có GPU: sửa `fetch('/api/...')` thành URL của tunnel và gửi kèm header
+`X-Access-Token` (CORS đã mở sẵn ở `web/server.py`).
 
 ---
 
@@ -381,19 +571,19 @@ máy chủ có GPU — sửa `fetch('/api/...')` trong `app.js` thành URL của
 | Bóc tách theo Item | ✅ | 2,25 triệu ký tự sạch, 8/8 bản khai đúng |
 | Trích xuất XBRL | ✅ | **48.025 bản ghi năm · 4.295 doanh nghiệp Mỹ có số liệu** |
 | Đồ thị nền | ✅ | **7.772 Company · 59.802 FinancialYear** (6.074 Mỹ + 1.532 Việt Nam) |
-| Vector index | ✅ | **23.869 chunk · 47 doanh nghiệp** + nạp theo yêu cầu (36–45 giây/công ty) |
+| Vector index | ✅ | **94.625 chunk**: 78.854 từ 10-K/20-F (154 DN, gồm 98 DN doanh thu lớn nhất nạp sẵn bằng `27_preload_text.py`) + 15.771 từ 40-F (30 DN Canada) + nạp theo yêu cầu (36–45 giây/công ty) |
 | Phân giải tên công ty | ✅ | Khớp theo ranh giới từ, neo vào CIK, chịu được gõ sai |
 | Bộ công cụ agent | ✅ | **12 công cụ**, kiểm thử trên dữ liệu thật, không gọi LLM |
 | Sơ đồ trạng thái LangGraph | ✅ | Biên dịch chạy được, có vòng lặp suy xét |
-| Bộ câu hỏi kiểm thử | ✅ | **34 câu** sinh từ dữ liệu thật (23 chấm xác định + 11 RAGAS) |
-| Bộ chấm dò số | ✅ | 12/12 ca kiểm thử, nhận 6 cách viết số khác nhau |
+| Bộ câu hỏi kiểm thử | ✅ | **80 câu** bộ chính (37 Mỹ + 43 Việt Nam) + **29 câu khó / 158 con số** cho RQ2, sinh từ dữ liệu thật |
+| Bộ chấm dò số | ✅ | Hai bộ: lỏng (con số có xuất hiện) và **chặt** (đúng năm, chỉ tiêu, doanh nghiệp, không sai bậc) |
 | Giao diện web | ✅ | FastAPI tại `localhost:8000` — trang giới thiệu + demo, stream dấu vết agent theo thời gian thực |
 | Đồ thị tri thức | ✅ | **2.567 bộ ba · 265 doanh nghiệp có cạnh · 14/14 loại quan hệ** |
 | Gộp thực thể | ✅ | 176 node trùng đã gộp; neo theo CIK nên nạp lại không sinh trùng |
-| Agent đầu-cuối | ✅ | **60/60 = 100% độ chính xác số liệu** trên 80 câu (Mỹ + Việt Nam) |
-| Chức năng ngoài hỏi–đáp | ✅ | Hồ sơ tự động · theo dõi & cảnh báo · mạng lưới sở hữu · so sánh ngành · **gợi ý đầu tư** |
+| Agent đầu-cuối | ✅ | Chấm chặt: **56/56** câu tra số · **97,5%** trên bộ câu khó (3 lượt), 0 số sai bậc tới người đọc — xem [`experiments/`](experiments/) |
+| Chức năng ngoài hỏi–đáp | ✅ | Hồ sơ tự động · theo dõi & cảnh báo · mạng lưới sở hữu · so sánh ngành · **gợi ý đầu tư** (kèm P/E, P/B tham khảo) |
 | Sao lưu & khôi phục | ✅ | Neo4j + Qdrant · 348 MB/31 giây · **đã kiểm chứng khôi phục 10/10 chỉ tiêu** |
-| Kiểm thử | ✅ | **263 ca** (55 phân giải · 67 Việt Nam · 23 đối chiếu số · 30 guardrail · 88 chức năng ngoài hỏi–đáp) |
+| Kiểm thử | ✅ | **864 ca** (59 phân giải · 67 Việt Nam · 78 đối chiếu số · 33 guardrail · 123 xuất hồ sơ PDF/Excel · 118 giao diện tĩnh · 200 chức năng ngoài hỏi–đáp, gồm định giá tham khảo, số VND đọc được, XBRL sai bậc, đọc 40-F · 186 đường dữ liệu tới câu trả lời, truy cập từ xa, công tắc đối chứng, bộ chấm chặt, bộ chấm phải từ chối, kỳ số liệu, cảnh báo đúng một lần, chặn sai ngôn ngữ, theo dõi trên web, báo trước khi tự nạp, câu xin lời khuyên luôn qua công cụ gợi ý, cảnh báo số có thể sai) |
 | Đa tiền tệ | ✅ | USD, EUR, JPY, TWD, CNY, DKK... có chặn trộn lẫn khi so sánh |
 | Chấm điểm RAGAS | ⏳ | Tùy chọn — thước đo dò số đã đủ mạnh và không cần LLM giám khảo |
 
@@ -530,10 +720,23 @@ hàng nào?"*).
 | Sức khỏe tài chính | Nợ phải trả/vốn chủ, tiền mặt/tổng tài sản | 15 |
 | Chất lượng lợi nhuận | Dòng tiền kinh doanh/lợi nhuận, lợi nhuận hoạt động/lợi nhuận sau thuế | 10 |
 | Ổn định | Số năm lỗ, hệ số biến động biên lợi nhuận | 10 |
-| **Ngành toàn cầu** | Trung vị doanh nghiệp **Mỹ** cùng ngành: tăng trưởng doanh thu, thay đổi biên | 10 |
-| **Vĩ mô thế giới** | 9 chỉ số **FRED**, quy về ngành qua bảng độ nhạy | 15 |
 
-Ngưỡng: **≥70 Nên mua · 45–70 Theo dõi · <45 Tránh**.
+Ngưỡng: **≥70 Nên mua · 45–70 Theo dõi · <45 Tránh**, tính trên 5 nhóm của **chính doanh
+nghiệp**. Hai nhóm dưới là **bối cảnh ngành**: vẫn tính, vẫn hiển thị kèm đánh giá thuận lợi /
+trung tính / bất lợi, nhưng **không cộng vào điểm**:
+
+| Bối cảnh | Nguồn |
+|---|---|
+| **Ngành toàn cầu** | Trung vị doanh nghiệp **Mỹ** cùng ngành: tăng trưởng doanh thu, thay đổi biên |
+| **Vĩ mô thế giới** | 9 chỉ số **FRED**, quy về ngành qua bảng độ nhạy |
+
+**Vì sao không cộng vào điểm.** Bản đầu tính hai nhóm này với trọng số 10 + 15. Nhưng chúng
+giống hệt nhau cho mọi doanh nghiệp trong một ngành: cả 28 ngân hàng cùng nhận vĩ mô 38
+điểm, ngành Mỹ 81,1 điểm. Vì vậy chúng không đổi thứ hạng trong ngành nhưng kéo cả ngành qua
+ngưỡng cùng lúc. Mô phỏng trên dữ liệu thật: điểm vĩ mô +20 sau một đợt FRED cập nhật thì ngân
+hàng "Nên mua" từ 7 lên 10, trong khi không ngân hàng nào thay đổi gì trong kinh doanh. Với
+backtest (điểm năm N có dự báo kết quả năm N+1 không), phần đó là nhiễu chung của cả ngành.
+Ca kiểm thử khóa tính chất: đổi vĩ mô và ngành Mỹ từ 0 lên 100 thì điểm và mức không đổi.
 
 Mã lệnh tính mọi điểm; LLM chỉ chép lại mức và viết lời giải thích. Lý do vẫn như các chức
 năng trước: người đọc không đồng ý với phương pháp thì thấy ngay chỗ để không đồng ý, thay
@@ -552,13 +755,39 @@ tiền kinh doanh, nên tỷ lệ ấy vô nghĩa với ngân hàng. Nợ cao c�
 chung một bảng thì mọi ngân hàng bị chấm "Tránh".
 
 **Hai chốt chặn cứng:** đang lỗ năm gần nhất hoặc vốn chủ âm thì **không bao giờ "Nên
-mua"**, dù vĩ mô thuận lợi tới đâu. Trên dữ liệu thật, chốt này **chưa kích hoạt lần nào**
-— bảng điểm tự nó đã đủ khắt khe với doanh nghiệp lỗ; chốt chặn là lưới an toàn cho
-trường hợp hai nhóm ngoại cảnh cùng rất cao.
+mua"**. Trên dữ liệu thật, chốt này **chưa kích hoạt lần nào**: bảng điểm tự nó đã đủ khắt
+khe với doanh nghiệp lỗ, chốt chặn là lưới an toàn cuối cùng.
+
+**Doanh nghiệp quá nhỏ không được gắn mức, kể cả khi hỏi riêng.** Chế độ xếp hạng ngành bỏ
+doanh nghiệp doanh thu dưới 500 tỷ đồng (không có dữ liệu thanh khoản, quy mô là chỉ dấu thay
+thế). Bản đầu thì hỏi riêng một mã vẫn gắn mức đầy đủ: HPD (doanh thu 52 tỷ đồng) đạt 73,1
+điểm và nhận "Nên mua" trong khi không có mặt trong danh sách ngành của chính nó. Nay hai chế
+độ cùng một luật; hỏi riêng thì vẫn nêu điểm từng nhóm để tham khảo.
 
 **Câu cảnh báo do mã lệnh chèn, không do mô hình viết.** Luật 6 có dặn mô hình nêu cảnh
 báo, nhưng dự án này đã đo được ở phần mạng lưới sở hữu rằng lời dặn là thứ mô hình có
 thể bỏ qua. Nên `node_answer` tự gắn câu cảnh báo vào cuối hễ lượt đó có gọi công cụ gợi ý.
+
+**Và cảnh báo xuất hiện đúng MỘT lần.** Chiều ngược lại cũng xảy ra: luật 6b dặn mô hình
+*không* tự chép cảnh báo, nhưng đo 6 câu hỏi đầu tư × 3 lượt thì 17/18 câu trả lời vẫn tự
+chép ("**Lưu ý:** Đây là gợi ý do AI đưa ra…"), rồi mã lệnh gắn thêm khối chuẩn — người đọc
+thấy hai cảnh báo nối nhau. `strip_disclaimer_echo` bỏ phần tự chép trước khi gắn khối chuẩn,
+theo từng DÒNG chứ không theo đoạn. Bản đầu bỏ theo đoạn và chạy thử trên 36 câu trả lời
+thật thì xóa nhầm hai chỗ: tiêu đề "Mức gợi ý: Nên mua" đứng ngay trên đoạn tự chép, và dòng
+"Doanh thu gần nhất: 156.116 tỷ" nằm chung khối với một dòng cảnh báo. Cả hai thành ca hồi quy.
+
+**Câu xin lời khuyên luôn đi qua công cụ gợi ý.** Hỏi "Có nên mua cổ phiếu NVIDIA không?" 19
+lần, bộ định tuyến bỏ sót `investment_suggestion` một lần — và khối trả lời tự viết "nên mua",
+không điểm số, không cảnh báo. Lời nhắc định tuyến đã khóa bằng mã băm nên không sửa ở đó;
+`ensure_advice_call` chạy sau định tuyến: câu khớp mẫu xin lời khuyên ("có nên mua/đầu tư",
+"đáng mua"…) mà thiếu công cụ thì mã lệnh tự thêm, CHỈ khi biết chắc đối tượng (doanh nghiệp
+trong chính lời gọi của bộ định tuyến, hoặc ngành nêu rõ trong câu "… nào"). Không câu nào
+trong 109 câu của bộ đánh giá khớp mẫu, nên thực nghiệm không đổi.
+
+**Số tiền VND trong kết quả gợi ý có bản đọc được.** 11/18 câu trả lời đầu tư vẫn chép
+"107.486.475.936.000,0 VND" dù lời nhắc dặn viết "tỷ đồng". Kết quả công cụ nay kèm trường
+`*_hien_thi` ("107.486,48 tỷ đồng") cạnh số gốc — số gốc giữ nguyên vì lớp đối chiếu số so với
+nó. Đo lại: 0/18. Toàn bộ đầu ra cũ của 13 ngành và 154 mã trùng từng byte khi gỡ trường mới.
 
 #### Vĩ mô thế giới — số chính thức, có ngày, và có hạn tuổi
 
@@ -599,15 +828,18 @@ doanh thu USD.
 
 #### Kết quả trên toàn bộ dữ liệu Việt Nam
 
-1.532 doanh nghiệp → **767 được xếp mức** (745 bỏ vì doanh thu dưới 500 tỷ đồng — không
-có dữ liệu thanh khoản nên quy mô là chỉ dấu thay thế; 20 bỏ vì thiếu dữ liệu):
+1.532 doanh nghiệp → **759 được xếp mức** (741 bỏ vì doanh thu dưới 500 tỷ đồng, 32 bỏ vì
+thiếu dữ liệu):
 
 | Nên mua | Theo dõi | Tránh |
 |---:|---:|---:|
-| 223 (29%) | 441 (58%) | 103 (13%) |
+| 251 (33%) | 351 (46%) | 157 (21%) |
 
-Độ nhạy của ngưỡng "Nên mua": **≥70 → 29%**, **≥75 → 16%**, **≥80 → 6%**. Toàn bộ 13
-ngành chấm xong trong 1,2 giây.
+Bản đầu (cộng cả vĩ mô và ngành Mỹ vào điểm) cho 29% / 58% / 13%. Bỏ 25 điểm chung cả ngành
+thì mức phân tán rộng hơn: điểm phản ánh khác biệt giữa các doanh nghiệp chứ không bị kéo
+về giữa. Độ nhạy của ngưỡng "Nên mua": **≥70 → 33%**, **≥75 → 22%**, **≥80 → 12%**. Ngưỡng
+sẽ được chọn lại trên tập 2021–2022 khi backtest (Tuần 5–6). Toàn bộ 13 ngành chấm xong
+trong 1,5 giây.
 
 #### Một lỗi im lặng có sẵn từ trước, lộ ra nhờ ĐO TRƯỚC KHI XÂY
 
@@ -622,9 +854,32 @@ báo lỗi. Sửa xong và nạp lại: **0% → 100%**. Chạy chức năng the
 Không đo trước thì nhóm "chất lượng lợi nhuận" vẫn chạy, vẫn ra điểm — chỉ là điểm ấy được
 tính từ một nửa số chỉ tiêu mà không ai biết.
 
+#### Định giá tham khảo: P/E, P/B — hiển thị, KHÔNG tính điểm
+
+Một doanh nghiệp tốt ở P/E gấp ba trung vị ngành là một câu chuyện khác, nên người đọc cần
+thấy định giá. `scripts/26_load_vietnam_market_cap.py` lấy **vốn hóa** từ chính danh sách
+niêm yết VCI (một lần gọi cho cả sàn, 1.513/1.532 doanh nghiệp có vốn hóa) và ghi lên node
+Company kèm ngày lấy; `18_refresh.py` chạy bước này mỗi ngày. Mỗi kết quả gợi ý mang thêm
+khóa `dinh_gia`: P/E, P/B, trung vị P/E ngành, và "cao hơn / gần / thấp hơn trung vị ngành"
+(lệch quá ±20%). Không dùng chữ "rẻ / đắt": P/E thấp có thể vì thị trường chờ lợi nhuận
+giảm, đó là nhận định chứ không phải dữ kiện.
+
+Ba quyết định:
+
+1. **Không cộng vào điểm.** Chỉ có vốn hóa của một ngày, không có lịch sử giá, nên không
+   kiểm được P/E thấp có đi trước lợi suất tốt không. Và cộng vào thì mức gợi ý đổi theo giá
+   mỗi phiên dù doanh nghiệp không đổi gì, đúng cái lỗi đã gỡ khỏi vĩ mô. Đo trước/sau trên
+   759 doanh nghiệp xếp mức và 154 mã hỏi riêng: điểm, mức, điểm từng nhóm **trùng từng byte**.
+2. **P/E = vốn hóa hôm nay / lợi nhuận thuộc cổ đông công ty mẹ của năm tài chính gần
+   nhất**, không phải bốn quý gần nhất như bảng giá. Năm đó được ghi kèm để không ai đem so
+   thẳng với P/E trên bảng giá.
+3. **Vốn hóa quá 7 ngày tuổi thì không tính P/E** và nói rõ vì sao. Giá có thể đi 20–30%
+   trong một tháng; P/E trên vốn hóa cũ trông chính xác tới hai chữ số mà sai về bản chất.
+
 #### Điều gợi ý này KHÔNG xét — và mọi kết quả đều tự liệt kê
 
-* Giá cổ phiếu, vốn hóa, P/E, P/B — hệ thống chưa có dữ liệu giá
+* Xu hướng giá, thanh khoản, giá mục tiêu — chỉ có vốn hóa của một ngày (P/E, P/B ở trên chỉ
+  để tham khảo)
 * Vĩ mô trong nước (lãi suất, tỷ giá, lạm phát Việt Nam)
 * Tin tức, sự kiện, kết quả kinh doanh theo quý
 * Khẩu vị rủi ro, khung thời gian và danh mục của người dùng
@@ -655,7 +910,7 @@ Hoặc hỏi thẳng trong khung chat — agent tự chọn công cụ:
 
 ---
 
-## Bảy cái bẫy đã gặp thật khi xử lý dữ liệu SEC
+## Chín cái bẫy đã gặp thật khi xử lý dữ liệu SEC
 
 Ghi lại vì đây là loại lỗi âm thầm — không báo lỗi, chỉ lặng lẽ cho ra kết quả sai.
 
@@ -739,6 +994,60 @@ Microsoft đặt tiêu đề trong ô bảng và HTML ngắt dòng ngay giữa m
 `K FACTORS`). So khớp chuỗi thô sẽ trượt và mất trắng mục Risk Factors dài 61k ký tự.
 Phải so khớp sau khi **bỏ hết ký tự không phải chữ/số**.
 
+### 8. Cùng một con số, hai mã, lệch đúng 1.000 lần
+
+Tigo Energy (TYGO) khai doanh thu FY2025 là 103.536.000 USD ở mã `Revenues` và
+103.536.000.000 USD ở mã `RevenueFromContractWithCustomerExcludingAssessedTax` — cùng kỳ,
+cùng bản khai. Mã thứ hai đứng trước trong danh sách ưu tiên nên thắng, và hệ thống ghi
+103,5 **tỷ** USD doanh thu cho một doanh nghiệp tổng tài sản 78 triệu, đủ để chen vào top 50
+doanh nghiệp Mỹ lớn nhất.
+
+`_resolve_scale_conflicts` chỉ can thiệp khi hai mã cùng năm, cùng đơn vị lệch nhau đúng
+10³ hoặc 10⁶, rồi chọn giá trị cùng cỡ với tổng tài sản năm đó. Bản đầu chạy trên toàn bộ
+20.303 doanh nghiệp trong `companyfacts.zip` lộ ra hai lỗi của chính nó, nên thêm hai chốt:
+**mốc phải đáng tin** (FCCC khai tổng tài sản FY2022 là 25 USD — chính mốc cũng sai bậc) và
+**không lật dấu** (AppTech khai lỗ ở mã này, lãi ở mã kia). Bản cuối đổi 23 con số ở 13 doanh
+nghiệp, đều đúng hướng; trong đồ thị (từ 2015) là 8 con số ở 4 doanh nghiệp — TYGO, Identiv,
+Jaguar Health, Smart Sand — sửa bằng `scripts/28_fix_xbrl_scale.py`, chỉ ghi lại doanh nghiệp
+có khác biệt. Đối chiếu toàn bộ 59.802 bản ghi năm trước/sau: đúng 9 trường đổi (8 số + số
+hiệu bản khai của Smart Sand 2016, vì doanh thu nay lấy từ bản khai khác).
+
+**Khi chỉ có một mã thì không có gì để đối chiếu, nên không sửa mà cảnh báo.** Sai sót thuộc
+về dữ liệu doanh nghiệp khai, nên hệ thống giữ nguyên số và ghi "(⚠️ số liệu này có thể bị
+sai)" ngay cạnh con số trong câu trả lời (`src/agent/data_quality.py`, chỉ ở C4). Luật đơn
+giản "lệch 1.000 lần so với các năm khác" báo 1.245 số ở 666 doanh nghiệp, phần lớn là số
+đúng; thêm dấu hiệu từ dạng chữ số (số lẻ giữa các năm và các chỉ tiêu tròn nghìn) còn 30 số
+ở 24 doanh nghiệp, gồm số khai sai bậc và dòng dữ liệu trộn hai pháp nhân sau sáp nhập SPAC.
+Luật thiên về chính xác nên **bỏ sót được: không có cảnh báo không có nghĩa là số chắc đúng**.
+Số tính từ số đáng ngờ (CAGR, phân vị) không được gắn. Không doanh nghiệp nào của bộ đánh giá
+nằm trong danh sách.
+
+### 9. Doanh nghiệp Canada nộp 40-F, và 40-F chỉ là tờ bìa
+
+141 doanh nghiệp trong đồ thị có báo cáo năm gần nhất là mẫu 40-F (RBC, TD, Suncor, Magna…).
+Số liệu XBRL vẫn có, nhưng văn bản thì không: bước tải chỉ lấy 10-K/20-F, và kể cả lấy về thì
+tệp chính chỉ là tờ bìa. Nội dung nằm ở phụ lục, không đánh số Item, mỗi nơi xếp một kiểu: MGA,
+BCE tách ba phụ lục; CNQ gộp hết vào tệp chính và đặt báo cáo tài chính TRƯỚC MD&A; RY, TRI gộp
+MD&A với báo cáo tài chính.
+
+`src/ingest/form40f.py` đọc riêng mẫu này và cho ra cùng dạng mục như 10-K, nên chia đoạn, nhúng
+và bộ lọc "1A" dùng chung; `parser.py`, `chunker.py` không đổi một dòng. Phân loại từng tệp theo
+cụm được nhắc đầu tiên ở đầu tệp, tách mục theo tiêu đề thật trong thân bài, cắt báo cáo tài
+chính theo KHOẢNG (cắt tới hết tệp thì CNQ mất trắng MD&A). Dựa vào mục lục đã thử và bỏ: dòng
+số liệu trong bảng trông y hệt dòng mục lục. Viết trên 6 bản mẫu, kiểm chứng trên 6 bản khác
+ngành: cả 12 đều có mục rủi ro. **Nhãn mục là gần đúng**, nội dung vẫn tìm thấy đầy đủ.
+
+Bước nạp tra cả ba mẫu trong một lượt gọi SEC và lấy bản mới nhất. Bản đầu chỉ thử 40-F khi không
+có 10-K/20-F, nên GFL (đã sang 40-F) bị nạp báo cáo 20-F năm 2020. Thông báo "đang tải" nay chỉ
+hiện khi đã biết chắc có hồ sơ.
+
+**Đã nạp sẵn 30 doanh nghiệp hoạt động có tổng tài sản lớn nhất, 15.771 đoạn** (`27_preload_text.py
+--tickers`); các mã 40-F còn lại tự nạp khi có người hỏi, trung vị 54 giây. Số đoạn của 24 mã đầu
+làm lộ 6 lỗi mà 12 bản mẫu không lộ, vì "đã nạp xong" không có nghĩa là đã đọc đủ: Fortis viết
+"Management Discussion" không có 's, Telus đặt MD&A sau báo cáo tài chính, đầu trang MD&A lặp lại
+cắt cụt mục rủi ro của Gildan… Giới hạn còn lại: Rogers dẫn chiếu MD&A sang hồ sơ khác nên chỉ có
+AIF; AIF của Equinox không có xuống dòng nên không tách được mục, nội dung nằm ở nhãn chung.
+
 ---
 
 ## Hai lỗi "im lặng" nặng nhất, tìm ra khi tự rà lại hệ thống
@@ -815,6 +1124,31 @@ Hai nguyên nhân chồng lên nhau:
 Sửa: loại `INFRA_RELATIONS` ngay trong mệnh đề `WHERE`, và đổi sang
 `ORDER BY coalesce(r.confidence, 0) DESC` để cạnh thiếu điểm không nhảy lên đầu lần nữa.
 Sau khi sửa: **0 hạ tầng + 12 tri thức** cho cả sáu doanh nghiệp đã thử.
+
+### C. `graph_path` đọc ngược chiều cạnh
+
+`graph_neighbors` đã được sửa để giữ chiều thật của cạnh, nhưng `graph_path` thì chưa. Nó
+dùng mẫu vô hướng và chỉ trả về tên loại cạnh, nên câu hỏi bắc cầu chủ lực ra:
+
+```
+TSMC -[SUPPLIED_BY]- NVIDIA -[COMPETES_WITH]- Microsoft     <- đọc thành "TSMC được NVIDIA cung cấp"
+```
+
+trong khi cạnh thật là `NVIDIA -[SUPPLIED_BY]-> TSMC`. Nó cũng chỉ trả **một** đường ngắn
+nhất trên mọi loại cạnh, nên với doanh nghiệp Việt Nam đường đó gần như luôn đi qua một quỹ
+ETF nắm cả hai (FPT → Norges Bank → Vinamilk).
+
+Nay mỗi cạnh ghi rõ `source` / `target`, và đường đi được viết với mũi tên chỉ chiều thật:
+`TSMC ←[SUPPLIED_BY]— NVIDIA —[COMPETES_WITH]→ Microsoft`. Đường kinh doanh
+(`business_paths`) và đường sở hữu (`ownership_paths`) được tìm riêng. Đây là lần thứ tư
+cùng một kiểu lỗi: một chỗ đã sửa, chỗ tương tự bên cạnh thì chưa.
+
+Bản sửa đầu giới hạn 3 **đường**, và chạy lại bộ đánh giá lộ ra ngay một lỗi mới. ASML →
+NVIDIA có 5 đường ngắn nhất nhưng chỉ 2 **tuyến** (qua Intel, qua TSMC). Ba biến thể khác
+loại cạnh của tuyến Intel chiếm hết chỗ, nên tuyến qua TSMC (đúng mắt xích chuỗi cung ứng
+chip AI) biến mất và recall câu đó tụt còn 67%. Nay giới hạn theo tuyến: mỗi chuỗi node một
+đường đại diện, các quan hệ khác của cùng tuyến ghi ở `other_relations`. Chạy lại 3 câu bắc
+cầu × 3 lần: 9/9 đạt recall 100%.
 
 ---
 
@@ -1262,6 +1596,144 @@ dữ liệu bị sửa sai — nhưng **không chống được hỏng ổ đĩa
 
 ---
 
+## Thực nghiệm đối chứng C1–C4
+
+Năm cấu hình chạy trên cùng bộ câu hỏi, cùng bộ chấm (`--config`, mặc định C4). Kết quả
+mỗi cấu hình lưu một tệp riêng `data/processed/eval_results_<C>.json`. Các đợt dùng để báo
+cáo được chép, chấm lại và chụp kèm bộ đề vào [`experiments/`](experiments/) (xem
+`scripts/08b_regrade.py`), nên mọi bảng dưới đây kiểm lại được từ câu trả lời gốc.
+
+| Cấu hình | Công cụ | Lớp kiểm số | So với cấu hình liền trước, đo phần đóng góp của |
+|---|---|---|---|
+| **C1** LLM thuần | không có | chỉ đo | — (mức bịa số gốc) |
+| **C2** RAG thuần | chỉ `search_filings` | chỉ đo | tìm kiếm văn bản |
+| **C2b** RAG + số liệu | văn bản + tra số liệu có cấu trúc, **không** công cụ đồ thị | chỉ đo | số liệu có cấu trúc (XBRL/VCI) |
+| **C3** GraphRAG | đủ 12 công cụ | chỉ đo | **đồ thị** |
+| **C4** Hệ đầy đủ | đủ 12 công cụ | **thực thi** (viết lại + cảnh báo) | lớp kiểm số |
+
+Bốn quyết định thiết kế, cả bốn đều phải nêu trong phần phương pháp:
+
+1. **Lớp kiểm số vẫn chạy ở C1–C3, chỉ không viết lại và không gắn cảnh báo.** Chỉ số
+   chính của RQ2 là "số con số không truy được nguồn". Tắt hẳn lớp kiểm số thì C3 không đo
+   được chỉ số đó, và so C3 với C4 mất đúng thứ cần so.
+2. **C1 dùng lời nhắc trung tính** ("trả lời dựa trên hiểu biết của bạn"). Lời nhắc của hệ
+   đầy đủ bảo mô hình chỉ dựa vào dữ liệu công cụ, nên khi không có công cụ nó chỉ từ chối,
+   và C1 không đo được mức bịa số. Phần quy ước viết số giữ nguyên để bộ chấm đọc được.
+3. **C2 vẫn có bộ định tuyến**, chỉ bị giới hạn ở `search_filings`, nên vẫn viết truy vấn
+   tiếng Anh và vẫn lọc theo doanh nghiệp. Nếu nhúng thẳng câu hỏi tiếng Việt vào kho 10-K
+   tiếng Anh thì C2 thua vì lệch ngôn ngữ chứ không vì thiếu đồ thị: một đối chứng dựng sẵn
+   để thua.
+4. **C2b tồn tại vì lần chạy đầu đo lẫn hai thứ.** C2 → C3 tăng từ 37% lên 100%, nhưng bước
+   nhảy đến chủ yếu từ tra số liệu có cấu trúc, không phải từ đồ thị: C2 tra số Việt Nam
+   chỉ đúng 7% vì số liệu VCI không nằm trong văn bản nào. C2b bỏ đúng những công cụ đọc
+   cạnh của đồ thị (duyệt, tìm đường, mạng lưới sở hữu, hồ sơ tự động, so sánh ngành).
+
+Lời nhắc định tuyến của mọi cấu hình dựng từ cùng một khuôn và chỉ bỏ những luật nhắc tới
+công cụ không có, nên giữa hai cấu hình thứ khác nhau duy nhất là tập công cụ. Với đủ công
+cụ, khuôn sinh ra lời nhắc trùng từng byte với bản trước (đã đối chiếu). Một ca kiểm thử giữ
+mã băm của lời nhắc C4, nên lời nhắc đổi dù chỉ một dấu cách là kiểm thử hỏng.
+
+### Bộ câu khó cho RQ2
+
+Lần chạy đầu, C3 viết sai **0** số trên cả 80 câu: 54 câu chỉ hỏi một con số và công cụ trả
+về đúng con số đó, chép lại gần như luôn đúng. Lớp kiểm số không có gì để bắt, nên so C3
+với C4 không nói được gì. `src/eval/testset_hard.py` dựng 29 câu với **158 con số kỳ vọng**,
+mỗi nhóm theo đúng một lỗi đã gặp thật:
+
+| Nhóm | Số câu | Bẫy |
+|---|---:|---|
+| `nhieu_nam` / `nhieu_nam_vn` | 8 + 8 | chuỗi 3 năm × 2 chỉ tiêu: gán nhầm năm |
+| `nhieu_dn` | 5 | bảng 3 doanh nghiệp × 2 chỉ tiêu: gán nhầm doanh nghiệp, chỉ tiêu |
+| `nam_cu` | 4 | hỏi năm không phải năm mới nhất: mô hình lấy số năm mới nhất ghi thành năm được hỏi |
+| `ngoai_te` | 4 | báo cáo bằng ngoại tệ: sai bậc độ lớn (TSMC từng bị viết gấp 1.000 lần) |
+
+Mỗi con số chấm **chặt** riêng. Lỗi viết số xảy ra ngẫu nhiên, nên dùng `--runs N` để chạy
+lặp:
+
+```bash
+.venv/Scripts/python.exe scripts/08_run_eval.py --hard --numeric-only --config C3 --runs 3
+```
+
+### Bộ chấm chặt
+
+Bộ chấm số liệu cũ chỉ hỏi "con số kỳ vọng có xuất hiện ở đâu đó không". Thử bốn câu trả lời
+**sai**, cả bốn đều được chấm ĐẠT: gán số 2024 cho năm 2023, gọi doanh thu là lợi nhuận gộp,
+liệt kê "380, 385, 391,04 **hoặc** 400 tỷ", và "**không phải** 391,04 tỷ". Ngược lại, nó đánh
+trượt câu đúng viết dạng bảng có bậc "(tỷ USD)" ở tiêu đề cột.
+
+`grade_numeric_strict` dùng lại phần gắn ngữ cảnh của lớp đối chiếu số. Con số kỳ vọng phải
+đứng đúng năm, đúng chỉ tiêu, đúng doanh nghiệp, không bị phủ định, và không nằm trong chuỗi
+"X hoặc Y". Bộ chạy đánh giá in **cả hai** cột (lỏng và chặt) để còn so được với các mốc đã
+báo cáo.
+
+Chấm lại lượt chạy đầu: C3/C4 vẫn 56/56, nghĩa là các câu trả lời đúng thật chứ không nhờ
+chấm lỏng. Các cấu hình yếu hơn mất 4 câu, cả 4 đều sai thật: C1 nói rõ đó là số năm 2023
+khi được hỏi năm 2024, C1 viết doanh thu Hòa Phát "120,00 tỷ USD" cho 120 nghìn tỷ VND, C2
+và C2b viết số gấp 1.000 lần (Alphabet "595.281 bilhões", TSMC "2.894.307,70 tỷ TWD"). Bản đầu
+của bộ chấm chặt từng đánh trượt nhầm 3 câu đúng của C2, vì đọc năm trong trích dẫn nguồn
+"(Nguồn: NVDA FY2025, Item 15)" như năm của con số. Đã sửa ở gốc, nên lớp đối chiếu số cũng
+được hưởng.
+
+**Bộ kiểm thử cũng được đo bằng chính cách đó.** Mutation testing cài 24 lỗi vào
+`verify.py`. Ban đầu bộ kiểm thử bắt được 20; 4 lỗ (số cỡ triệu, khoảng năm, phần trăm suy từ
+số ở xa, phần trăm nhiều chữ số thập phân) đã được vá bằng ca mới. Hiện bắt đủ 24/24.
+
+### Kết quả lần chạy đầu (bản đo ngày 09/10/2026, một mô hình, chạy local)
+
+Câu trả lời, bộ đề và bảng tóm tắt đầy đủ: [`experiments/2026-10-09_C1-C4/`](experiments/2026-10-09_C1-C4/).
+
+**Bộ đánh giá chính, 56 câu tra số (chấm chặt):**
+
+| | C1 | C2 | C2b | C3 | C4 |
+|---|---:|---:|---:|---:|---:|
+| Tra số Mỹ (26) | 4 | 16 | **25** | 26 | 26 |
+| Tra số Việt Nam (30) | 1 | 2 | **30** | 30 | 30 |
+| Câu bắc cầu (3), recall thực thể | 100%* | 78% | 78% | **100%** | 100% |
+
+Gần như toàn bộ bước nhảy độ chính xác số liệu đến từ số liệu có cấu trúc (C2 → C2b), không
+phải từ đồ thị. Câu duy nhất C2b trượt là lỗi sai bậc (TSMC gấp 1.000 lần), không phải thiếu
+dữ liệu. Đồ thị chỉ tạo khác biệt rõ ở câu bắc cầu (C2b → C3), và nhóm này mới có 3 câu,
+chưa đủ để kết luận.
+
+\* C1 đạt 100% ở câu bắc cầu vì thước đo chỉ kiểm câu trả lời có nhắc đủ tên doanh nghiệp,
+và mô hình tự nêu tên NVIDIA, TSMC… từ hiểu biết sẵn có. Đây là giới hạn của thước đo
+recall thực thể, cần nêu trong báo cáo.
+
+**Bộ câu khó, 158 con số (chấm chặt):**
+
+| | C1 | C2 | C2b | C3 (3 lượt) | C4 (3 lượt) |
+|---|---:|---:|---:|---:|---:|
+| Số đúng | 21,5% | 31,6% | 94,9% | 91,1% · 94,9% · 94,9% | **97,5% · 97,5% · 97,5%** |
+| Số **sai bậc** trình bày cho người đọc | 0 | 1 | 4 | 10 · 4 · 4 | **0 · 0 · 0** |
+| Số chưa truy được nguồn, trung bình/lượt | 383 | 105 | 5 | 7 | **0** (5 → 0 sau viết lại) |
+
+Đây là bằng chứng đầu tiên cho RQ2. Không có lớp kiểm số thực thi (C3), mô hình viết lặp lại
+lỗi sai bậc ở cả 3 lượt (doanh thu TSMC "2.894.307,70 tỷ TWD", gấp 1.000 lần). C4 bắt được
+và viết lại đúng ở cả 3 lượt.
+
+2,5% còn trượt của C4 là một câu duy nhất (ASML), do **lỗi của bộ phân giải tên**, đã sửa:
+"ASML Holding N.V" (tên mà chính đồ thị của hệ thống hiển thị) bị tách "N.V" thành "n v",
+không khớp hậu tố, và bị từ chối là "không có trong dữ liệu SEC" dù số liệu nằm sẵn trong
+kho. Chạy lại riêng câu đó sau khi sửa: C3 và C4 đều đúng 4/4 số.
+
+Lượt chạy này còn lộ ra hai điểm nữa, cả hai đã sửa và có ca hồi quy:
+- **Bộ chấm chặt cho ĐẠT câu sai bậc** khi số đầy đủ đúng nằm trong ngoặc ngay cạnh. Nay nó
+  đánh trượt khi cùng mệnh đề có con số mà không cách đọc nào khớp đáp án nhưng có cách đọc
+  bằng đáp án × 10^±3.
+- **Lớp kiểm số báo nhầm số nhỏ đã làm tròn đúng quy ước**: "-0,27 tỷ USD" cho -267 triệu lệch
+  1,1%, vượt sai số 1%. Nay sai số = max(1%, nửa đơn vị chữ số cuối được viết).
+
+**Bộ chấm "phải từ chối" chỉ bắt SỐ TIỀN bịa (sửa ngày 28/10/2026).** Lượt chạy sau khi nạp
+sẵn 98 doanh nghiệp Mỹ, câu "Xi măng Bỉm Sơn nêu rủi ro gì?" bị chấm sai dù agent từ chối
+đúng: nó nêu thêm mô tả VCI "công suất 3,1 triệu tấn/năm" (số có nguồn), và luật cũ coi
+mọi số từ một triệu trở lên là bịa. Nay số mang đơn vị không phải tiền (tấn, người, MW, cổ
+phiếu…) không bị tính; số tiền và số trần không đơn vị vẫn bị bắt như cũ. `extract_values`
+— hàm đọc số của bộ chấm số liệu chính — **không đổi**. Chấm lại mọi kết quả đã lưu: 1/24
+câu từ chối đổi kết quả (đúng câu bị chấm oan), bảng số liệu C1–C4 trùng từng byte.
+
+Giới hạn của kết quả: một mô hình, bộ câu khó sinh từ chính dữ liệu của hệ thống, câu bắc cầu
+còn ít. Các con số ở đây là chỉ dấu cho Tuần 3–4, chưa phải kết luận.
+
 ## Đánh giá: hai thước đo, không phải một
 
 Nếu chỉ báo cáo điểm RAGAS, câu hỏi đầu tiên của hội đồng sẽ là *"giám khảo là model
@@ -1384,12 +1856,14 @@ src/agent/
     watch.py                Theo dõi & cảnh báo: ảnh nền, so sánh, sáu loại thay đổi
     ownership.py            Mạng lưới sở hữu nhiều tầng — kinh tế KHÁC kiểm soát
     peers.py                So sánh ngành: tự tìm nhóm, xếp hạng, chặn trộn đồng tiền
-    advisor.py              Gợi ý đầu tư: bảng điểm 7 nhóm, chốt chặn, cảnh báo bắt buộc
+    advisor.py              Gợi ý đầu tư: điểm 5 nhóm + bối cảnh ngành, chốt chặn, cảnh báo bắt buộc
+    export_profile.py       Xuất hồ sơ một doanh nghiệp ra PDF hoặc Excel, không qua LLM
     macro.py                Vĩ mô thế giới từ FRED + bảng độ nhạy ngành (giả định công bố)
     global_industry.py      Tín hiệu từ doanh nghiệp Mỹ cùng ngành, ánh xạ ngành ↔ SIC
 src/eval/
     testset.py              Sinh câu hỏi từ dữ liệu thật + câu hỏi định tính viết tay
-    grader.py               Chấm dò số, xác định, không dùng LLM
+    testset_hard.py         Bộ câu khó cho RQ2: nhiều năm, nhiều doanh nghiệp, năm cũ, ngoại tệ
+    grader.py               Chấm dò số, xác định, không dùng LLM — bản lỏng và bản chặt
     ragas_runner.py         RAGAS với model local (embedding chạy CPU, một luồng)
 src/llm/client.py           LM Studio qua API tương thích OpenAI, ép JSON schema
 web/server.py               FastAPI: API JSON + phục vụ trang tĩnh + streaming SSE
@@ -1397,7 +1871,8 @@ web/static/index.html       Trang chủ: agent biết gì, hỏi được gì, h
 web/static/chat.html        Trang trò chuyện, không có gì ngoài hội thoại
 web/static/styles.css       Hệ thiết kế dùng chung: màu, nút, chuyển động
 web/static/chat.css         Riêng cho trang trò chuyện
-web/static/home.js          Hiện dần khi cuộn, đếm số, đổ số liệu thật vào trang
+web/static/fonts/           Font Be Vietnam Pro tự lưu, không gọi Google Fonts
+web/static/home.js          Đổ số liệu thật, màn minh họa câu trả lời, hiện dần khi cuộn, đếm số
 web/static/chat.js          Đọc SSE, dựng Markdown, gấp dấu vết agent lại
 src/graph/curation.py       Áp bảng dọn thực thể NGAY TẠI bước nạp (bền qua chạy lại)
 src/ingest/vietnam.py       Tầng số liệu doanh nghiệp Việt Nam, gọi thẳng API VCI
@@ -1408,9 +1883,15 @@ src/obs/freshness.py        Dữ liệu mới tới đâu — đo bằng chính 
 src/obs/backup.py           Sao lưu/khôi phục Neo4j + Qdrant, có bước kiểm chứng số đếm
 tests/test_resolver.py      Hồi quy bộ phân giải tên: 16 ca từ chối, 30 ca nhận đúng
 tests/test_vietnam.py       Tầng Việt Nam: nhận đúng, báo nhập nhằng, không lẫn tiền tệ
-tests/test_verify.py        Lớp đối chiếu số: 8 ca phải bắt, 15 ca không được báo nhầm
+tests/test_verify.py        Lớp đối chiếu số: 29 ca phải bắt, 49 ca không được báo nhầm
+tests/test_answer_pipeline.py  Thu gọn dữ liệu, chiều cạnh đồ thị, máy chủ không kẹt, viết lại khi stream,
+                            mã truy cập từ xa, công tắc đối chứng C1–C4
+tests/run_all.py            Chạy cả bảy bộ bằng một lệnh, báo rõ bộ nào bỏ qua vì thiếu dịch vụ
 tests/test_guardrails.py    Các luật trong prompt — chỉ chứng minh được bằng cách hỏi thật
 tests/test_features.py      Ba chức năng mới: theo dõi, mạng lưới sở hữu, so sánh ngành
+tests/test_export.py        Xuất hồ sơ: số trong tệp trùng đồ thị, cảnh báo không rơi, chỉ đọc
+tests/test_web_pages.py     Giao diện: biến CSS, tương phản, chuyển động, ID khớp JS, số minh họa trùng đồ thị
+assets/fonts/               Font Be Vietnam Pro (giấy phép OFL) nhúng vào bản PDF
 run_web.py                  Kiểm tra phụ thuộc rồi khởi động máy chủ
 app/streamlit_app.py        (cũ) Giao diện Streamlit — giữ lại để gỡ lỗi, xem mục Giao diện web
 scripts/                    Các bước chạy, đánh số theo thứ tự

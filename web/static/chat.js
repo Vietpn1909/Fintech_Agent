@@ -124,10 +124,11 @@ function renderSuggestions() {
   const box = $('#suggest');
   if (!box) return;
   box.innerHTML = '';
-  SAMPLES.forEach((s) => {
+  SAMPLES.forEach((s, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'sg';
+    b.style.setProperty('--i', i);
     b.innerHTML = `<span class="tag ${s.cls}">${esc(s.tag)}</span><span>${esc(s.q)}</span>`;
     b.addEventListener('click', () => { if (!busy) submit(s.q); });
     box.appendChild(b);
@@ -212,7 +213,107 @@ function addTrace(body, steps, secs, rounds) {
   body.appendChild(el);
 }
 
+/* Kỳ số liệu: mỗi doanh nghiệp, năm tài chính mới nhất trong dữ liệu đã dùng.
+ * Hệ thống chỉ có số liệu NĂM — người đọc phải thấy câu trả lời dựa trên năm nào ngay
+ * cạnh nó. Nằm ngoài chữ câu trả lời (xem src/agent/data_period.py). */
+function addPeriod(body, data) {
+  const items = (data && data.items) || [];
+  if (!items.length) return;
+  const byYear = new Map();
+  for (const it of items) {
+    if (!byYear.has(it.nam)) byYear.set(it.nam, []);
+    byYear.get(it.nam).push(it.ticker);
+  }
+  const parts = [...byYear.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([y, ts]) => `năm tài chính <b>${esc(String(y))}</b>: ${esc(ts.join(', '))}`);
+  const more = data.them ? ` · và ${Number(data.them)} doanh nghiệp khác` : '';
+  const el = document.createElement('div');
+  el.className = 'period';
+  el.innerHTML = `Số liệu mới nhất đã dùng — ${parts.join(' · ')}${more}. Hệ thống chỉ có số liệu theo năm, chưa có số quý.`;
+  body.appendChild(el);
+}
+
+/* Tải hồ sơ doanh nghiệp: người dùng chọn PDF hoặc Excel. Danh sách mã lấy từ chính kỳ số liệu
+ * của câu trả lời, nên chỉ hiện với doanh nghiệp vừa có số liệu trong câu trả lời đó. */
+function addExport(body, data) {
+  const tickers = ((data && data.items) || []).map((it) => it.ticker);
+  if (!tickers.length) return;
+  const picker = tickers.length > 1
+    ? `<select class="export-ticker" aria-label="Chọn doanh nghiệp">${tickers.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select>`
+    : `<b class="export-ticker" data-ticker="${esc(tickers[0])}">${esc(tickers[0])}</b>`;
+  const el = document.createElement('div');
+  el.className = 'export';
+  el.innerHTML = `<span>Tải hồ sơ</span>${picker}
+    <button type="button" data-format="pdf">PDF</button>
+    <button type="button" data-format="xlsx">Excel</button>
+    <span class="export-msg" role="status"></span>`;
+  body.appendChild(el);
+}
+
+/* Tải bằng fetch thay vì một đường dẫn thẳng: lỗi (mã không có số liệu, máy chủ hỏng) hiện ngay
+ * cạnh nút, thay vì trình duyệt lưu một tệp hỏng hoặc rời khỏi trang đang đọc. */
+async function saveProfile(btn) {
+  const box = btn.closest('.export');
+  const picker = box.querySelector('.export-ticker');
+  const ticker = picker.value || picker.dataset.ticker;
+  const format = btn.dataset.format;
+  const msg = box.querySelector('.export-msg');
+  const buttons = box.querySelectorAll('button');
+  buttons.forEach((b) => { b.disabled = true; });
+  msg.className = 'export-msg';
+  msg.textContent = 'đang tạo tệp…';
+  try {
+    const res = await fetch(`/api/export/profile?ticker=${encodeURIComponent(ticker)}&format=${format}`);
+    if (!res.ok) {
+      const detail = await res.json().catch(() => ({}));
+      throw new Error(typeof detail.detail === 'string' ? detail.detail : `Máy chủ báo lỗi ${res.status}.`);
+    }
+    const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name ? name[1] : `ho_so_${ticker}.${format}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    msg.textContent = '';
+  } catch (err) {
+    msg.className = 'export-msg err-text';
+    msg.textContent = err.message || 'Không tải được hồ sơ.';
+  } finally {
+    buttons.forEach((b) => { b.disabled = false; });
+  }
+}
+
+thread.addEventListener('click', (e) => {
+  const btn = e.target.closest('.export button');
+  if (btn) saveProfile(btn);
+});
+
 // ══════════════════════════════════════════════ vòng hỏi–đáp
+
+const MIN_QUESTION = 3;
+
+/* Lỗi HTTP thành một câu đọc được. Lỗi 4xx nghĩa là máy chủ vẫn chạy và đã từ chối yêu cầu, nên
+ * không được kèm lời nhắc kiểm tra LM Studio: lời nhắc đó làm người dùng đi sửa sai chỗ. */
+async function requestError(res) {
+  let detail = null;
+  try { detail = (await res.json()).detail; } catch (_) { /* không phải JSON */ }
+  let message = `Máy chủ báo lỗi ${res.status}.`;
+  if (res.status === 422 && Array.isArray(detail)) {
+    const tooShort = detail.find((d) => d.type === 'string_too_short');
+    const tooLong = detail.find((d) => d.type === 'string_too_long');
+    if (tooShort) message = `Câu hỏi quá ngắn, cần ít nhất ${tooShort.ctx?.min_length ?? MIN_QUESTION} ký tự.`;
+    else if (tooLong) message = `Câu hỏi quá dài, tối đa ${tooLong.ctx?.max_length ?? 1000} ký tự.`;
+  } else if (typeof detail === 'string') {
+    message = detail;
+  }
+  const err = new Error(message);
+  err.rejected = res.status >= 400 && res.status < 500;
+  return err;
+}
 
 async function submit(question) {
   if (busy) return;
@@ -242,8 +343,12 @@ async function submit(question) {
    * đậm có thể đang dở dang, phải dựng lại cả chuỗi mới ra đúng. */
   let streamed = '';
   let painting = false;
+  // Đặt khi máy chủ báo đang viết lại: một khung hình đã hẹn trước đó không được vẽ đè
+  // mất dòng thông báo "đang viết lại".
+  let frozen = false;
   const paint = () => {
     painting = false;
+    if (frozen) return;
     body.innerHTML = md(streamed);
     scrollDown();
   };
@@ -262,7 +367,7 @@ async function submit(question) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, session_id: currentSession }),
     });
-    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    if (!res.ok || !res.body) throw await requestError(res);
 
     /* Đọc SSE bằng tay thay vì dùng EventSource, vì EventSource CHỈ làm được GET — mà
      * câu hỏi phải đi bằng POST (dài, và không nên nằm trong URL hay log máy chủ). */
@@ -302,13 +407,37 @@ async function submit(question) {
             'đang soạn câu trả lời…'
           );
           scrollDown();
+        } else if (ev.type === 'ingest') {
+          /* Lần đầu hỏi về doanh nghiệp này: hệ thống đang tải và lập chỉ mục báo cáo. Nói
+           * trước thời gian chờ để người dùng không tưởng hệ thống treo. */
+          const secs = Number(ev.expected_seconds) || 40;
+          status(`lần đầu hỏi về ${ev.company || ev.ticker}: đang tải và lập chỉ mục báo cáo năm — khoảng ${secs} giây…`);
+          scrollDown();
         } else if (ev.type === 'token') {
           appendToken(ev.text);
+        } else if (ev.type === 'rewrite') {
+          /* Bản vừa chạy ra có số chưa khớp nguồn, máy chủ đang cho viết lại. Làm mờ bản
+           * cũ và nói rõ vì sao, để người đọc không chép một con số sắp bị thay. Bản mới
+           * tới ở sự kiện `answer` và thay cả khối này. */
+          frozen = true;
+          const why = ev.reason === 'language'
+            ? 'Câu trả lời chưa viết bằng tiếng Việt — đang viết lại…'
+            : `Phát hiện ${Number(ev.count) || 0} con số chưa khớp dữ liệu nguồn — đang viết lại câu trả lời…`;
+          body.innerHTML = `<div class="rewriting" style="opacity:.45">${md(streamed)}</div>
+            <p class="err" style="margin-top:8px">${esc(why)}</p>`;
+          scrollDown();
         } else if (ev.type === 'answer') {
           // Toàn văn từ máy chủ là bản chuẩn — vẽ lại một lần cuối từ nó, để kết quả
           // không phụ thuộc vào việc ghép các mẩu có sót gì không.
           streamed = ev.text;
+          // Không còn chữ nào tới sau bản này. Một khung hình đã hẹn từ mẩu cuối mà vẽ sau
+          // dòng này sẽ dựng lại cả khối và xóa mất kỳ số liệu, nút tải hồ sơ gắn phía dưới.
+          frozen = true;
           body.innerHTML = md(ev.text);
+          scrollDown();
+        } else if (ev.type === 'period') {
+          addPeriod(body, ev.data);
+          addExport(body, ev.data);
           scrollDown();
         } else if (ev.type === 'done') {
           secs = ev.seconds; rounds = ev.rounds;
@@ -320,8 +449,10 @@ async function submit(question) {
       }
     }
   } catch (err) {
-    fail(String(err.message || err),
-      'Kiểm tra máy chủ còn chạy không, và LM Studio đã bật server chưa (tab Developer → Start Server).');
+    // Máy chủ đã đọc và từ chối câu hỏi thì lỗi nằm ở câu hỏi, không phải ở LM Studio hay Docker.
+    fail(String(err.message || err), err.rejected ? '' :
+      llmLocal ? 'Kiểm tra máy chủ còn chạy không, và LM Studio đã bật server chưa (tab Developer → Start Server).'
+               : 'Kiểm tra máy chủ còn chạy không, và dịch vụ mô hình còn truy cập được không (khóa API, hạn mức, mạng).');
   } finally {
     busy = false;
     // Làm mới danh sách để tiêu đề phiên (lấy từ câu hỏi đầu tiên) hiện ra ngay.
@@ -333,6 +464,9 @@ async function submit(question) {
 
 // ══════════════════════════════════════════════ đèn trạng thái
 
+// Mô hình chạy trên máy (LM Studio) hay qua API — để lời nhắc khi lỗi chỉ đúng chỗ cần sửa.
+let llmLocal = true;
+
 async function loadHealth() {
   const box = $('#status');
   const paint = (cls, text, title) => {
@@ -341,15 +475,19 @@ async function loadHealth() {
   };
   try {
     const h = await (await fetch('/api/health')).json();
-    if (h.ready) { paint('dot-ok', 'sẵn sàng', 'Neo4j, Qdrant và LM Studio đều phản hồi'); return; }
+    llmLocal = h.llm_local !== false;
+    if (h.ready) { paint('dot-ok', 'sẵn sàng', 'Neo4j, Qdrant và mô hình ngôn ngữ đều phản hồi'); return; }
 
     const down = [];
     if (!h.neo4j) down.push('Neo4j');
     if (!h.qdrant) down.push('Qdrant');
-    if (!h.llm) down.push('LM Studio');
+    // Chỉ nhắc LM Studio khi máy chủ đang dùng nó; dùng dịch vụ ngoài thì lỗi là ở khóa hoặc mạng.
+    const llmName = llmLocal ? 'LM Studio' : 'mô hình ngôn ngữ';
+    if (!h.llm) down.push(llmName);
     paint('dot-bad', 'thiếu: ' + down.join(', '),
-      down.includes('LM Studio')
-        ? 'Bật LM Studio → tab Developer → Start Server'
+      !h.llm
+        ? (h.llm_local === false ? `Không gọi được dịch vụ mô hình: ${(h.detail && h.detail.llm) || 'kiểm tra khóa API và mạng'}`
+                                 : 'Bật LM Studio → tab Developer → Start Server')
         : 'Chạy: docker compose up -d');
   } catch (_) {
     paint('dot-bad', 'máy chủ không phản hồi');
@@ -360,6 +498,7 @@ async function loadHealth() {
 
 const input = $('#input');
 input.addEventListener('input', () => {
+  input.setCustomValidity('');
   input.style.height = 'auto';
   input.style.height = Math.min(input.scrollHeight, 160) + 'px';
 });
@@ -372,6 +511,13 @@ $('#composer').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = input.value.trim();
   if (!q || busy) return;
+  // Máy chủ chỉ nhận câu hỏi từ MIN_QUESTION ký tự (AskRequest trong web/server.py). Chặn ngay ở
+  // đây: gửi đi thì chỉ nhận lại lỗi 422 và một phiên trò chuyện rỗng.
+  if (q.length < MIN_QUESTION) {
+    input.setCustomValidity(`Câu hỏi cần ít nhất ${MIN_QUESTION} ký tự, ví dụ "Doanh thu FPT năm 2025".`);
+    input.reportValidity();
+    return;
+  }
   input.value = '';
   input.style.height = 'auto';
   submit(q);
@@ -456,9 +602,18 @@ async function newSession() {
 // Dựng lại màn hình chào. Trước đây nút "Mới" gọi location.reload() nên không cần hàm
 // này; giờ chuyển phiên không tải lại trang thì phải tự dựng.
 function renderWelcome() {
+  // Giữ giống hệt phần .welcome trong chat.html, để bấm "Mới" không ra một màn chào khác.
   thread.innerHTML = `<div class="welcome" id="welcome">
+      <div class="welcome-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="#1652f0"/>
+          <rect x="8" y="17" width="4" height="8" rx="1.5" fill="#fff"/>
+          <rect x="14" y="12" width="4" height="13" rx="1.5" fill="#fff"/>
+          <rect x="20" y="7" width="4" height="18" rx="1.5" fill="#19c8b0"/>
+        </svg>
+      </div>
       <h1>Hôm nay bạn muốn tìm hiểu doanh nghiệp nào?</h1>
-      <p>Hỏi về số liệu tài chính, nội dung báo cáo thường niên, hoặc quan hệ giữa các doanh nghiệp.</p>
+      <p>Hỏi về số liệu tài chính, nội dung báo cáo thường niên, hoặc quan hệ giữa các doanh nghiệp. Trợ lý tự chọn nguồn dữ liệu phù hợp.</p>
       <div class="suggest" id="suggest"></div>
     </div>`;
   renderSuggestions();
@@ -478,6 +633,8 @@ async function openSession(id) {
       } else {
         const body = addBot();
         body.innerHTML = md(m.content);
+        addPeriod(body, m.meta && m.meta.data_period);
+        addExport(body, m.meta && m.meta.data_period);
         // Lượt cũ không còn dấu vết các bước — bỏ khung "đang chạy" đi cho sạch.
         body.parentElement?.querySelector('.working')?.remove();
       }

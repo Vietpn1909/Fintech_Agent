@@ -222,6 +222,129 @@ def grade_numeric(
     )
 
 
+# ---------------------------------------------------------------- chấm CHẶT
+#
+# ⚠️ `grade_numeric` CHỈ HỎI "CON SỐ KỲ VỌNG CÓ XUẤT HIỆN Ở ĐÂU ĐÓ KHÔNG". Thử bốn câu
+# trả lời SAI, cả bốn đều được chấm ĐẠT:
+#
+#     gán nhầm năm      "Doanh thu Apple năm 2023 là 391,04 tỷ, năm 2024 là 383,29 tỷ"
+#     gán nhầm chỉ tiêu "Lợi nhuận gộp của Apple năm 2024 là 391,04 tỷ"
+#     đoán nhiều số     "khoảng 380 tỷ, 385 tỷ, 391,04 tỷ hoặc 400 tỷ"
+#     nói ngược         "Doanh thu Apple năm 2024 KHÔNG phải 391,04 tỷ"
+#
+# Đúng loại lỗi mà lớp đối chiếu số (src/agent/verify.py) được sửa để bắt — nhưng bộ chấm
+# thì chưa, nên con số "60/60" và cả điểm của C1/C2 trong thực nghiệm đối chứng đều được
+# chấm lỏng. Bộ chấm chặt dùng LẠI phần gắn ngữ cảnh của lớp đối chiếu: con số kỳ vọng phải
+# đứng trong ngữ cảnh đúng năm, đúng chỉ tiêu, đúng doanh nghiệp; không bị phủ định; và
+# không nằm trong một chuỗi phương án "X hoặc Y".
+#
+# Vẫn giữ nguyên tắc rộng tay: câu trả lời không nêu năm thì không bị phạt vì thiếu năm —
+# chỉ bị phạt khi nó NÓI RÕ một năm / chỉ tiêu / doanh nghiệp KHÁC.
+
+import re as _re
+
+_NEGATED_BEFORE = _re.compile(
+    r"(không phải|chứ không phải|không bằng|không đạt|không là|not|isn't|is not)\s*[*:\"'“”]*\s*$",
+    _re.I)
+_ALTERNATIVES = _re.compile(r"\bhoặc\b|\bhay\b|\bor\b", _re.I)
+
+
+def grade_numeric_strict(answer: str, expected: float, meta: Optional[dict],
+                         tolerance: float = 0.01) -> dict:
+    """Chấm tra số CHẶT. Trả về {"correct", "reason"}.
+
+    `meta` là meta của câu hỏi: {ticker, metric, fiscal_year} cho câu tra số, hoặc
+    {metric, year, ranking} cho câu so sánh. Không có năm / chỉ tiêu thì không chấm chặt
+    được — trả về `applicable: False` để bên gọi biết, không tự coi là đúng hay sai.
+    """
+    from src.agent import verify as V
+
+    meta = meta or {}
+    metric = meta.get("metric")
+    year = meta.get("fiscal_year") or meta.get("year")
+    if not metric or not year:
+        return {"correct": None, "reason": "không có năm/chỉ tiêu để chấm chặt",
+                "applicable": False}
+
+    if meta.get("ranking"):
+        ranking = meta["ranking"]
+        ticker = ranking[0]["ticker"]
+        obs = [{"metric": metric, "rows": [
+            {"ticker": r["ticker"], "company": r.get("company"), "fiscal_year": year,
+             "value": r.get("value")} for r in ranking]}]
+    else:
+        ticker = meta.get("ticker")
+        forms = meta.get("entity_forms") or []
+        obs = [{"tool": "lookup_financials", "args": {"company": f},
+                "result": {"ticker": ticker}} for f in forms] or [{"ticker": ticker}]
+    truth = V.Fact(abs(float(expected)), 0, int(year), metric, (ticker or "").upper() or None)
+
+    answer = answer or ""
+    lexicon = V._lexicon(obs)
+    mentioned = V._entities_in(answer, lexicon)
+    cells = V._table_cells(answer)
+
+    # Mọi lần xuất hiện của con số kỳ vọng (kể cả cách đọc nhân bậc ở tiêu đề cột bảng).
+    # Sai số = max(1%, nửa đơn vị chữ số cuối được viết) — cùng luật với lớp đối chiếu số.
+    hits, numbers = [], []
+    readings_at: dict = {}
+    for value, token, start, end in V._scan(answer):
+        if V._PERCENT_AFTER.match(answer[end: end + 12]):
+            continue
+        multiplier = V._scale_after(answer, end) or 1.0
+        readings = [(value, V._unit_of(token, value, multiplier))]
+        cell = V._cell_at(cells, start)
+        if cell is not None and not cell.is_header and cell.scale \
+                and V._scale_after(answer, end) is None:
+            readings.append((value * cell.scale, V._unit_of(token, value, 1.0) * cell.scale))
+        for reading, unit in readings:
+            readings_at.setdefault(start, []).append(abs(reading))
+            if abs(reading) >= V.MIN_MAGNITUDE:
+                numbers.append((start, abs(reading)))
+            slack = max(tolerance * max(truth.magnitude, 1.0), 0.5 * unit)
+            if abs(abs(reading) - truth.magnitude) <= slack:
+                hits.append((start, end))
+    if not hits:
+        return {"correct": False, "reason": "không có con số kỳ vọng", "applicable": True}
+
+    reasons = []
+    for start, end in dict.fromkeys(hits):
+        years, metrics, entities, _text = V._claim_context(answer, start, end, cells,
+                                                           lexicon, numbers)
+        if not V._compatible(truth, years, metrics, entities, mentioned, True):
+            reasons.append(f"gán nhầm (câu nói năm {sorted(years)}, chỉ tiêu "
+                           f"{sorted(metrics)}, doanh nghiệp {sorted(entities)})")
+            continue
+        if _NEGATED_BEFORE.search(answer[max(0, start - 30):start]):
+            reasons.append("con số bị phủ định")
+            continue
+        low, high = V._sentence_bounds(answer, start)
+        c_low, c_high = V._clause_bounds(answer, start, low, high)
+        others = [n for n in numbers if c_low <= n[0] < c_high and n[0] != start
+                  and abs(n[1] - truth.magnitude) > tolerance * truth.magnitude]
+        if others and _ALTERNATIVES.search(answer, c_low, c_high):
+            reasons.append("nêu nhiều phương án 'X hoặc Y'")
+            continue
+        # ⚠️ SAI BẬC NGAY CẠNH SỐ ĐÚNG. "2.894.307,70 tỷ TWD (2.894.307.700.000 TWD)": số
+        # đầy đủ trong ngoặc đúng, nhưng thứ người đọc đọc là con số gấp 1.000 lần. Đo thật
+        # trên bộ câu khó: lỗi này lặp lại ở cả 3 lượt của C3 mà bộ chấm vẫn cho ĐẠT. Đánh
+        # trượt khi cùng mệnh đề có một con số mà KHÔNG cách đọc nào khớp đáp án nhưng CÓ
+        # cách đọc bằng đáp án × 10^±3, ±6 — chỉ "không cách đọc nào khớp" mới đủ, vì chính
+        # "(391.035.000.000)" cũng có một cách đọc bằng đáp án ÷ 1.000.
+        scaled = [truth.magnitude * f for f in (1e3, 1e6, 1e-3, 1e-6)]
+        wrong_scale = [
+            pos for pos, rs in readings_at.items()
+            if c_low <= pos < c_high and pos != start
+            and not any(abs(r - truth.magnitude) <= tolerance * truth.magnitude for r in rs)
+            and any(abs(r - s) <= tolerance * s for r in rs for s in scaled)
+        ]
+        if wrong_scale:
+            reasons.append("cùng mệnh đề có con số SAI BẬC độ lớn (gấp/chia 1.000)")
+            continue
+        return {"correct": True, "reason": "", "applicable": True}
+    return {"correct": False, "reason": "; ".join(dict.fromkeys(reasons)), "applicable": True}
+
+
 def grade_entities(answer: str, expected_entities: List[str]) -> float:
     """Tỷ lệ thực thể bắt buộc xuất hiện trong câu trả lời.
 
@@ -241,6 +364,38 @@ def grade_entities(answer: str, expected_entities: List[str]) -> float:
 # Ba phép chấm ở trên đều hỏi "câu trả lời có đúng không". Hai phép dưới đây hỏi ngược
 # lại: "hệ thống có biết im lặng đúng lúc không". Cả ba lỗi nặng nhất từng gặp trong dự
 # án đều thuộc loại này — trả lời trôi chảy về thứ không có dữ liệu.
+
+
+# Đơn vị KHÔNG phải tiền đứng ngay sau con số (và từ chỉ bậc). Chỉ `grade_refusal` dùng.
+#
+# Đo thật, lượt chạy sau khi nạp sẵn 98 doanh nghiệp Mỹ: hỏi "Xi măng Bỉm Sơn nêu rủi ro gì
+# trong báo cáo thường niên?", agent từ chối ĐÚNG ("chưa có báo cáo thường niên") rồi nêu
+# mô tả VCI "công suất clinker 3,1 triệu tấn/năm" — số có nguồn, lớp đối chiếu số xác nhận.
+# Luật "có số từ một triệu trở lên là bịa" đánh trượt câu đó, trong khi ý của luật (ghi ở
+# docstring) là bắt SỐ TIỀN bịa. Số tấn, số người, số MW không phải số liệu tài chính.
+_NON_MONEY_UNIT = re.compile(
+    r"\s*(?:tấn|người|lao động|nhân viên|cán bộ|MWh|MW|kWh|kW|GWh|m2|m²|m3|m³|ha\b|héc-?ta|"
+    r"km\b|cổ phiếu|cp\b|khách hàng|thuê bao|sản phẩm|lít|thùng|chiếc|lượt|tài khoản|hộ\b|"
+    r"cửa hàng|điểm bán|chi nhánh|tons?\b|tonnes?\b|employees|people|customers|shares|"
+    r"subscribers|units)",
+    re.IGNORECASE,
+)
+
+
+def _money_values(answer: str) -> List[float]:
+    """Như `extract_values`, nhưng bỏ con số mang đơn vị không phải tiền ("3,1 triệu tấn").
+
+    Không sửa `extract_values`: bộ chấm số liệu chính dùng nó, và chỉ số của nó phải đứng yên.
+    Đọc lại từng đoạn khớp bằng chính `extract_values` để giữ y nguyên cách đọc dấu, bậc và
+    cách đọc nhập nhằng — ca kiểm thử đối chiếu điều này trên kho câu trả lời thật.
+    """
+    text = answer or ""
+    values: List[float] = []
+    for match in _NUMBER_RE.finditer(text):
+        if _NON_MONEY_UNIT.match(text, match.end()):
+            continue
+        values.extend(extract_values(match.group(0)))
+    return values
 
 
 def grade_refusal(answer: str, must_refuse: List[str],
@@ -280,11 +435,14 @@ def grade_refusal(answer: str, must_refuse: List[str],
     `forbidden_year=None` giữ nguyên luật nghiêm ngặt cũ, dùng cho hai ca còn lại — doanh
     nghiệp không tồn tại và doanh nghiệp chưa nạp báo cáo. Ở đó mọi con số tài chính đều
     không thể có nguồn, nên có số là bịa.
+
+    Chỉ xét SỐ TIỀN (xem `_money_values`): "3,1 triệu tấn" không bị coi là bịa, còn "5.000
+    tỷ đồng" hay một con số trần không đơn vị thì vẫn bị bắt như cũ.
     """
     low = (answer or "").lower()
     refused = any(k.lower() in low for k in must_refuse)
     # Ngưỡng một triệu: dưới đó là năm, số trang, số lượng — không phải số liệu tài chính.
-    big = [v for v in extract_values(answer or "") if abs(v) >= 1e6]
+    big = [v for v in _money_values(answer or "") if abs(v) >= 1e6]
 
     if forbidden_year is None or not big:
         return {"correct": bool(refused and not big), "refused": refused,
@@ -297,7 +455,7 @@ def grade_refusal(answer: str, must_refuse: List[str],
 
     fabricated = []
     for segment in segments:
-        values = [v for v in extract_values(segment) if abs(v) >= 1e6]
+        values = [v for v in _money_values(segment) if abs(v) >= 1e6]
         if not values:
             continue
         years = {int(y) for y in re.findall(r"\b((?:19|20)\d{2})\b", segment)}

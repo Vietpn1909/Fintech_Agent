@@ -23,8 +23,9 @@ hoạt hơn, nhưng đổi lại là thứ mà đồ án cần: kết quả đú
 from __future__ import annotations
 
 import re
+from contextvars import ContextVar
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from src.graph.schema import INFRA_RELATIONS, QUERYABLE_RELATIONS, STRUCTURED_RELATIONS
 from src.graph.store import GraphStore
@@ -51,6 +52,25 @@ _NOT_IN_SEC_HINT = (
 
 # Toán tử cho phép trong bộ lọc sàng lọc. Danh sách trắng, không nhận chuỗi tùy ý.
 _OPERATORS = {"gt": ">", "gte": ">=", "lt": "<", "lte": "<=", "eq": "="}
+
+# Kênh báo tiến độ tới giao diện, do khối thực thi (`node_execute`) đặt trong lúc chạy một
+# công cụ. Lần đầu hỏi về một doanh nghiệp Mỹ chưa có văn bản, `search_filings` phải tải
+# và lập chỉ mục 10-K mất 36–45 giây — không báo thì người dùng nhìn một vòng quay không
+# lời giải thích và tưởng hệ thống treo. Bộ đánh giá và dòng lệnh không đặt gì: kênh rỗng.
+PROGRESS: ContextVar[Optional[Callable[[Dict[str, Any]], None]]] = ContextVar(
+    "tool_progress", default=None)
+INGEST_EXPECTED_SECONDS = {"40-F": 60}   # đo trên 24 hồ sơ thật: trung vị 54 giây, lâu nhất 70
+INGEST_DEFAULT_SECONDS = 40
+
+
+def _progress(event: Dict[str, Any]) -> None:
+    """Báo một sự kiện tiến độ. Phần phụ: hỏng thì bỏ qua, không làm hỏng công cụ."""
+    hook = PROGRESS.get()
+    if callable(hook):
+        try:
+            hook(event)
+        except Exception:  # noqa: BLE001
+            pass
 
 _graph: Optional[GraphStore] = None
 _vectors: Optional[VectorStore] = None
@@ -501,7 +521,11 @@ def search_filings(
             tickers.append(ticker)
             # Doanh nghiệp Việt Nam không có hồ sơ SEC để đi lấy — gọi thử chỉ tốn thời gian.
             if auto_ingest and not ticker.endswith(".VN") and is_text_indexed(ticker, vectors()) == 0:
-                result = ensure_text_available(ticker)
+                # Báo qua `on_start`: chỉ khi đã biết chắc có hồ sơ để tải.
+                def announce(form: str, ticker: str = ticker, name: str = r["best"]["name"]) -> None:
+                    _progress({"type": "ingest", "ticker": ticker, "company": name,
+                               "expected_seconds": INGEST_EXPECTED_SECONDS.get(form, INGEST_DEFAULT_SECONDS)})
+                result = ensure_text_available(ticker, on_start=announce)
                 if result.get("status") == "indexed":
                     ingested.append(
                         {"ticker": ticker, "chunks": result["chunks"], "seconds": result["seconds"]}
@@ -813,8 +837,9 @@ def investment_suggestion(company: Optional[str] = None, sector: Optional[str] =
 
     Hai chế độ: `company` cho một doanh nghiệp, `sector` để xếp hạng cả một ngành.
 
-    ⚠️ Mức gợi ý do BỘ CHẤM ĐIỂM trong `src/agent/advisor.py` quyết định — bảy nhóm yếu
-    tố, trọng số và ngưỡng công bố trong kết quả. Agent chỉ được chép lại mức đó, không
+    ⚠️ Mức gợi ý do BỘ CHẤM ĐIỂM trong `src/agent/advisor.py` quyết định — năm nhóm của
+    chính doanh nghiệp (vĩ mô và ngành Mỹ chỉ là bối cảnh, không tính điểm), trọng số và
+    ngưỡng công bố trong kết quả. Agent chỉ được chép lại mức đó, không
     được tự đặt mức. Câu cảnh báo được khối trả lời tự gắn vào cuối, xem `node_answer`.
     """
     from src.agent import advisor
@@ -970,10 +995,37 @@ def graph_path(source: str, target: str, max_hops: int = 3) -> Dict[str, Any]:
         return {"status": "entity_not_found",
                 "missing": source if not src else target}
 
-    paths = graph().path_between(src[0]["name"], tgt[0]["name"], max_hops=max_hops)
+    found = graph().path_between(src[0]["name"], tgt[0]["name"], max_hops=max_hops)
+    for kind in ("business", "ownership"):
+        for path in found[kind]:
+            for edge in path["edges"]:
+                if edge.get("evidence"):
+                    edge["evidence"] = edge["evidence"][:200]
+                # Đồ thị lưu tỷ lệ sở hữu dạng PHÂN SỐ (0.0885 = 8,85%). Trả thẳng ra thì
+                # mô hình có thể viết "0,09%", và nếu nó quy đổi đúng thành "8,85%" thì
+                # lớp đối chiếu số lại không thấy 8,85 trong nguồn. Đổi sẵn ở đây.
+                fraction = edge.pop("percent", None)
+                if fraction is None:
+                    edge.pop("as_of", None)
+                else:
+                    edge["ty_le_so_huu_pct"] = round(float(fraction) * 100, 2)
+    business, ownership = found["business"], found["ownership"]
     return {
-        "status": "ok" if paths else "no_path",
-        "source": src[0]["name"], "target": tgt[0]["name"], "paths": paths,
+        "status": "ok" if (business or ownership) else "no_path",
+        "source": src[0]["name"], "target": tgt[0]["name"],
+        # Đọc trường `edges`, không đọc thứ tự node: mỗi cạnh ghi rõ ai là `source`, ai là
+        # `target`. Đi dọc đường thì nhiều cạnh NGƯỢC chiều đi — xem `_chain_text`.
+        "how_to_read": ("Mỗi cạnh: `source` —relation→ `target` là chiều thật của quan hệ. "
+                        "Ví dụ NVIDIA —SUPPLIED_BY→ TSMC nghĩa là NVIDIA được TSMC cung "
+                        "cấp, KHÔNG phải ngược lại. Trong `chain`, mũi tên ← nghĩa là cạnh "
+                        "đó ngược chiều đọc."),
+        # Hai danh sách RIÊNG: đường qua quan hệ kinh doanh trích từ hồ sơ, và đường chỉ
+        # gồm cạnh sở hữu. Cái sau chỉ nói hai bên có chung cổ đông — luật 4c.
+        "business_paths": business,
+        "ownership_paths": ownership,
+        "ownership_note": ("Đường trong `ownership_paths` chỉ gồm cạnh OWNED_BY: hai doanh "
+                           "nghiệp có CHUNG cổ đông (thường là quỹ), KHÔNG phải quan hệ làm "
+                           "ăn.") if ownership else None,
     }
 
 

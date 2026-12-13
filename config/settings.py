@@ -68,6 +68,12 @@ class Settings(BaseSettings):
     # được lặng lẽ tính như thể vĩ mô trung tính.
     fred_api_key: str = ""
 
+    # --- Truy cập web từ máy khác (LAN, cloudflared tunnel) ---
+    # Truy cập từ chính máy này không cần mã. Truy cập TỪ XA bắt buộc có mã này (đường dẫn
+    # `?token=…` một lần, sau đó cookie giữ lại). Để trống thì máy chủ tự sinh mỗi lần khởi
+    # động và in ra console — xem `web/server.py`.
+    access_token: str = ""
+
     # --- Phạm vi dữ liệu ---
     target_tickers: str = "AAPL,MSFT,NVDA,GOOGL"
     filing_types: str = "10-K"

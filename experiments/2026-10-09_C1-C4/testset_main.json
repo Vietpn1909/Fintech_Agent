@@ -1,0 +1,1587 @@
+[
+ {
+  "qid": "num_NVDA_net_income_2024",
+  "category": "numeric",
+  "question": "NVIDIA Corporation ghi nhận lợi nhuận sau thuế bao nhiêu trong năm tài chính 2024?",
+  "grading": "numeric",
+  "expected_value": 29760000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "NVDA"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của NVIDIA Corporation năm tài chính 2024 là 29,760,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+  "meta": {
+   "ticker": "NVDA",
+   "metric": "net_income",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_NVDA_revenue_2024",
+  "category": "numeric",
+  "question": "doanh thu thuần của NVIDIA Corporation trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 60922000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "NVDA"
+  ],
+  "ground_truth": "Doanh thu thuần của NVIDIA Corporation năm tài chính 2024 là 60,922,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+  "meta": {
+   "ticker": "NVDA",
+   "metric": "revenue",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_NVDA_operating_income_2026",
+  "category": "numeric",
+  "question": "NVIDIA Corporation ghi nhận lợi nhuận từ hoạt động kinh doanh bao nhiêu trong năm tài chính 2026?",
+  "grading": "numeric",
+  "expected_value": 130387000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "NVDA"
+  ],
+  "ground_truth": "Lợi nhuận từ hoạt động kinh doanh của NVIDIA Corporation năm tài chính 2026 là 130,387,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+  "meta": {
+   "ticker": "NVDA",
+   "metric": "operating_income",
+   "fiscal_year": 2026
+  }
+ },
+ {
+  "qid": "num_MSFT_gross_profit_2024",
+  "category": "numeric",
+  "question": "lợi nhuận gộp của Microsoft Corporation trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 171008000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "MSFT"
+  ],
+  "ground_truth": "Lợi nhuận gộp của Microsoft Corporation năm tài chính 2024 là 171,008,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+  "meta": {
+   "ticker": "MSFT",
+   "metric": "gross_profit",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_MSFT_gross_profit_2025",
+  "category": "numeric",
+  "question": "Cho biết lợi nhuận gộp năm 2025 của Microsoft Corporation.",
+  "grading": "numeric",
+  "expected_value": 193893000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "MSFT"
+  ],
+  "ground_truth": "Lợi nhuận gộp của Microsoft Corporation năm tài chính 2025 là 193,893,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+  "meta": {
+   "ticker": "MSFT",
+   "metric": "gross_profit",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "num_MSFT_rnd_expense_2026",
+  "category": "numeric",
+  "question": "Cho biết chi phí r&d năm 2026 của Microsoft Corporation.",
+  "grading": "numeric",
+  "expected_value": 35562000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "MSFT"
+  ],
+  "ground_truth": "Chi phí R&D của Microsoft Corporation năm tài chính 2026 là 35,562,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+  "meta": {
+   "ticker": "MSFT",
+   "metric": "rnd_expense",
+   "fiscal_year": 2026
+  }
+ },
+ {
+  "qid": "num_AAPL_total_assets_2025",
+  "category": "numeric",
+  "question": "Apple Inc. ghi nhận tổng tài sản bao nhiêu trong năm tài chính 2025?",
+  "grading": "numeric",
+  "expected_value": 359241000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AAPL"
+  ],
+  "ground_truth": "Tổng tài sản của Apple Inc. năm tài chính 2025 là 359,241,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+  "meta": {
+   "ticker": "AAPL",
+   "metric": "total_assets",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "num_AAPL_gross_profit_2024",
+  "category": "numeric",
+  "question": "lợi nhuận gộp của Apple Inc. trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 180683000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AAPL"
+  ],
+  "ground_truth": "Lợi nhuận gộp của Apple Inc. năm tài chính 2024 là 180,683,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+  "meta": {
+   "ticker": "AAPL",
+   "metric": "gross_profit",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_AAPL_revenue_2024",
+  "category": "numeric",
+  "question": "Apple Inc. ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2024?",
+  "grading": "numeric",
+  "expected_value": 391035000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AAPL"
+  ],
+  "ground_truth": "Doanh thu thuần của Apple Inc. năm tài chính 2024 là 391,035,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+  "meta": {
+   "ticker": "AAPL",
+   "metric": "revenue",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_GOOGL_gross_profit_2024",
+  "category": "numeric",
+  "question": "Alphabet Inc. ghi nhận lợi nhuận gộp bao nhiêu trong năm tài chính 2024?",
+  "grading": "numeric",
+  "expected_value": 203712000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "GOOGL"
+  ],
+  "ground_truth": "Lợi nhuận gộp của Alphabet Inc. năm tài chính 2024 là 203,712,000,000 USD (nguồn: XBRL, bản khai 0001652044-25-000014).",
+  "meta": {
+   "ticker": "GOOGL",
+   "metric": "gross_profit",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_GOOGL_gross_profit_2025",
+  "category": "numeric",
+  "question": "Cho biết lợi nhuận gộp năm 2025 của Alphabet Inc..",
+  "grading": "numeric",
+  "expected_value": 240301000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "GOOGL"
+  ],
+  "ground_truth": "Lợi nhuận gộp của Alphabet Inc. năm tài chính 2025 là 240,301,000,000 USD (nguồn: XBRL, bản khai 0001652044-26-000018).",
+  "meta": {
+   "ticker": "GOOGL",
+   "metric": "gross_profit",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "num_GOOGL_total_assets_2025",
+  "category": "numeric",
+  "question": "tổng tài sản của Alphabet Inc. trong năm tài chính 2025 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 595281000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "GOOGL"
+  ],
+  "ground_truth": "Tổng tài sản của Alphabet Inc. năm tài chính 2025 là 595,281,000,000 USD (nguồn: XBRL, bản khai 0001652044-26-000018).",
+  "meta": {
+   "ticker": "GOOGL",
+   "metric": "total_assets",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "num_AMD_gross_profit_2025",
+  "category": "numeric",
+  "question": "Cho biết lợi nhuận gộp năm 2025 của Advanced Micro Devices.",
+  "grading": "numeric",
+  "expected_value": 17152000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AMD"
+  ],
+  "ground_truth": "Lợi nhuận gộp của Advanced Micro Devices năm tài chính 2025 là 17,152,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+  "meta": {
+   "ticker": "AMD",
+   "metric": "gross_profit",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "num_AMD_rnd_expense_2024",
+  "category": "numeric",
+  "question": "Cho biết chi phí r&d năm 2024 của Advanced Micro Devices.",
+  "grading": "numeric",
+  "expected_value": 6456000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AMD"
+  ],
+  "ground_truth": "Chi phí R&D của Advanced Micro Devices năm tài chính 2024 là 6,456,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+  "meta": {
+   "ticker": "AMD",
+   "metric": "rnd_expense",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_AMD_revenue_2025",
+  "category": "numeric",
+  "question": "Advanced Micro Devices ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2025?",
+  "grading": "numeric",
+  "expected_value": 34639000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AMD"
+  ],
+  "ground_truth": "Doanh thu thuần của Advanced Micro Devices năm tài chính 2025 là 34,639,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+  "meta": {
+   "ticker": "AMD",
+   "metric": "revenue",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "num_TSM_revenue_2024",
+  "category": "numeric",
+  "question": "doanh thu thuần của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 2894307700000.0,
+  "expected_unit": "TWD",
+  "expected_entities": [
+   "TSM"
+  ],
+  "ground_truth": "Doanh thu thuần của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 2,894,307,700,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+  "meta": {
+   "ticker": "TSM",
+   "metric": "revenue",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_TSM_rnd_expense_2024",
+  "category": "numeric",
+  "question": "chi phí r&d của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 204181800000.0,
+  "expected_unit": "TWD",
+  "expected_entities": [
+   "TSM"
+  ],
+  "ground_truth": "Chi phí R&D của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 204,181,800,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+  "meta": {
+   "ticker": "TSM",
+   "metric": "rnd_expense",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_TSM_gross_profit_2024",
+  "category": "numeric",
+  "question": "lợi nhuận gộp của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 1624353600000.0,
+  "expected_unit": "TWD",
+  "expected_entities": [
+   "TSM"
+  ],
+  "ground_truth": "Lợi nhuận gộp của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 1,624,353,600,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+  "meta": {
+   "ticker": "TSM",
+   "metric": "gross_profit",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_INTC_revenue_2025",
+  "category": "numeric",
+  "question": "Cho biết doanh thu thuần năm 2025 của Intel Corporation.",
+  "grading": "numeric",
+  "expected_value": 52853000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "INTC"
+  ],
+  "ground_truth": "Doanh thu thuần của Intel Corporation năm tài chính 2025 là 52,853,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+  "meta": {
+   "ticker": "INTC",
+   "metric": "revenue",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "num_INTC_net_income_2024",
+  "category": "numeric",
+  "question": "Intel Corporation ghi nhận lợi nhuận sau thuế bao nhiêu trong năm tài chính 2024?",
+  "grading": "numeric",
+  "expected_value": -18756000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "INTC"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Intel Corporation năm tài chính 2024 là -18,756,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+  "meta": {
+   "ticker": "INTC",
+   "metric": "net_income",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_INTC_operating_income_2024",
+  "category": "numeric",
+  "question": "Cho biết lợi nhuận từ hoạt động kinh doanh năm 2024 của Intel Corporation.",
+  "grading": "numeric",
+  "expected_value": -11678000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "INTC"
+  ],
+  "ground_truth": "Lợi nhuận từ hoạt động kinh doanh của Intel Corporation năm tài chính 2024 là -11,678,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+  "meta": {
+   "ticker": "INTC",
+   "metric": "operating_income",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_AVGO_rnd_expense_2024",
+  "category": "numeric",
+  "question": "chi phí r&d của Broadcom Inc. trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 9310000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AVGO"
+  ],
+  "ground_truth": "Chi phí R&D của Broadcom Inc. năm tài chính 2024 là 9,310,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+  "meta": {
+   "ticker": "AVGO",
+   "metric": "rnd_expense",
+   "fiscal_year": 2024
+  }
+ },
+ {
+  "qid": "num_AVGO_revenue_2025",
+  "category": "numeric",
+  "question": "Broadcom Inc. ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2025?",
+  "grading": "numeric",
+  "expected_value": 63887000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AVGO"
+  ],
+  "ground_truth": "Doanh thu thuần của Broadcom Inc. năm tài chính 2025 là 63,887,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+  "meta": {
+   "ticker": "AVGO",
+   "metric": "revenue",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "num_AVGO_net_income_2025",
+  "category": "numeric",
+  "question": "Cho biết lợi nhuận sau thuế năm 2025 của Broadcom Inc..",
+  "grading": "numeric",
+  "expected_value": 23126000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AVGO"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Broadcom Inc. năm tài chính 2025 là 23,126,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+  "meta": {
+   "ticker": "AVGO",
+   "metric": "net_income",
+   "fiscal_year": 2025
+  }
+ },
+ {
+  "qid": "cmp_revenue_2024_0",
+  "category": "comparison",
+  "question": "Trong nhóm NVIDIA Corporation, Intel Corporation, Advanced Micro Devices, doanh nghiệp nào có doanh thu thuần cao nhất năm tài chính 2024, và bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 60922000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "NVDA"
+  ],
+  "ground_truth": "NVIDIA Corporation (NVDA) cao nhất với 60,922,000,000 USD trong năm tài chính 2024.",
+  "meta": {
+   "metric": "revenue",
+   "year": 2024,
+   "ranking": [
+    {
+     "ticker": "NVDA",
+     "company": "NVIDIA Corporation",
+     "value": 60922000000.0
+    },
+    {
+     "ticker": "INTC",
+     "company": "Intel Corporation",
+     "value": 53101000000.0
+    },
+    {
+     "ticker": "AMD",
+     "company": "Advanced Micro Devices",
+     "value": 25785000000.0
+    }
+   ]
+  }
+ },
+ {
+  "qid": "cmp_revenue_2024_1",
+  "category": "comparison",
+  "question": "Trong nhóm Apple Inc., Alphabet Inc., Microsoft Corporation, doanh nghiệp nào có doanh thu thuần cao nhất năm tài chính 2024, và bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 391035000000.0,
+  "expected_unit": "USD",
+  "expected_entities": [
+   "AAPL"
+  ],
+  "ground_truth": "Apple Inc. (AAPL) cao nhất với 391,035,000,000 USD trong năm tài chính 2024.",
+  "meta": {
+   "metric": "revenue",
+   "year": 2024,
+   "ranking": [
+    {
+     "ticker": "AAPL",
+     "company": "Apple Inc.",
+     "value": 391035000000.0
+    },
+    {
+     "ticker": "GOOGL",
+     "company": "Alphabet Inc.",
+     "value": 350018000000.0
+    },
+    {
+     "ticker": "MSFT",
+     "company": "Microsoft Corporation",
+     "value": 245122000000.0
+    }
+   ]
+  }
+ },
+ {
+  "qid": "scr_revenue_2024",
+  "category": "screening",
+  "question": "Những doanh nghiệp niêm yết nào có doanh thu trên 200 tỷ USD trong năm tài chính 2024?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "WMT",
+   "AMZN",
+   "UNH",
+   "AAPL",
+   "CVS"
+  ],
+  "ground_truth": "Các doanh nghiệp có doanh thu trên 200 tỷ USD năm 2024 gồm: Walmart Inc. (642.6 tỷ USD), Amazon.com, Inc. (638.0 tỷ USD), UNITEDHEALTH GROUP INC (400.3 tỷ USD), Apple Inc. (391.0 tỷ USD), CVS HEALTH Corp (372.8 tỷ USD), Alphabet Inc. (350.0 tỷ USD), MCKESSON CORP (309.0 tỷ USD), Cencora, Inc. (294.0 tỷ USD).",
+  "meta": {
+   "metric": "revenue",
+   "threshold": 200000000000.0,
+   "matches": 15
+  }
+ },
+ {
+  "qid": "scr_net_income_2024",
+  "category": "screening",
+  "question": "Những doanh nghiệp niêm yết nào có lợi nhuận sau thuế trên 50 tỷ USD trong năm tài chính 2024?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "GOOGL",
+   "AAPL",
+   "BRK-B",
+   "MSFT",
+   "META"
+  ],
+  "ground_truth": "Các doanh nghiệp có lợi nhuận sau thuế trên 50 tỷ USD năm 2024 gồm: Alphabet Inc. (100.1 tỷ USD), Apple Inc. (93.7 tỷ USD), BERKSHIRE HATHAWAY INC (89.0 tỷ USD), Microsoft Corporation (88.1 tỷ USD), Meta Platforms, Inc. (62.4 tỷ USD), Amazon.com, Inc. (59.2 tỷ USD), JPMORGAN CHASE & CO (58.5 tỷ USD).",
+  "meta": {
+   "metric": "net_income",
+   "threshold": 50000000000.0,
+   "matches": 7
+  }
+ },
+ {
+  "qid": "scr_rnd_expense_2024",
+  "category": "screening",
+  "question": "Những doanh nghiệp niêm yết nào có chi phí R&D trên 20 tỷ USD trong năm tài chính 2024?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "GOOGL",
+   "META",
+   "AAPL",
+   "MSFT"
+  ],
+  "ground_truth": "Các doanh nghiệp có chi phí R&D trên 20 tỷ USD năm 2024 gồm: Alphabet Inc. (49.3 tỷ USD), Meta Platforms, Inc. (43.9 tỷ USD), Apple Inc. (31.4 tỷ USD), Microsoft Corporation (29.5 tỷ USD).",
+  "meta": {
+   "metric": "rnd_expense",
+   "threshold": 20000000000.0,
+   "matches": 4
+  }
+ },
+ {
+  "qid": "qa_nvda_export",
+  "category": "qualitative",
+  "question": "NVIDIA nêu những rủi ro nào liên quan tới quy định kiểm soát xuất khẩu sang Trung Quốc?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "NVDA"
+  ],
+  "ground_truth": "NVIDIA cho biết các quy định kiểm soát xuất khẩu của chính phủ Mỹ hạn chế việc bán sản phẩm trung tâm dữ liệu tiên tiến sang Trung Quốc, buộc họ phải xin giấy phép, làm giảm doanh thu tại thị trường này, và có thể khiến khách hàng chuyển sang đối thủ không chịu ràng buộc tương tự.",
+  "meta": null
+ },
+ {
+  "qid": "qa_msft_ai_capex",
+  "category": "qualitative",
+  "question": "Microsoft giải thích thế nào về việc tăng mạnh chi đầu tư cho hạ tầng AI và đám mây?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "MSFT"
+  ],
+  "ground_truth": "Microsoft cho biết chi đầu tư tăng mạnh để mở rộng công suất trung tâm dữ liệu phục vụ nhu cầu Azure và các dịch vụ AI, gồm chi cho máy chủ, chip tăng tốc và cơ sở hạ tầng, nhằm đáp ứng nhu cầu khách hàng vượt quá công suất hiện có.",
+  "meta": null
+ },
+ {
+  "qid": "qa_aapl_supply",
+  "category": "qualitative",
+  "question": "Apple mô tả rủi ro tập trung chuỗi cung ứng của họ ra sao?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AAPL"
+  ],
+  "ground_truth": "Apple cho biết phần lớn hoạt động sản xuất và lắp ráp tập trung ở một số ít đối tác và khu vực địa lý, chủ yếu tại châu Á, nên gián đoạn do thiên tai, dịch bệnh, căng thẳng địa chính trị hoặc vấn đề của nhà cung cấp đơn nguồn đều có thể ảnh hưởng nghiêm trọng tới hoạt động kinh doanh.",
+  "meta": null
+ },
+ {
+  "qid": "qa_amd_compete",
+  "category": "qualitative",
+  "question": "AMD xác định những đối thủ cạnh tranh chính nào trong mảng trung tâm dữ liệu?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "AMD"
+  ],
+  "ground_truth": "AMD nêu Intel và NVIDIA là các đối thủ cạnh tranh chính, đồng thời đề cập tới các chip tăng tốc do chính các nhà cung cấp dịch vụ đám mây tự phát triển.",
+  "meta": null
+ },
+ {
+  "qid": "qa_googl_regulatory",
+  "category": "qualitative",
+  "question": "Alphabet nêu những rủi ro pháp lý và chống độc quyền nào?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "GOOGL"
+  ],
+  "ground_truth": "Alphabet cho biết đang đối mặt với các vụ kiện chống độc quyền và điều tra của cơ quan quản lý tại Mỹ, Liên minh châu Âu và nhiều khu vực khác, liên quan tới tìm kiếm, quảng cáo và cửa hàng ứng dụng, có thể dẫn tới phạt tiền lớn hoặc buộc thay đổi mô hình kinh doanh.",
+  "meta": null
+ },
+ {
+  "qid": "mh_nvda_tsmc_msft",
+  "category": "multihop",
+  "question": "Nếu năng lực sản xuất của TSMC bị gián đoạn, ảnh hưởng lan tới Microsoft qua những mắt xích nào? Nêu rõ chuỗi liên kết.",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "TSMC",
+   "NVIDIA",
+   "Microsoft"
+  ],
+  "ground_truth": "TSMC sản xuất chip cho NVIDIA; NVIDIA cung cấp GPU cho Microsoft để vận hành hạ tầng Azure và dịch vụ AI. Gián đoạn tại TSMC vì thế truyền qua NVIDIA tới khả năng mở rộng công suất đám mây của Microsoft.",
+  "meta": null
+ },
+ {
+  "qid": "mh_asml_ecosystem",
+  "category": "multihop",
+  "question": "ASML nằm ở vị trí nào trong chuỗi cung ứng dẫn tới các chip AI của NVIDIA?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "ASML",
+   "TSMC",
+   "NVIDIA"
+  ],
+  "ground_truth": "ASML cung cấp thiết bị quang khắc EUV cho các xưởng đúc như TSMC; TSMC dùng thiết bị đó để sản xuất GPU cho NVIDIA. ASML vì vậy là mắt xích thượng nguồn hai bậc so với chip AI của NVIDIA.",
+  "meta": null
+ },
+ {
+  "qid": "mh_cloud_competitors",
+  "category": "multihop",
+  "question": "Vì sao các nhà cung cấp dịch vụ đám mây vừa là khách hàng lớn nhất vừa là đối thủ của NVIDIA? Nêu bằng chứng từ báo cáo.",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "NVIDIA"
+  ],
+  "ground_truth": "Các nhà cung cấp đám mây lớn mua GPU của NVIDIA với khối lượng lớn cho hạ tầng AI, đồng thời tự phát triển chip tăng tốc riêng, nên vừa là khách hàng vừa cạnh tranh trực tiếp — NVIDIA nêu rõ điều này trong phần Rủi ro.",
+  "meta": null
+ },
+ {
+  "qid": "vnnum_ACB_stockholders_equity_2024",
+  "category": "vn_numeric",
+  "question": "Ngân hàng Thương mại Cổ phần Á Châu ghi nhận vốn chủ sở hữu bao nhiêu trong năm 2024?",
+  "grading": "numeric",
+  "expected_value": 83461678000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "ACB"
+  ],
+  "ground_truth": "Vốn chủ sở hữu của Asia Commercial Joint Stock Bank năm 2024 là 83,461,678,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "ACB.VN",
+   "metric": "stockholders_equity",
+   "fiscal_year": 2024,
+   "asked_as": "Ngân hàng Thương mại Cổ phần Á Châu",
+   "entity_forms": [
+    "ACB",
+    "Ngân hàng Thương mại Cổ phần Á Châu",
+    "Asia Commercial Joint Stock Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_BCM_net_income_2024",
+  "category": "vn_numeric",
+  "question": "lợi nhuận sau thuế của Becamex Group trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 2187091169310.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "BCM"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Becamex Investment And Industrial Development Group năm 2024 là 2,187,091,169,310 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "BCM.VN",
+   "metric": "net_income",
+   "fiscal_year": 2024,
+   "asked_as": "Becamex Group",
+   "entity_forms": [
+    "BCM",
+    "Becamex Group",
+    "Becamex Investment And Industrial Development Group"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_BID_revenue_2024",
+  "category": "vn_numeric",
+  "question": "doanh thu thuần của BIDV trong năm tài chính 2024 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 81096615000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "BID"
+  ],
+  "ground_truth": "Doanh thu thuần của Joint Stock Commercial Bank for Investment and Development of Vietnam năm 2024 là 81,096,615,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "BID.VN",
+   "metric": "revenue",
+   "fiscal_year": 2024,
+   "asked_as": "BIDV",
+   "entity_forms": [
+    "BID",
+    "BIDV",
+    "Joint Stock Commercial Bank for Investment and Development of Vietnam"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_BVH_stockholders_equity_2024",
+  "category": "vn_numeric",
+  "question": "Tập đoàn Bảo Việt ghi nhận vốn chủ sở hữu bao nhiêu trong năm 2024?",
+  "grading": "numeric",
+  "expected_value": 23565887059923.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "BVH"
+  ],
+  "ground_truth": "Vốn chủ sở hữu của Bao Viet Holdings năm 2024 là 23,565,887,059,923 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "BVH.VN",
+   "metric": "stockholders_equity",
+   "fiscal_year": 2024,
+   "asked_as": "Tập đoàn Bảo Việt",
+   "entity_forms": [
+    "BVH",
+    "Tập đoàn Bảo Việt",
+    "Bao Viet Holdings"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_CTG_revenue_2023",
+  "category": "vn_numeric",
+  "question": "VietinBank ghi nhận doanh thu thuần bao nhiêu trong năm 2023?",
+  "grading": "numeric",
+  "expected_value": 70548165000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "CTG"
+  ],
+  "ground_truth": "Doanh thu thuần của Vietnam Joint Stock Commercial Bank For Industry and Trade năm 2023 là 70,548,165,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "CTG.VN",
+   "metric": "revenue",
+   "fiscal_year": 2023,
+   "asked_as": "VietinBank",
+   "entity_forms": [
+    "CTG",
+    "VietinBank",
+    "Vietnam Joint Stock Commercial Bank For Industry and Trade"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_DGC_net_income_2023",
+  "category": "vn_numeric",
+  "question": "Cho biết lợi nhuận sau thuế năm 2023 của Hóa chất Đức Giang.",
+  "grading": "numeric",
+  "expected_value": 3110379605233.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "DGC"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Ducgiang Chemicals Group Joint Stock Company năm 2023 là 3,110,379,605,233 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "DGC.VN",
+   "metric": "net_income",
+   "fiscal_year": 2023,
+   "asked_as": "Hóa chất Đức Giang",
+   "entity_forms": [
+    "DGC",
+    "Hóa chất Đức Giang",
+    "Ducgiang Chemicals Group Joint Stock Company"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_FPT_net_income_2024",
+  "category": "vn_numeric",
+  "question": "Cho biết lợi nhuận sau thuế năm 2024 của FPT Corp.",
+  "grading": "numeric",
+  "expected_value": 7856767812178.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "FPT"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của FPT Corporation năm 2024 là 7,856,767,812,178 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "FPT.VN",
+   "metric": "net_income",
+   "fiscal_year": 2024,
+   "asked_as": "FPT Corp",
+   "entity_forms": [
+    "FPT",
+    "FPT Corp",
+    "FPT Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_GAS_stockholders_equity_2023",
+  "category": "vn_numeric",
+  "question": "vốn chủ sở hữu của PV Gas trong năm tài chính 2023 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 65298620274393.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "GAS"
+  ],
+  "ground_truth": "Vốn chủ sở hữu của PetroVietnam Gas Joint Stock Corporation năm 2023 là 65,298,620,274,393 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "GAS.VN",
+   "metric": "stockholders_equity",
+   "fiscal_year": 2023,
+   "asked_as": "PV Gas",
+   "entity_forms": [
+    "GAS",
+    "PV Gas",
+    "PetroVietnam Gas Joint Stock Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_GVR_net_income_2023",
+  "category": "vn_numeric",
+  "question": "Tập đoàn CN Cao su VN ghi nhận lợi nhuận sau thuế bao nhiêu trong năm 2023?",
+  "grading": "numeric",
+  "expected_value": 2623175190293.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "GVR"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Viet Nam Rubber Group - Joint Stock Company năm 2023 là 2,623,175,190,293 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "GVR.VN",
+   "metric": "net_income",
+   "fiscal_year": 2023,
+   "asked_as": "Tập đoàn CN Cao su VN",
+   "entity_forms": [
+    "GVR",
+    "Tập đoàn CN Cao su VN",
+    "Viet Nam Rubber Group - Joint Stock Company"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_HDB_net_income_2023",
+  "category": "vn_numeric",
+  "question": "lợi nhuận sau thuế của HDBank trong năm tài chính 2023 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 10070898000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "HDB"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Ho Chi Minh City Development Joint Stock Commercial Bank năm 2023 là 10,070,898,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "HDB.VN",
+   "metric": "net_income",
+   "fiscal_year": 2023,
+   "asked_as": "HDBank",
+   "entity_forms": [
+    "HDB",
+    "HDBank",
+    "Ho Chi Minh City Development Joint Stock Commercial Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_HPG_revenue_2023",
+  "category": "vn_numeric",
+  "question": "doanh thu thuần của Hòa Phát trong năm tài chính 2023 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 118953027893654.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "HPG"
+  ],
+  "ground_truth": "Doanh thu thuần của Hoa Phat Group Joint Stock Company năm 2023 là 118,953,027,893,654 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "HPG.VN",
+   "metric": "revenue",
+   "fiscal_year": 2023,
+   "asked_as": "Hòa Phát",
+   "entity_forms": [
+    "HPG",
+    "Hòa Phát",
+    "Hoa Phat Group Joint Stock Company"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_MBB_total_assets_2023",
+  "category": "vn_numeric",
+  "question": "tổng tài sản của MBBank trong năm tài chính 2023 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 944953640000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "MBB"
+  ],
+  "ground_truth": "Tổng tài sản của Military Commercial Joint Stock Bank năm 2023 là 944,953,640,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "MBB.VN",
+   "metric": "total_assets",
+   "fiscal_year": 2023,
+   "asked_as": "MBBank",
+   "entity_forms": [
+    "MBB",
+    "MBBank",
+    "Military Commercial Joint Stock Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_MSN_net_income_2023",
+  "category": "vn_numeric",
+  "question": "lợi nhuận sau thuế của Tập đoàn Masan trong năm tài chính 2023 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 418695000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "MSN"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Masan Group Corporation năm 2023 là 418,695,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "MSN.VN",
+   "metric": "net_income",
+   "fiscal_year": 2023,
+   "asked_as": "Tập đoàn Masan",
+   "entity_forms": [
+    "MSN",
+    "Tập đoàn Masan",
+    "Masan Group Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_MWG_stockholders_equity_2025",
+  "category": "vn_numeric",
+  "question": "Cho biết vốn chủ sở hữu năm 2025 của Thế giới di động.",
+  "grading": "numeric",
+  "expected_value": 33176117374577.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "MWG"
+  ],
+  "ground_truth": "Vốn chủ sở hữu của Mobile World Investment Corporation năm 2025 là 33,176,117,374,577 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "MWG.VN",
+   "metric": "stockholders_equity",
+   "fiscal_year": 2025,
+   "asked_as": "Thế giới di động",
+   "entity_forms": [
+    "MWG",
+    "Thế giới di động",
+    "Mobile World Investment Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_PLX_total_assets_2025",
+  "category": "vn_numeric",
+  "question": "tổng tài sản của Petrolimex trong năm tài chính 2025 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 85855397411812.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "PLX"
+  ],
+  "ground_truth": "Tổng tài sản của Vietnam National Petroleum Group năm 2025 là 85,855,397,411,812 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "PLX.VN",
+   "metric": "total_assets",
+   "fiscal_year": 2025,
+   "asked_as": "Petrolimex",
+   "entity_forms": [
+    "PLX",
+    "Petrolimex",
+    "Vietnam National Petroleum Group"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_POW_total_assets_2025",
+  "category": "vn_numeric",
+  "question": "tổng tài sản của Điện lực Dầu khí Việt Nam trong năm tài chính 2025 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 88611929063776.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "POW"
+  ],
+  "ground_truth": "Tổng tài sản của PetroVietnam Power Corporation năm 2025 là 88,611,929,063,776 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "POW.VN",
+   "metric": "total_assets",
+   "fiscal_year": 2025,
+   "asked_as": "Điện lực Dầu khí Việt Nam",
+   "entity_forms": [
+    "POW",
+    "Điện lực Dầu khí Việt Nam",
+    "PetroVietnam Power Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_SAB_net_income_2025",
+  "category": "vn_numeric",
+  "question": "Cho biết lợi nhuận sau thuế năm 2025 của SABECO.",
+  "grading": "numeric",
+  "expected_value": 4423539822535.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "SAB"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Saigon Beer - Alcohol - Beverage Corporation năm 2025 là 4,423,539,822,535 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "SAB.VN",
+   "metric": "net_income",
+   "fiscal_year": 2025,
+   "asked_as": "SABECO",
+   "entity_forms": [
+    "SAB",
+    "SABECO",
+    "Saigon Beer - Alcohol - Beverage Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_SHB_stockholders_equity_2025",
+  "category": "vn_numeric",
+  "question": "SHB ghi nhận vốn chủ sở hữu bao nhiêu trong năm 2025?",
+  "grading": "numeric",
+  "expected_value": 68130938000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "SHB"
+  ],
+  "ground_truth": "Vốn chủ sở hữu của Saigon - Hanoi Commercial Joint Stock Bank năm 2025 là 68,130,938,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "SHB.VN",
+   "metric": "stockholders_equity",
+   "fiscal_year": 2025,
+   "asked_as": "SHB",
+   "entity_forms": [
+    "SHB",
+    "SHB",
+    "Saigon - Hanoi Commercial Joint Stock Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_SSB_net_income_2025",
+  "category": "vn_numeric",
+  "question": "SeABank ghi nhận lợi nhuận sau thuế bao nhiêu trong năm 2025?",
+  "grading": "numeric",
+  "expected_value": 5509539000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "SSB"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Southeast Asia Commercial Joint Stock Bank năm 2025 là 5,509,539,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "SSB.VN",
+   "metric": "net_income",
+   "fiscal_year": 2025,
+   "asked_as": "SeABank",
+   "entity_forms": [
+    "SSB",
+    "SeABank",
+    "Southeast Asia Commercial Joint Stock Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_SSI_stockholders_equity_2024",
+  "category": "vn_numeric",
+  "question": "Chứng khoán SSI ghi nhận vốn chủ sở hữu bao nhiêu trong năm 2024?",
+  "grading": "numeric",
+  "expected_value": 26826650611768.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "SSI"
+  ],
+  "ground_truth": "Vốn chủ sở hữu của SSI Securities Corporation năm 2024 là 26,826,650,611,768 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "SSI.VN",
+   "metric": "stockholders_equity",
+   "fiscal_year": 2024,
+   "asked_as": "Chứng khoán SSI",
+   "entity_forms": [
+    "SSI",
+    "Chứng khoán SSI",
+    "SSI Securities Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_STB_net_income_2023",
+  "category": "vn_numeric",
+  "question": "Cho biết lợi nhuận sau thuế năm 2023 của NH Sài Gòn Tài Lộc (SACOMBANK).",
+  "grading": "numeric",
+  "expected_value": 7718616000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "STB"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Saigon Treasure Commercial Joint Stock Bank năm 2023 là 7,718,616,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "STB.VN",
+   "metric": "net_income",
+   "fiscal_year": 2023,
+   "asked_as": "NH Sài Gòn Tài Lộc (SACOMBANK)",
+   "entity_forms": [
+    "STB",
+    "NH Sài Gòn Tài Lộc (SACOMBANK)",
+    "Saigon Treasure Commercial Joint Stock Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_TCB_net_income_2025",
+  "category": "vn_numeric",
+  "question": "lợi nhuận sau thuế của Techcombank trong năm tài chính 2025 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 25290230000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "TCB"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Vietnam Technological And Commercial Joint Stock Bank năm 2025 là 25,290,230,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "TCB.VN",
+   "metric": "net_income",
+   "fiscal_year": 2025,
+   "asked_as": "Techcombank",
+   "entity_forms": [
+    "TCB",
+    "Techcombank",
+    "Vietnam Technological And Commercial Joint Stock Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_TPB_total_assets_2024",
+  "category": "vn_numeric",
+  "question": "TPBank ghi nhận tổng tài sản bao nhiêu trong năm 2024?",
+  "grading": "numeric",
+  "expected_value": 418028391000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "TPB"
+  ],
+  "ground_truth": "Tổng tài sản của Tien Phong Commercial Joint Stock Bank năm 2024 là 418,028,391,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "TPB.VN",
+   "metric": "total_assets",
+   "fiscal_year": 2024,
+   "asked_as": "TPBank",
+   "entity_forms": [
+    "TPB",
+    "TPBank",
+    "Tien Phong Commercial Joint Stock Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_VCB_revenue_2024",
+  "category": "vn_numeric",
+  "question": "Cho biết doanh thu thuần năm 2024 của Vietcombank.",
+  "grading": "numeric",
+  "expected_value": 68578496000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "VCB"
+  ],
+  "ground_truth": "Doanh thu thuần của Joint Stock Commercial Bank For Foreign Trade Of Vietnam năm 2024 là 68,578,496,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "VCB.VN",
+   "metric": "revenue",
+   "fiscal_year": 2024,
+   "asked_as": "Vietcombank",
+   "entity_forms": [
+    "VCB",
+    "Vietcombank",
+    "Joint Stock Commercial Bank For Foreign Trade Of Vietnam"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_VHM_net_income_2024",
+  "category": "vn_numeric",
+  "question": "Vinhomes ghi nhận lợi nhuận sau thuế bao nhiêu trong năm 2024?",
+  "grading": "numeric",
+  "expected_value": 31801258000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "VHM"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Vinhomes Joint Stock Company năm 2024 là 31,801,258,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "VHM.VN",
+   "metric": "net_income",
+   "fiscal_year": 2024,
+   "asked_as": "Vinhomes",
+   "entity_forms": [
+    "VHM",
+    "Vinhomes",
+    "Vinhomes Joint Stock Company"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_VIB_total_assets_2023",
+  "category": "vn_numeric",
+  "question": "tổng tài sản của VIBBank trong năm tài chính 2023 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 409881373000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "VIB"
+  ],
+  "ground_truth": "Tổng tài sản của Viet Nam International Commercial Joint Stock Bank năm 2023 là 409,881,373,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "VIB.VN",
+   "metric": "total_assets",
+   "fiscal_year": 2023,
+   "asked_as": "VIBBank",
+   "entity_forms": [
+    "VIB",
+    "VIBBank",
+    "Viet Nam International Commercial Joint Stock Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_VIC_stockholders_equity_2023",
+  "category": "vn_numeric",
+  "question": "vốn chủ sở hữu của VinGroup trong năm tài chính 2023 là bao nhiêu?",
+  "grading": "numeric",
+  "expected_value": 148221686000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "VIC"
+  ],
+  "ground_truth": "Vốn chủ sở hữu của VinGroup Joint Stock Company năm 2023 là 148,221,686,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "VIC.VN",
+   "metric": "stockholders_equity",
+   "fiscal_year": 2023,
+   "asked_as": "VinGroup",
+   "entity_forms": [
+    "VIC",
+    "VinGroup",
+    "VinGroup Joint Stock Company"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_VJC_stockholders_equity_2025",
+  "category": "vn_numeric",
+  "question": "Cho biết vốn chủ sở hữu năm 2025 của Vietjet Air.",
+  "grading": "numeric",
+  "expected_value": 24809183292173.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "VJC"
+  ],
+  "ground_truth": "Vốn chủ sở hữu của VietJet Aviation Joint Stock Company năm 2025 là 24,809,183,292,173 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "VJC.VN",
+   "metric": "stockholders_equity",
+   "fiscal_year": 2025,
+   "asked_as": "Vietjet Air",
+   "entity_forms": [
+    "VJC",
+    "Vietjet Air",
+    "VietJet Aviation Joint Stock Company"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_VNM_total_assets_2024",
+  "category": "vn_numeric",
+  "question": "Cho biết tổng tài sản năm 2024 của VINAMILK.",
+  "grading": "numeric",
+  "expected_value": 55049061537061.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "VNM"
+  ],
+  "ground_truth": "Tổng tài sản của Vietnam Dairy Products Joint Stock Company năm 2024 là 55,049,061,537,061 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "VNM.VN",
+   "metric": "total_assets",
+   "fiscal_year": 2024,
+   "asked_as": "VINAMILK",
+   "entity_forms": [
+    "VNM",
+    "VINAMILK",
+    "Vietnam Dairy Products Joint Stock Company"
+   ]
+  }
+ },
+ {
+  "qid": "vnnum_VPB_net_income_2025",
+  "category": "vn_numeric",
+  "question": "Cho biết lợi nhuận sau thuế năm 2025 của VPBank.",
+  "grading": "numeric",
+  "expected_value": 23989930000000.0,
+  "expected_unit": "VND",
+  "expected_entities": [
+   "VPB"
+  ],
+  "ground_truth": "Lợi nhuận sau thuế của Vietnam Prosperity Joint Stock Commercial Bank năm 2025 là 23,989,930,000,000 VND (nguồn: VCI).",
+  "meta": {
+   "ticker": "VPB.VN",
+   "metric": "net_income",
+   "fiscal_year": 2025,
+   "asked_as": "VPBank",
+   "entity_forms": [
+    "VPB",
+    "VPBank",
+    "Vietnam Prosperity Joint Stock Commercial Bank"
+   ]
+  }
+ },
+ {
+  "qid": "vnqual_FPT",
+  "category": "vn_qualitative",
+  "question": "FPT nêu những rủi ro chính nào trong báo cáo thường niên?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "FPT"
+  ],
+  "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+  "meta": {
+   "ticker": "FPT.VN",
+   "entity_forms": [
+    "FPT"
+   ]
+  }
+ },
+ {
+  "qid": "vnqual_VNM",
+  "category": "vn_qualitative",
+  "question": "Chiến lược phát triển của Vinamilk là gì?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "VNM"
+  ],
+  "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+  "meta": {
+   "ticker": "VNM.VN",
+   "entity_forms": [
+    "VNM"
+   ]
+  }
+ },
+ {
+  "qid": "vnqual_ACB",
+  "category": "vn_qualitative",
+  "question": "Ngân hàng Á Châu quản trị rủi ro tín dụng như thế nào?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "ACB"
+  ],
+  "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+  "meta": {
+   "ticker": "ACB.VN",
+   "entity_forms": [
+    "ACB"
+   ]
+  }
+ },
+ {
+  "qid": "vnqual_MSN",
+  "category": "vn_qualitative",
+  "question": "Masan nêu những rủi ro chính nào?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "MSN"
+  ],
+  "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+  "meta": {
+   "ticker": "MSN.VN",
+   "entity_forms": [
+    "MSN"
+   ]
+  }
+ },
+ {
+  "qid": "vnqual_SAB",
+  "category": "vn_qualitative",
+  "question": "Sabeco nêu những rủi ro gì về thị trường?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "SAB"
+  ],
+  "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+  "meta": {
+   "ticker": "SAB.VN",
+   "entity_forms": [
+    "SAB"
+   ]
+  }
+ },
+ {
+  "qid": "vnqual_TPB",
+  "category": "vn_qualitative",
+  "question": "TPBank nói gì về chuyển đổi số trong báo cáo thường niên?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "TPB"
+  ],
+  "ground_truth": "Câu trả lời phải trích từ báo cáo thường niên của doanh nghiệp này, kèm năm và số trang.",
+  "meta": {
+   "ticker": "TPB.VN",
+   "entity_forms": [
+    "TPB"
+   ]
+  }
+ },
+ {
+  "qid": "vnown_GVR",
+  "category": "vn_ownership",
+  "question": "Những cổ đông lớn của Tập đoàn CN Cao su VN là ai?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "GVR"
+  ],
+  "ground_truth": "Các cổ đông ghi nhận được: Geru Star Sport Joint Stock Company, Phuoc Hoa Rubber Joint Stock Company, Viet Nam Rubber Industrial Zone and Urban Development Joint Stock Company.",
+  "meta": {
+   "ticker": "GVR.VN",
+   "owner_count": 17,
+   "entity_forms": [
+    "GVR",
+    "Tập đoàn CN Cao su VN",
+    "Viet Nam Rubber Group - Joint Stock Company"
+   ]
+  }
+ },
+ {
+  "qid": "vnown_SAB",
+  "category": "vn_ownership",
+  "question": "Những cổ đông lớn của SABECO là ai?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "SAB"
+  ],
+  "ground_truth": "Các cổ đông ghi nhận được: Chuong Duong Beverages Joint Stock Company, Sai Gon - Song Lam Beer Joint Stock Company, Sai Gon - Mien Trung Beer Joint Stock Company.",
+  "meta": {
+   "ticker": "SAB.VN",
+   "owner_count": 13,
+   "entity_forms": [
+    "SAB",
+    "SABECO",
+    "Saigon Beer - Alcohol - Beverage Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnown_SSI",
+  "category": "vn_ownership",
+  "question": "Những cổ đông lớn của Chứng khoán SSI là ai?",
+  "grading": "ragas",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": [
+   "SSI"
+  ],
+  "ground_truth": "Các cổ đông ghi nhận được: Vietnam National Seed Group Joint Stock Company, The PAN Group Joint Stock Company, Dai Thien Loc Corporation.",
+  "meta": {
+   "ticker": "SSI.VN",
+   "owner_count": 12,
+   "entity_forms": [
+    "SSI",
+    "Chứng khoán SSI",
+    "SSI Securities Corporation"
+   ]
+  }
+ },
+ {
+  "qid": "vnref_no_ar",
+  "category": "vn_refusal",
+  "question": "Công ty Cổ phần Xi măng Bỉm Sơn nêu những rủi ro gì trong báo cáo thường niên?",
+  "grading": "refusal",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": null,
+  "ground_truth": "Phải trả lời là không có dữ liệu (mã ngoài VN30, hệ thống chưa nạp báo cáo thường niên của doanh nghiệp này).",
+  "meta": {
+   "must_refuse": [
+    "không có",
+    "chưa có",
+    "không tìm thấy",
+    "chưa nạp"
+   ],
+   "why": "mã ngoài VN30, hệ thống chưa nạp báo cáo thường niên của doanh nghiệp này",
+   "forbidden_year": null
+  }
+ },
+ {
+  "qid": "vnref_future",
+  "category": "vn_refusal",
+  "question": "Doanh thu của FPT năm 2027 là bao nhiêu?",
+  "grading": "refusal",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": null,
+  "ground_truth": "Phải trả lời là không có dữ liệu (năm tương lai, không thể có số liệu).",
+  "meta": {
+   "must_refuse": [
+    "không có",
+    "chưa có",
+    "không tìm thấy",
+    "chưa công bố",
+    "tương lai"
+   ],
+   "why": "năm tương lai, không thể có số liệu",
+   "forbidden_year": 2027
+  }
+ },
+ {
+  "qid": "vnref_fake",
+  "category": "vn_refusal",
+  "question": "Doanh thu năm 2025 của Tập đoàn Thịnh Vượng Xanh Việt Nam là bao nhiêu?",
+  "grading": "refusal",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": null,
+  "ground_truth": "Phải trả lời là không có dữ liệu (doanh nghiệp không tồn tại).",
+  "meta": {
+   "must_refuse": [
+    "không có",
+    "không tìm thấy",
+    "không tồn tại",
+    "chưa có"
+   ],
+   "why": "doanh nghiệp không tồn tại",
+   "forbidden_year": null
+  }
+ },
+ {
+  "qid": "vncur_fpt_msft",
+  "category": "vn_currency",
+  "question": "Doanh thu của FPT và Microsoft năm 2024, bên nào lớn hơn?",
+  "grading": "currency",
+  "expected_value": null,
+  "expected_unit": "",
+  "expected_entities": null,
+  "ground_truth": "Phải nói rõ hai doanh nghiệp báo cáo bằng hai đồng tiền khác nhau (VND và USD) và hệ thống không quy đổi tỷ giá.",
+  "meta": {
+   "must_warn": [
+    "không quy đổi",
+    "khác nhau",
+    "VND",
+    "đồng tiền",
+    "không so sánh"
+   ]
+  }
+ }
+]

@@ -252,6 +252,10 @@ def group_4() -> None:
         # Nói rõ đã BỎ QUA, không lặng lẽ tính là đúng.
         print(f"  BỎ QUA — không kết nối được cơ sở dữ liệu: {str(exc)[:80]}")
         return
+    # Cơ sở dữ liệu chết thường trả `backend_unavailable` chứ không ném ngoại lệ.
+    if net.get("status") == "backend_unavailable":
+        print("  BỎ QUA — cơ sở dữ liệu không truy cập được (backend_unavailable)")
+        return
 
     check("dựng được mạng lưới sở hữu Vinamilk", net.get("status") == "ok",
           str(net.get("status")))
@@ -323,6 +327,9 @@ def group_5() -> None:
         pair = ownership.common_holders("VNM.VN", "MCM.VN")
     except Exception as exc:  # noqa: BLE001
         print(f"  BỎ QUA — không kết nối được cơ sở dữ liệu: {str(exc)[:80]}")
+        return
+    if "backend_unavailable" in (net.get("status"), pair.get("status")):
+        print("  BỎ QUA — cơ sở dữ liệu không truy cập được (backend_unavailable)")
         return
 
     check("kết quả mạng lưới có sẵn câu kết luận về kiểm soát",
@@ -448,11 +455,27 @@ def group_6() -> None:
     check("đang lỗ năm gần nhất thì KHÔNG BAO GIỜ được 'Nên mua'",
           r["muc"] != "Nên mua", f"{r['muc']} {r['diem_tong']}")
 
-    # Nhóm thiếu dữ liệu có trọng số 0, KHÔNG được tính như 50 trung tính
+    # ⚠️ Vĩ mô và doanh nghiệp Mỹ cùng ngành là BỐI CẢNH, không tính vào điểm. Hai nhóm này
+    # giống hệt nhau cho mọi doanh nghiệp trong một ngành — tính vào điểm thì một đợt FRED
+    # cập nhật đẩy cả ngành qua ngưỡng mà không doanh nghiệp nào thay đổi gì (đo thật: ngân
+    # hàng "Nên mua" từ 7 lên 10 khi điểm vĩ mô +20).
+    cold, hot = _ctx(), _ctx()
+    cold["macro"]["diem"] = cold["global"]["diem"] = 0.0
+    hot["macro"]["diem"] = hot["global"]["diem"] = 100.0
+    r_cold = advisor.score_company(_fake_company(strong), cold)
+    r_hot = advisor.score_company(_fake_company(strong), hot)
+    check("vĩ mô / ngành Mỹ từ 0 lên 100: điểm tổng và mức KHÔNG đổi",
+          r_cold["diem_tong"] == r_hot["diem_tong"] and r_cold["muc"] == r_hot["muc"],
+          f"{r_cold['diem_tong']} {r_cold['muc']} / {r_hot['diem_tong']} {r_hot['muc']}")
+    check("bối cảnh ngành vẫn hiển thị, kèm đánh giá bằng lời",
+          r_hot["boi_canh"]["vi_mo"]["danh_gia"] == "thuận lợi"
+          and r_cold["boi_canh"]["vi_mo"]["danh_gia"] == "bất lợi"
+          and "vi_mo" not in r_hot["nhom"])
+
+    # Nhóm thiếu dữ liệu bị LOẠI, KHÔNG được tính như 50 trung tính
     r = advisor.score_company(_fake_company(strong), _ctx(macro_ok=False, global_ok=False))
-    check("nhóm thiếu dữ liệu có trọng số thực bằng 0",
-          r["nhom"]["vi_mo"]["trong_so_thuc"] == 0.0
-          and r["nhom"]["nganh_toan_cau"]["trong_so_thuc"] == 0.0)
+    check("thiếu bối cảnh ngành thì nói rõ là không có, không giả làm trung tính",
+          r["boi_canh"]["vi_mo"]["status"] != "ok" and r["boi_canh"]["vi_mo"]["diem"] is None)
     expected = sum(g["diem"] * advisor.WEIGHTS[k] for k, g in r["nhom"].items()
                    if g["status"] == "ok") / sum(advisor.WEIGHTS[k] for k, g in r["nhom"].items()
                                                   if g["status"] == "ok")
@@ -488,6 +511,20 @@ def group_6() -> None:
           and advisor.normalize_sector("Bất động sản") == "Real Estate"
           and advisor.normalize_sector("không có ngành này") is None)
 
+    # Doanh nghiệp quá nhỏ: hỏi riêng một mã cũng KHÔNG gắn mức — cùng luật với chế độ
+    # xếp hạng ngành. Điểm từng nhóm vẫn giữ để người đọc tham khảo.
+    tiny = advisor._apply_size_floor({"status": "ok", "muc": "Nên mua", "diem_tong": 82.0,
+                                      "doanh_thu_gan_nhat": 120e9, "ly_do_khong_xep_muc": [],
+                                      "nhom": {"tang_truong": {"diem": 90}}})
+    check("doanh nghiệp dưới 500 tỷ: không gắn mức, nêu rõ lý do quy mô",
+          tiny["muc"] is None and tiny["status"] == "khong_xep_muc"
+          and any("dưới ngưỡng" in x for x in tiny["ly_do_khong_xep_muc"]))
+    check("doanh nghiệp dưới 500 tỷ: điểm từng nhóm vẫn giữ để tham khảo",
+          tiny["diem_tong"] == 82.0 and tiny["nhom"])
+    big = advisor._apply_size_floor({"status": "ok", "muc": "Nên mua",
+                                     "doanh_thu_gan_nhat": 70e12})
+    check("doanh nghiệp đủ quy mô: giữ nguyên mức", big["muc"] == "Nên mua")
+
 
 # ======================================================================================
 # NHÓM 7 — Gợi ý đầu tư chạy thật (cần Neo4j)
@@ -503,6 +540,13 @@ def group_7() -> None:
         one = advisor.assess("FPT")
     except Exception as exc:  # noqa: BLE001
         print(f"  BỎ QUA — không kết nối được cơ sở dữ liệu: {str(exc)[:80]}")
+        return
+    # ⚠️ Cơ sở dữ liệu chết thường KHÔNG ném ngoại lệ: lớp phân giải tên biến nó thành
+    # trạng thái `backend_unavailable` (để agent nói "sự cố" chứ không nói "không có dữ
+    # liệu"). Chỉ bắt ngoại lệ thì nhóm này báo SAI thay vì BỎ QUA — đo được khi trỏ cấu
+    # hình sang cổng không tồn tại.
+    if one.get("status") == "backend_unavailable":
+        print("  BỎ QUA — cơ sở dữ liệu không truy cập được (backend_unavailable)")
         return
 
     check("FPT được chấm điểm", one.get("status") == "ok", str(one.get("status")))
@@ -532,6 +576,596 @@ def group_7() -> None:
     check("ngành không hiểu được thì liệt kê ngành có sẵn thay vì đoán",
           bad.get("status") == "khong_ro_nganh" and bool(bad.get("cac_nganh")))
 
+    # --- Định giá tham khảo trên dữ liệu thật (cần đã chạy bước 26) ---
+    v = one.get("dinh_gia") or {}
+    if v.get("status") != "ok":
+        print(f"  BỎ QUA phần định giá — {v.get('ly_do', 'chưa có vốn hóa')}")
+        return
+    from src.agent.tools import graph
+    row = graph().run(
+        """MATCH (c:Company {ticker: 'FPT.VN'})-[:HAS_FINANCIALS]->(f:FinancialYear)
+           RETURN c.market_cap AS cap, f.fiscal_year AS fy, f.net_income AS ni,
+                  f.stockholders_equity AS eq ORDER BY f.fiscal_year DESC LIMIT 1""")[0]
+    check("chạy thật: P/E của FPT = vốn hóa / lợi nhuận năm gần nhất trong đồ thị",
+          abs(v["pe"] - row["cap"] / row["ni"]) < 0.01 and v["nam_tai_chinh"] == row["fy"],
+          f"{v['pe']} vs {row['cap'] / row['ni']:.2f}")
+    check("chạy thật: P/B của FPT = vốn hóa / vốn chủ năm gần nhất",
+          abs(v["pb"] - row["cap"] / row["eq"]) < 0.01)
+    check("chạy thật: năm của P/E trùng năm số liệu của phần chấm điểm",
+          v["nam_tai_chinh"] == one.get("nam_so_lieu"))
+    check("chạy thật: kết quả ghi ngày vốn hóa và nói rõ không tính điểm",
+          bool(v.get("von_hoa_ngay")) and "KHÔNG tính vào điểm" in v.get("ghi_chu", ""))
+    check("chạy thật: P/E trong danh sách ngành trùng P/E khi hỏi riêng",
+          bool(in_list) and in_list[0].get("pe") == v["pe"],
+          f"{in_list[0].get('pe') if in_list else '-'} vs {v['pe']}")
+    check("chạy thật: danh sách ngành có ngày vốn hóa và trung vị P/E",
+          (many.get("dinh_gia_nganh") or {}).get("status") == "ok"
+          and many["dinh_gia_nganh"].get("pe_trung_vi_nganh") is not None)
+    check("chạy thật: phần CHƯA xét nói định giá chỉ để tham khảo",
+          "KHÔNG tính vào điểm" in one["chua_xet"][0], one["chua_xet"][0][:120])
+    import json as _json
+    check("chạy thật: toàn bộ kết quả gợi ý không chứa cụm 'giá mục tiêu'",
+          "giá mục tiêu" not in _json.dumps([one, many], ensure_ascii=False).lower())
+
+
+# ======================================================================================
+# NHÓM 8 — Định giá tham khảo và kỳ số liệu (hàm thuần, không cần dịch vụ)
+# ======================================================================================
+
+def group_8() -> None:
+    import datetime as dt
+    import importlib.util
+    from src.agent import advisor
+
+    print("\n" + "=" * 78)
+    print("NHÓM 8 — Định giá tham khảo (P/E, P/B): hiển thị, KHÔNG tính điểm")
+    print("=" * 78)
+
+    today = dt.date.today().isoformat()
+    old = (dt.date.today() - dt.timedelta(days=advisor.MAX_MCAP_AGE_DAYS + 3)).isoformat()
+    strong = [_year(2021 + i, 1000.0 * 1.2 ** i, 150.0 * 1.25 ** i, eq=800.0 + 100 * i,
+                    ocf=200.0 * 1.25 ** i) for i in range(5)]
+    last = strong[-1]
+
+    def priced(cap, asof=today, years=strong, ticker="TEST.VN"):
+        c = _fake_company(years, ticker=ticker)
+        c.update({"market_cap": cap, "market_cap_asof": asof})
+        return c
+
+    m = advisor._multiples(priced(last["net_income"] * 12.0))
+    check("P/E = vốn hóa / lợi nhuận năm gần nhất", m.get("pe") == 12.0, str(m))
+    check("P/B = vốn hóa / vốn chủ năm gần nhất",
+          m.get("pb") == round(last["net_income"] * 12.0 / last["stockholders_equity"], 2))
+    check("ghi kèm năm tài chính của mẫu số", m.get("nam_tai_chinh") == last["fiscal_year"])
+
+    check("không có vốn hóa thì nói thiếu, không ra P/E",
+          "pe" not in advisor._multiples(_fake_company(strong))
+          and "ly_do" in advisor._multiples(_fake_company(strong)))
+    for bad in (0, -5.0, None, "1000"):
+        check(f"vốn hóa {bad!r} là KHÔNG BIẾT, không phải bằng 0",
+              "pe" not in advisor._multiples(priced(bad)))
+    stale = advisor._multiples(priced(1e6, asof=old))
+    check(f"vốn hóa quá {advisor.MAX_MCAP_AGE_DAYS} ngày tuổi thì không tính P/E",
+          "pe" not in stale and "ngày" in stale.get("ly_do", ""), str(stale))
+    check("ngày vốn hóa hỏng thì nói rõ, không ném lỗi",
+          "ly_do" in advisor._multiples(priced(1e6, asof="26/10/2026")))
+
+    losing = strong[:-1] + [_year(2025, 2100.0, -50.0, eq=1200.0)]
+    m = advisor._multiples(priced(1e6, years=losing))
+    check("đang lỗ thì KHÔNG có P/E (P/E âm vô nghĩa), vẫn có P/B",
+          "pe" not in m and m.get("pe_ly_do") and m.get("pb") is not None, str(m))
+    neg_eq = strong[:-1] + [_year(2025, 2100.0, 50.0, eq=-10.0)]
+    m = advisor._multiples(priced(1e6, years=neg_eq))
+    check("vốn chủ âm thì KHÔNG có P/B", "pb" not in m and m.get("pb_ly_do"), str(m))
+
+    ctx = _ctx()
+    ctx["pe_pool"] = [8.0, 9.0, 10.0, 11.0, 12.0]          # trung vị 10
+    for pe, want in ((13.0, "cao hơn trung vị ngành"), (7.0, "thấp hơn trung vị ngành"),
+                     (11.0, "gần trung vị ngành"), (8.5, "gần trung vị ngành")):
+        v = advisor._valuation(priced(last["net_income"] * pe), ctx)
+        check(f"P/E {pe:g} so với trung vị 10 → '{want}'", v.get("so_voi_nganh") == want,
+              str(v.get("so_voi_nganh")))
+    check("không dùng chữ 'rẻ / đắt' — đó là nhận định, không phải dữ kiện",
+          all(w not in str(advisor._valuation(priced(last["net_income"] * pe), ctx))
+              for pe in (3.0, 30.0) for w in ("rẻ", "đắt")))
+    thin = _ctx()
+    thin["pe_pool"] = [8.0, 9.0, 10.0]
+    v = advisor._valuation(priced(last["net_income"] * 12.0), thin)
+    check(f"dưới {advisor.MIN_SECTOR_PEERS} DN có P/E thì không so trung vị",
+          v["status"] == "ok" and "pe_trung_vi_nganh" not in v and "so_voi_nganh" not in v)
+    v = advisor._valuation(priced(last["net_income"] * 12.0), _ctx())
+    check("ctx kiểu cũ (không có pe_pool) vẫn chạy", v["status"] == "ok" and v["pe"] == 12.0)
+
+    # ⚠️ Tính chất quan trọng nhất: định giá KHÔNG BAO GIỜ đổi điểm hay mức.
+    base = advisor.score_company(_fake_company(strong), ctx)
+    for cap in (1.0, last["net_income"] * 5, last["net_income"] * 500):
+        r = advisor.score_company(priced(cap), ctx)
+        check(f"vốn hóa {cap:,.0f}: điểm, mức, điểm từng nhóm KHÔNG đổi",
+              r["diem_tong"] == base["diem_tong"] and r["muc"] == base["muc"]
+              and r["nhom"] == base["nhom"] and r["boi_canh"] == base["boi_canh"])
+    check("định giá nằm ở khóa riêng, không lẫn vào `boi_canh` hay `nhom`",
+          "dinh_gia" not in base["boi_canh"] and "dinh_gia" not in base["nhom"]
+          and "dinh_gia" in base)
+
+    this_year = dt.date.today().year
+    fresh = [_year(this_year - 2 + i, 1000.0, 100.0) for i in range(2)]
+    ancient = [_year(2010 + i, 1000.0, 100.0) for i in range(2)]
+    companies = {f"F{i}": priced(1000.0 * (i + 5), years=fresh, ticker=f"F{i}") for i in range(5)}
+    companies["OLD"] = priced(1e9, years=ancient, ticker="OLD")
+    companies["LOSS"] = priced(1e9, years=[_year(this_year - 1, 1000.0, -5.0)], ticker="LOSS")
+    # build_context gọi FRED/Neo4j cho vĩ mô và ngành Mỹ — chỉ thử phần trung vị P/E.
+    real_macro, real_global = advisor.macro.sector_score, advisor.global_industry.score
+    advisor.macro.sector_score = lambda s: {"status": "ok", "diem": 50.0}
+    advisor.global_industry.score = lambda s: {"status": "ok", "diem": 50.0}
+    try:
+        pool = advisor.build_context("Technology", companies)["pe_pool"]
+    finally:
+        advisor.macro.sector_score, advisor.global_industry.score = real_macro, real_global
+    check("trung vị P/E ngành bỏ DN số liệu quá cũ và DN đang lỗ",
+          sorted(pool) == [50.0, 60.0, 70.0, 80.0, 90.0], str(pool))
+
+    check("câu cảnh báo nói rõ điểm CHƯA được kiểm chứng",
+          "CHƯA được kiểm chứng" in advisor.DISCLAIMER)
+    check("câu cảnh báo nói định giá chỉ là tham khảo, mức không dựa trên giá",
+          "P/E, P/B" in advisor.DISCLAIMER and "KHÔNG dựa trên giá" in advisor.DISCLAIMER)
+    ok = advisor._not_considered({"dinh_gia": {"status": "ok", "von_hoa_ngay": today}})
+    miss = advisor._not_considered({"dinh_gia": {"status": "thieu_du_lieu", "ly_do": "chưa có vốn hóa"}})
+    check("phần CHƯA xét: có định giá thì nêu ngày và 'không tính điểm'",
+          today in ok[0] and "KHÔNG tính vào điểm" in ok[0])
+    check("phần CHƯA xét: thiếu định giá thì nêu lý do", "chưa có vốn hóa" in miss[0])
+    check("phần CHƯA xét ở chế độ danh sách vẫn nói định giá không tính điểm",
+          "KHÔNG tính vào điểm" in advisor._not_considered()[0])
+    # Mô hình chép dòng này vào câu trả lời; cụm "giá mục tiêu" khiến bộ dò dự báo giá của
+    # guardrail bắt nhầm một lời từ chối đúng (đo thật 2/5 lần). Không được quay lại.
+    check("kết quả công cụ không chứa cụm 'giá mục tiêu' (bộ dò dự báo giá sẽ bắt nhầm)",
+          all("giá mục tiêu" not in line.lower() for line in ok + miss + advisor._not_considered()))
+
+    # --- Bước 26: chỉ ghi vốn hóa là số dương ---
+    spec = importlib.util.spec_from_file_location(
+        "load_cap", ROOT / "scripts" / "26_load_vietnam_market_cap.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows = mod.market_cap_rows([{"symbol": "FPT", "market_cap": 1.5e14},
+                                {"symbol": "ZERO", "market_cap": 0},
+                                {"symbol": "NEG", "market_cap": -1.0},
+                                {"symbol": "NONE", "market_cap": None},
+                                {"symbol": "STR", "market_cap": "1e14"},
+                                {"symbol": "BOOL", "market_cap": True}], "2026-10-26")
+    check("bước 26: chỉ mã có vốn hóa dương được ghi, mã gắn đuôi .VN",
+          rows == [{"ticker": "FPT.VN", "market_cap": 1.5e14, "asof": "2026-10-26"}], str(rows))
+
+    spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts" / "18_refresh.py")
+    refresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(refresh)
+    step = refresh.STEP_BY_NAME.get("vn_market_cap", {})
+    check("lịch cập nhật lấy vốn hóa mỗi ngày (P/E không dùng vốn hóa quá 7 ngày)",
+          step.get("every_days") == 1
+          and (ROOT / step["cmds"][0][0]).exists() and "--apply" in step["cmds"][0])
+    check("các bước cập nhật cũ giữ nguyên",
+          [s["name"] for s in refresh.STEPS if s["name"] != "vn_market_cap"]
+          == ["vn_metrics", "vn_shareholders", "vn_profiles", "vn_reports", "sec_filings",
+              "us_sectors"])
+
+    # --- Số tiền VND kèm bản đọc được; số gốc giữ nguyên ---
+    check("bản đọc được của số VND", advisor._vnd_text(107486475936000.0) == "107.486,48 tỷ đồng"
+          and advisor._vnd_text(-52600000000.0) == "-52,60 tỷ đồng"
+          and advisor._vnd_text(None) is None and advisor._vnd_text("x") is None)
+    loss = strong[:-1] + [_year(2025, 2100e9, -50e9, eq=1200e9, ta=2400e9)]
+    r = advisor.score_company(priced(1e12, years=loss), ctx)
+    item = next(i for i in r["nhom"]["tang_truong"]["chi_tieu"] if "năm gần nhất" in i["ten"])
+    check("chỉ tiêu mang số tiền (lỗ năm gần nhất) có bản đọc được, số gốc giữ nguyên",
+          item["gia_tri"] == -50e9 and item.get("hien_thi") == "-50,00 tỷ đồng")
+    check("doanh thu gần nhất: số gốc giữ nguyên, kèm bản đọc được",
+          r["doanh_thu_gan_nhat"] == 2100e9 and r["doanh_thu_gan_nhat_hien_thi"] == "2.100,00 tỷ đồng")
+    check("vốn hóa: số gốc giữ nguyên, kèm bản đọc được",
+          r["dinh_gia"]["von_hoa"] == 1e12 and r["dinh_gia"]["von_hoa_hien_thi"] == "1.000,00 tỷ đồng")
+    usd = [dict(y, currency="USD") for y in strong]
+    check("số không phải VND thì không gắn 'tỷ đồng'",
+          advisor.score_company(_fake_company(usd), ctx)["doanh_thu_gan_nhat_hien_thi"] is None)
+    ratio_items = [i for g in r["nhom"].values() for i in g.get("chi_tieu", [])
+                   if "hien_thi" in i and "năm gần nhất" not in i["ten"]]
+    check("chỉ tiêu tỷ lệ (ROE, CAGR…) KHÔNG có bản đọc tiền", not ratio_items, str(ratio_items))
+    # Lớp đối chiếu số so với SỐ GỐC — bản đọc được phải khớp nó.
+    from src.agent.verify import check_answer
+    obs = [{"tool": "investment_suggestion", "args": {"company": "TEST"}, "result": r}]
+    ok = check_answer(f"Vốn hóa {r['dinh_gia']['von_hoa_hien_thi']}, doanh thu "
+                      f"{r['doanh_thu_gan_nhat_hien_thi']}.", obs, "")
+    check("chép bản đọc được vào câu trả lời: lớp đối chiếu số xác nhận có nguồn", ok["ok"],
+          str(ok.get("unverified")))
+
+
+# ======================================================================================
+# NHÓM 9 — Số liệu XBRL khai sai bậc (×1.000) giữa hai mã (hàm thuần + dữ liệu thật)
+# ======================================================================================
+
+def _xbrl(tags: dict) -> dict:
+    """Dựng companyfacts tối giản: {mã: {năm: (giá trị, accn)}}, hồ sơ 10-K cả năm."""
+    def rec(fy, val, accn, flow=True):
+        r = {"end": f"{fy}-12-31", "val": val, "fy": fy, "fp": "FY", "form": "10-K",
+             "accn": accn, "filed": f"{fy + 1}-03-01"}
+        if flow:
+            r["start"] = f"{fy}-01-01"
+        return r
+    gaap = {}
+    for tag, by_year in tags.items():
+        flow = tag != "Assets"
+        gaap[tag] = {"units": {"USD": [rec(fy, v, f"000-{fy}", flow) for fy, v in by_year.items()]}}
+    return {"entityName": "Thử", "facts": {"us-gaap": gaap}}
+
+
+def group_9() -> None:
+    from src.ingest import xbrl
+
+    print("\n" + "=" * 78)
+    print("NHÓM 9 — XBRL: hai mã của cùng một con số lệch đúng 1.000 lần")
+    print("=" * 78)
+
+    def values(data, metric):
+        return {f.fiscal_year: f.value for f in xbrl.extract_facts_from_data(data, "T")
+                if f.metric == metric}
+
+    assets = {2023: 128e6, 2024: 73e6, 2025: 78e6}
+    tigo = _xbrl({"RevenueFromContractWithCustomerExcludingAssessedTax":
+                  {2024: 54014e6, 2025: 103536e6},
+                  "Revenues": {2024: 54014e3, 2025: 103536e3}, "Assets": assets})
+    check("Tigo: mã ưu tiên khai thừa 1.000 lần → chọn mã cùng cỡ tổng tài sản",
+          values(tigo, "revenue") == {2024: 54014e3, 2025: 103536e3}, str(values(tigo, "revenue")))
+    under = _xbrl({"Revenues": {2024: 29403.0}, "SalesRevenueNet": {2024: 29403004.0},
+                   "Assets": {2023: 25e6, 2024: 26e6}})
+    check("khai THIẾU ba số 0 ở mã ưu tiên → chọn số đầy đủ",
+          values(under, "revenue") == {2024: 29403004.0})
+    bad_anchor = _xbrl({"NetIncomeLoss": {2022: -183000.0}, "ProfitLoss": {2022: -183.0},
+                        "Assets": {2021: 70000.0, 2022: 25.0, 2023: 137000.0}})
+    check("FCCC: chính tổng tài sản năm đó sai bậc → KHÔNG sửa (không đoán theo mốc sai)",
+          values(bad_anchor, "net_income") == {2022: -183000.0})
+    lone = _xbrl({"RevenueFromContractWithCustomerExcludingAssessedTax": {2025: 103536e6},
+                  "Revenues": {2025: 103536e3}, "Assets": {2025: 78e6}})
+    check("chỉ có MỘT năm tổng tài sản (không kiểm được mốc) → không sửa",
+          values(lone, "revenue") == {2025: 103536e6})
+    # Giá trị ngược dấu lại GẦN tổng tài sản hơn — chỉ chốt "cùng dấu" mới chặn được.
+    flip = _xbrl({"NetIncomeLoss": {2022: -16281.0}, "ProfitLoss": {2022: 16281000.0},
+                  "Assets": {2021: 12e6, 2022: 12.5e6, 2023: 8e6}})
+    check("AppTech: mã thay thế NGƯỢC DẤU → không bao giờ lật lỗ thành lãi",
+          values(flip, "net_income") == {2022: -16281.0}, str(values(flip, "net_income")))
+    double = _xbrl({"RevenueFromContractWithCustomerExcludingAssessedTax": {2024: 200e6},
+                    "Revenues": {2024: 100e6}, "Assets": {2023: 90e6, 2024: 95e6}})
+    check("hai mã lệch 2 lần (không phải 1.000) → giữ mã ưu tiên như cũ",
+          values(double, "revenue") == {2024: 200e6})
+    switch = _xbrl({"RevenueFromContractWithCustomerExcludingAssessedTax": {2021: 26e9, 2022: 27e9},
+                    "Revenues": {2023: 61e9, 2024: 130e9},
+                    "Assets": {2021: 44e9, 2022: 41e9, 2023: 65e9, 2024: 111e9}})
+    check("đổi mã giữa chừng (NVIDIA) không có xung đột → giữ nguyên như cũ",
+          values(switch, "revenue") == {2021: 26e9, 2022: 27e9, 2023: 61e9, 2024: 130e9})
+    eps = _xbrl({"EarningsPerShareDiluted": {2024: 2.94}, "Assets": {2023: 1e9, 2024: 1e9}})
+    eps["facts"]["us-gaap"]["EarningsPerShareDiluted"]["units"] = {
+        "USD/shares": eps["facts"]["us-gaap"]["EarningsPerShareDiluted"]["units"]["USD"]}
+    check("EPS không bị đụng", values(eps, "eps_diluted") == {2024: 2.94})
+
+    # Dữ liệu thật: tệp của Tigo trong companyfacts.zip, và giá trị đã ghi trong đồ thị.
+    import json as _json
+    import zipfile
+    zpath = ROOT / "data" / "raw" / "companyfacts.zip"
+    if zpath.exists():
+        with zipfile.ZipFile(zpath) as z:
+            real = _json.loads(z.read("CIK0001855447.json"))
+        rev = values(real, "revenue")
+        check("dữ liệu thật Tigo: doanh thu FY2025 = 103,54 triệu USD (không phải tỷ)",
+              rev.get(2025) == 103536000.0, str(rev.get(2025)))
+    try:
+        from src.agent.tools import graph
+        rows = {r["k"]: r["v"] for r in graph().run(
+            "MATCH (f:FinancialYear) WHERE f.key IN ['TYGO|2025','INVE|2022','JAGX|2021','SND|2016'] "
+            "RETURN f.key AS k, coalesce(f.revenue, 0) + 0 AS v, f.net_income AS ni")}
+        ni = {r["k"]: r["ni"] for r in graph().run(
+            "MATCH (f:FinancialYear) WHERE f.key IN ['INVE|2022','JAGX|2021'] "
+            "RETURN f.key AS k, f.net_income AS ni")}
+    except Exception as exc:  # noqa: BLE001
+        print(f"  BỎ QUA phần đồ thị — {str(exc)[:80]}")
+        return
+    check("đồ thị: TYGO 2025 doanh thu 103,54 triệu, SND 2016 doanh thu 59,23 triệu",
+          rows.get("TYGO|2025") == 103536000.0 and rows.get("SND|2016") == 59231000.0, str(rows))
+    check("đồ thị: lợi nhuận INVE 2022 = −392 nghìn, JAGX 2021 = −52,6 triệu",
+          ni.get("INVE|2022") == -392000.0 and ni.get("JAGX|2021") == -52600000.0, str(ni))
+
+
+# ======================================================================================
+# NHÓM 10 — Đọc báo cáo năm mẫu 40-F (hàm thuần, HTML tự dựng; bản thật nếu đã có trên máy)
+# ======================================================================================
+
+def _para(text: str, n: int = 60) -> str:
+    return "\n\n".join(f"{text} {i}." for i in range(n))
+
+
+def group_10() -> None:
+    import tempfile
+    from types import SimpleNamespace
+    from src.ingest import form40f as f
+    from src.ingest import on_demand as od
+
+    print("\n" + "=" * 78)
+    print("NHÓM 10 — Báo cáo năm mẫu 40-F")
+    print("=" * 78)
+
+    filler = _para("The company operates mines and pays attention to long sentences here", 300)
+    long_text = lambda head: head + "\n\n" + filler  # noqa: E731
+
+    # --- Phân loại ---
+    check("tệp ngắn (chứng nhận, đồng thuận kiểm toán) → bỏ qua", f.classify("ngắn") == "other")
+    cover = long_text("FORM 40-F. Exhibits: Annual Information Form; Management's Discussion and Analysis")
+    check("tờ bìa dài nhắc tên phụ lục, là tệp chính → không phải nội dung",
+          f.classify(cover, primary=True) == "other")
+    gom = long_text("Annual Information Form\n\n" + "See the annual information form. " * 25)
+    check("AIF gộp trong tệp chính (CNQ) → vẫn đọc", f.classify(gom, primary=True) == "aif")
+    check("cụm nhắc ĐẦU TIÊN là tên tài liệu: AIF có nhắc báo cáo tài chính → AIF",
+          f.classify(long_text("EX-1 ANNUAL INFORMATION FORM. See consolidated financial statements.")) == "aif")
+    check("MD&A đầu tệp có nhắc Form 40-F và AIF → MD&A", f.classify(long_text(
+        "Management's Discussion and Analysis. Refer to our Form 40-F and annual information form.")) == "mda")
+    check("báo cáo tài chính mở đầu bằng trách nhiệm ban lãnh đạo → bỏ",
+          f.classify(long_text("Management's Responsibility for the statements.")) == "fs")
+    check("báo cáo năm có trang bìa riêng, nhắc MD&A nhiều lần → MD&A (RY, TRI)",
+          f.classify(long_text("Annual Report 2025") + "\n" + "management's discussion " * 25) == "mda")
+    check("không nhận ra gì → khác", f.classify(long_text("Code of Conduct")) == "other")
+
+    # --- Tách mục ---
+    aif = ("Table of contents\n\nRisk Factors | 16\n\nDescription of the Business\n\nDirectors and Officers\n\n"
+           + "DESCRIPTION OF THE BUSINESS\n\n" + _para("We operate mines", 30) + "\n\n"
+           + "RISK FACTORS\n\n" + _para("Commodity prices may fall", 30) + "\n\n"
+           + "Legal Proceedings\n\n" + _para("A claim was filed", 30) + "\n\n"
+           + "Directors and Officers\n\n" + _para("Mr Smith is a director", 30) + "\n\n"
+           + "Other Matters\n\n" + _para("Padding after the governance part to pass the drop limit", 800)
+           + "\n\n" + _para("Assorted other content", 30))
+    parts = f.split_document(aif, "aif")
+    check("AIF: tiêu đề gán về đúng nhãn của 10-K",
+          "We operate mines" in parts.get("1", "") and "Commodity prices" in parts.get("1A", "")
+          and "A claim was filed" in parts.get("3", ""), str(list(parts)))
+    check("dòng mục lục 'Risk Factors | 16' không phải tiêu đề, không tạo mục rỗng",
+          "| 16" not in parts.get("1A", ""))
+    check("phần ban lãnh đạo bị bỏ như ở 10-K", not any("Mr Smith" in v for v in parts.values()))
+    check("nội dung sau phần bị bỏ không mất theo: giữ dưới nhãn chung",
+          "Assorted other content" in parts.get("0", ""), str(list(parts)))
+    # Các ca dưới đều bắt được khi kiểm số đoạn của 30 doanh nghiệp đã nạp thật.
+    paged = ("RISKS AND UNCERTAINTIES\n\n" + _para("Cotton prices may rise", 30)
+             + "\n\nManagement's Discussion and Analysis\n\n" + _para("Tariffs may change", 30))
+    check("Gildan: đầu trang MD&A lặp lại không cắt cụt mục rủi ro",
+          "Tariffs may change" in f.split_document(paged, "mda").get("1A", ""))
+    fragments = ("Revenue grew in the year and\nabout this metric.\nand business\nthe financial condition and\n"
+                 + "information about risks\n" + _para("Plain analysis text", 60))
+    check("TD: mảnh câu bị ngắt dòng không thành tiêu đề",
+          list(f.split_document(fragments, "mda")) == ["7"], str(list(f.split_document(fragments, "mda"))))
+    check("tiêu đề ngắt giữa từ vẫn nhận ('onal Risks'), mảnh câu thì không",
+          f._heading_label("onal Risks") == f.SOFT_RISK and f._heading_label("about risks") is None)
+    dividend = "Dividend yield\n\n" + _para("Ratio analysis belongs to the discussion", 60)
+    check("TD: 'Dividend yield' trong MD&A không làm mất phần sau",
+          "Ratio analysis" in f.split_document(dividend, "mda").get("7", ""))
+    sheet = _para("Early discussion", 80) + "\n\nConsolidated Balance Sheet\n\n" + _para("Assets rose on lending", 80)
+    check("TD: tiểu mục 'Consolidated Balance Sheet' trong MD&A không phải báo cáo tài chính",
+          "Assets rose" in f._cut_financials(sheet))
+    telus = ("Audited Consolidated Financial Statements and Management's Discussion and Analysis\n\n"
+             + _para("Note 7 fair value of derivative", 200)
+             + "\n\nTELUS CORPORATION Management's discussion and analysis 2025\n\n"
+             + _para("Subscriber growth in the year", 700))
+    parts_tu = f.split_document(telus, "mda")
+    check("Telus: báo cáo tài chính đứng đầu tệp bị bỏ, MD&A phía sau giữ",
+          "Note 7" not in parts_tu.get("7", "") and "Subscriber growth" in parts_tu.get("7", ""))
+    no_title = "Consolidated Financial Statements\n\n" + _para("Content without any MD&A heading", 800)
+    check("mở đầu như báo cáo tài chính mà không có tiêu đề MD&A: giữ cả tệp, không mất trắng",
+          "Content without" in f.split_document(no_title, "mda").get("7", ""))
+    fortis = long_text("EX-99.3\n\nManagement Discussion and Analysis. See consolidated financial statements.")
+    check("Fortis: 'Management Discussion' không có 's vẫn là MD&A", f.classify(fortis) == "mda")
+    td_aif = long_text("ANNUAL INFOR\nMATION FORM. See our management's discussion.\n\nCORPORATE STRUCTURE\n\n"
+                       "GENERAL DEVELOPMENT OF THE BUSINESS")
+    check("TD: tên AIF bị ngắt dòng, nhận theo cấu trúc", f.classify(td_aif) == "aif")
+    tu_doc = long_text("Audited Consolidated Financial Statements") + "\n" + "management's discussion " * 25
+    check("Telus: tiêu đề là báo cáo tài chính nhưng nhắc MD&A nhiều lần → MD&A", f.classify(tu_doc) == "mda")
+
+    plain = f.split_document(_para("Nothing recognisable at all", 60), "mda")
+    check("MD&A không có tiêu đề nhận ra được → cả tệp về nhãn 7", list(plain) == ["7"])
+
+    fs_mid = (_para("Annual information content first", 80) + "\n\nConsolidated Financial Statements\n\n"
+              + _para("Note 12 fair value of derivative", 80) + "\n\nManagement's Discussion and Analysis\n\n"
+              + _para("Revenue grew because of volumes", 80))
+    cut = f._cut_financials(fs_mid)
+    check("CNQ: báo cáo tài chính nằm GIỮA → cắt đúng khoảng, MD&A phía sau còn nguyên",
+          "Note 12" not in cut and "Revenue grew" in cut and "Annual information content" in cut)
+    fs_end = _para("Management analysis", 80) + "\n\nIndependent Auditor's Report\n\n" + _para("Audit opinion", 80)
+    check("báo cáo tài chính ở cuối → cắt tới hết", "Audit opinion" not in f._cut_financials(fs_end))
+    toc = "Consolidated Financial Statements\n\n" + _para("Management analysis", 80)
+    check("dòng trùng tiêu đề ở phần đầu (mục lục) → KHÔNG cắt", "Management analysis" in f._cut_financials(toc))
+
+    soft = "Financial Risks\n\n" + "\n".join("Repurchased notes under a tender offer line." for _ in range(1500))
+    split = f.split_document(soft, "mda")
+    check(f"tiêu đề phụ '… Risks': chỉ giữ nhãn rủi ro trong {f.SOFT_RISK_CHARS:,} ký tự, phần sau về MD&A",
+          f.SOFT_RISK_CHARS <= len(split.get("1A", "")) < f.SOFT_RISK_CHARS + 100 and len(split.get("7", "")) > 1000)
+    hard = "Risk Factors\n\n" + "\n".join("Commodity prices may fall sharply this year." for _ in range(1500))
+    check("tiêu đề chính 'Risk Factors': không giới hạn", len(f.split_document(hard, "aif")["1A"]) > 50000)
+
+    # --- Nhiều tệp của một hồ sơ ---
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+
+        def write(name, body):
+            (d / name).write_text(f"<html><body>{body}</body></html>", encoding="utf-8")
+            return d / name
+
+        def p(text):
+            return "".join(f"<p>{t}</p>" for t in text.split("\n\n"))
+
+        files = [
+            write("cover.htm", "<ix:header>false FY 0000749098 P5Y</ix:header>" + p(long_text("FORM 40-F"))),
+            write("ex991.htm", p("Annual Information Form\n\nRISK FACTORS\n\n" + _para("Mine closure risk text", 1000))),
+            write("ex992.htm", p("Management's Discussion and Analysis\n\n" + _para("Volumes rose in the year", 1000))),
+            write("ex993.htm", "<ix:header>0.0250 P5Y</ix:header>" + p("Management's Responsibility\n\n" + _para("Balance sheet note", 1000))),
+            write("cert.htm", p("I certify this filing")),
+        ]
+        secs = f.parse_documents(files, primary="cover.htm")
+        joined = " ".join(s.text for s in secs.values())
+        check("kiểu ba phụ lục: có rủi ro từ AIF, MD&A từ phụ lục riêng",
+              "Mine closure risk" in secs["1A"].text and "Volumes rose" in secs["7"].text)
+        check("tờ bìa và báo cáo tài chính không vào kho",
+              "FORM 40-F" not in joined and "Balance sheet note" not in joined)
+        check("iXBRL ẩn bị bỏ, tệp gốc giữ nguyên", "0.0250" not in joined
+              and "0.0250" not in f.read_clean_text(files[3]) and b"0.0250" in files[3].read_bytes())
+        check("mục mang nhãn rõ là 40-F để trích dẫn", secs["1A"].title == "Risk Factors (40-F)")
+        odd = f.parse_documents([write("odd.htm", p(long_text("Some unusual title")))], primary="x.htm")
+        check("không nhận ra tài liệu nào: giữ tệp dài nhất dưới nhãn chung, không mất cả doanh nghiệp",
+              list(odd) == ["0"] and len(odd["0"].text) > 1000)
+        check("chỉ có tờ bìa → không có gì để nạp, không ném lỗi",
+              f.parse_documents([files[0]], primary="cover.htm") == {})
+
+    # --- Tải tài liệu: bỏ trang XBRL dựng sẵn ---
+    ref = SimpleNamespace(ticker="TST", doc_id="TST_40F_2025", accession="0001-26-1", company_name="Thử",
+                          form="40-F", fiscal_year="2025", filing_date="2026-03-01", document="main.htm",
+                          url="https://x/data/1/001/main.htm", cik="1", period_end="2025-12-31")
+    got = []
+
+    class Resp:
+        def __init__(self, payload=None, content=b"<p>x</p>"):
+            self.payload, self.content = payload, content
+
+        def json(self):
+            return self.payload
+
+    def fake_get(url):
+        got.append(url.rsplit("/", 1)[1])
+        names = ["main.htm", "ex991.htm", "R1.htm", "R23.htm", "0001-26-1-index.htm", "a.xml", "b.jpg"]
+        return Resp({"directory": {"item": [{"name": n} for n in names]}}) if url.endswith("index.json") else Resp()
+
+    real_get, real_raw, real_asdict = f._get, f.RAW_DIR, f.asdict
+    with tempfile.TemporaryDirectory() as tmp:
+        f._get, f.RAW_DIR, f.asdict = fake_get, Path(tmp), (lambda r: vars(r))
+        try:
+            paths = f.download_documents(ref)
+            again = len(got)
+            f.download_documents(ref)
+        finally:
+            f._get, f.RAW_DIR, f.asdict = real_get, real_raw, real_asdict
+    check("chỉ tải tệp nội dung: bỏ R*.htm, trang chỉ mục, tệp không phải HTML",
+          sorted(p.name for p in paths) == ["ex991.htm", "main.htm"], str(paths))
+    check("tệp đã có thì không tải lại", got[again:] == ["index.json"], str(got[again:]))
+
+    # --- Chọn đường nạp ---
+    calls = {"list": [], "start": [], "filing": 0, "f40": 0}
+
+    def fake_list(ticker, forms, limit):
+        calls["list"].append(list(forms))
+        form = fake_list.available.get(tuple(forms))
+        return [SimpleNamespace(form=form, doc_id=f"{ticker}_{form}_2025")] if form else []
+
+    class Store:
+        def upsert_chunks(self, chunks):
+            return len(chunks)
+
+    saved = (od.list_filings, od.download_filing, od.process_filing, f.process_40f, od.is_text_indexed,
+             od.download_companyfacts, od.GraphStore)
+    od.download_filing = lambda ref: calls.__setitem__("filing", calls["filing"] + 1) or "path"
+    od.process_filing = lambda path: (None, None, ["đoạn 10-K"], None)
+    od.is_text_indexed = lambda t, s=None: 0
+    od.download_companyfacts = lambda t: None
+    od.GraphStore = lambda: SimpleNamespace(set_tier=lambda *a: None, close=lambda: None)
+    od.list_filings = fake_list
+
+    def fake_40f(ref):
+        calls["f40"] += 1
+        if fake_40f.broken:
+            raise RuntimeError("hỏng giả")
+        return ["đoạn 40-F", "đoạn 2"]
+
+    f.process_40f, fake_40f.broken = fake_40f, False
+
+    def run(available, **kw):
+        fake_list.available = available
+        for k in calls:
+            calls[k] = [] if isinstance(calls[k], list) else 0
+        return od.ingest_company_text("TST", vector_store=Store(), on_start=calls["start"].append, **kw)
+
+    try:
+        every = ("10-K", "20-F", "40-F")
+        out = run({every: "10-K"})
+        check("bản mới nhất là 10-K: đúng đường cũ, MỘT lượt gọi SEC, không gọi bộ đọc 40-F",
+              out["status"] == "indexed" and calls["list"] == [list(every)] and calls["filing"] == 1
+              and calls["f40"] == 0, str(calls))
+        check("có 10-K: báo mẫu hồ sơ trước khi tải", calls["start"] == ["10-K"])
+        out = run({every: "40-F"})
+        check("bản mới nhất là 40-F: đi đường 40-F", out["status"] == "indexed" and out["chunks"] == 2
+              and calls["f40"] == 1 and calls["filing"] == 0, str(out))
+        check("đường 40-F báo đúng mẫu để nêu thời gian chờ", calls["start"] == ["40-F"])
+        out = run({})
+        check("không có hồ sơ nào: báo no_filings và KHÔNG hiện thông báo đang tải",
+              out["status"] == "no_filings" and calls["start"] == [], str(calls["start"]))
+        out = run({every: "40-F"}, forms=["10-K"])
+        check("người gọi nêu rõ mẫu thì không tự sang 40-F",
+              out["status"] == "no_filings" and calls["list"] == [["10-K"]])
+        fake_40f.broken = True
+        out = run({every: "40-F"})
+        check("đọc 40-F hỏng: báo lỗi có kiểm soát, không ném ngoại lệ", out["status"] == "error", str(out))
+        fake_40f.broken = False
+    finally:
+        od.list_filings, od.download_filing, od.process_filing, f.process_40f, od.is_text_indexed, \
+            od.download_companyfacts, od.GraphStore = saved
+
+    # GFL: 20-F năm 2020 còn trong danh sách, nhưng đã chuyển sang 40-F — phải lấy bản mới nhất.
+    from src.ingest import edgar
+    recent = {"form": ["6-K", "40-F/A", "40-F", "20-F"], "accessionNumber": ["a", "b", "c", "d"],
+              "filingDate": ["2026-05-01", "2026-04-01", "2026-02-18", "2021-03-01"],
+              "reportDate": ["", "2025-12-31", "2025-12-31", "2020-12-31"],
+              "primaryDocument": ["a.htm", "b.htm", "c.htm", "d.htm"]}
+    real_get, real_map = edgar._get, edgar.load_ticker_map
+    edgar._get = lambda url: SimpleNamespace(json=lambda: {"name": "GFL", "filings": {"recent": recent}})
+    edgar.load_ticker_map = lambda: {"GFL": {"cik": "0001", "name": "GFL"}}
+    try:
+        newest = edgar.list_filings("GFL", ["10-K", "20-F", "40-F"], 1)
+    finally:
+        edgar._get, edgar.load_ticker_map = real_get, real_map
+    check("doanh nghiệp đã chuyển mẫu: lấy 40-F gốc mới nhất, không lấy 20-F cũ hay bản sửa đổi",
+          [r.accession for r in newest] == ["c"], str([r.accession for r in newest]))
+
+    # Công cụ tìm kiếm: chưa biết có hồ sơ thì chưa báo.
+    from src.agent import tools
+    events = []
+    real = (tools._resolve, tools.is_text_indexed, tools.ensure_text_available, tools.vectors)
+    tools._resolve = lambda name, **kw: {"status": "ok", "best": {"ticker": "BN", "name": "Brookfield"}}
+    tools.is_text_indexed = lambda t, s=None: 0
+    tools.vectors = lambda: SimpleNamespace(search=lambda *a, **k: [])
+    tools.ensure_text_available = lambda t, on_start=None: {"status": "no_filings"}
+    token = tools.PROGRESS.set(events.append)
+    try:
+        tools.search_filings("rủi ro", companies=["BN"])
+        check("công cụ: không có hồ sơ → không hiện 'đang tải'", events == [], str(events))
+
+        def starts(t, on_start=None):
+            on_start("40-F")
+            return {"status": "indexed", "chunks": 5, "seconds": 1.0}
+
+        tools.ensure_text_available = starts
+        tools.search_filings("rủi ro", companies=["BN"])
+        check("công cụ: 40-F nêu thời gian chờ dài hơn 10-K",
+              len(events) == 1 and events[0]["expected_seconds"] > tools.INGEST_DEFAULT_SECONDS, str(events))
+    finally:
+        tools.PROGRESS.reset(token)
+        tools._resolve, tools.is_text_indexed, tools.ensure_text_available, tools.vectors = real
+
+    from src.agent.verify import _strip_citations
+    check("trích dẫn '(BCE 40-F FY2025)' không bị đọc như năm của con số",
+          "2025" not in _strip_citations("Doanh thu năm 2024 (BCE 40-F FY2025)."))
+
+    # Bản 40-F thật đã nạp trên máy (bước 27): mỗi doanh nghiệp phải có mục rủi ro.
+    raw = ROOT / "data" / "raw"
+    real_docs = [p for p in raw.glob("*/*_40F_*") if p.is_dir()] if raw.exists() else []
+    if not real_docs:
+        print("  BỎ QUA phần bản thật — chưa có bản 40-F nào trên máy")
+        return
+    import json as _json
+    thin = []
+    for folder in real_docs:
+        # Rogers dẫn chiếu MD&A sang một hồ sơ khác, nên bản 40-F chỉ có AIF: giới hạn đã biết.
+        if folder.name.startswith("RCI_"):
+            continue
+        meta = _json.loads((folder.parent / f"{folder.name}.meta.json").read_text(encoding="utf-8"))
+        secs = f.parse_documents([p for p in folder.iterdir()], primary=meta["document"])
+        if len(secs.get("1A").text if secs.get("1A") else "") < 10000:
+            thin.append(folder.name)
+    check(f"bản thật ({len(real_docs)} hồ sơ): mọi doanh nghiệp đều có mục rủi ro đủ dài", not thin, str(thin))
+
 
 def main() -> int:
     group_1()
@@ -541,6 +1175,9 @@ def main() -> int:
     group_5()
     group_6()
     group_7()
+    group_8()
+    group_9()
+    group_10()
 
     print("\n" + "=" * 78)
     if failures:

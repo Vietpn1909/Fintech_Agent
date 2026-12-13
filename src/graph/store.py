@@ -23,7 +23,7 @@ CẤU TRÚC ĐỒ THỊ
 
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from neo4j import GraphDatabase
 
@@ -31,6 +31,24 @@ from config.settings import settings
 from src.graph.schema import (
     INFRA_RELATIONS, QUERYABLE_RELATIONS, RELATION_NAMES, STRUCTURED_RELATIONS,
 )
+
+
+def _chain_text(nodes: List[str], edges: List[Dict[str, Any]]) -> str:
+    """Viết một đường đi thành chữ, mũi tên chỉ CHIỀU THẬT của từng cạnh.
+
+        TSMC ←[SUPPLIED_BY]— NVIDIA —[COMPETES_WITH]→ Microsoft
+
+    đọc là: NVIDIA được TSMC cung cấp; NVIDIA cạnh tranh với Microsoft. Đi dọc đường từ
+    trái sang phải, cạnh nào ngược chiều đi thì mũi tên quay ngược lại.
+    """
+    parts = [nodes[0]] if nodes else []
+    for i, edge in enumerate(edges):
+        nxt = nodes[i + 1] if i + 1 < len(nodes) else edge.get("target")
+        if edge.get("source") == nodes[i]:
+            parts.append(f"—[{edge.get('relation')}]→ {nxt}")
+        else:
+            parts.append(f"←[{edge.get('relation')}]— {nxt}")
+    return " ".join(parts)
 
 
 class GraphStore:
@@ -545,25 +563,77 @@ class GraphStore:
             name=name, limit=limit, infra=INFRA_RELATIONS,
         )
 
-    def path_between(self, source: str, target: str, max_hops: int = 3) -> List[Dict]:
+    def path_between(self, source: str, target: str,
+                     max_hops: int = 3) -> Dict[str, List[Dict]]:
         """Đường đi ngắn nhất giữa hai thực thể — đây là thứ RAG thuần không làm được.
 
         Ví dụ: "NVIDIA liên quan gì tới Long Châu / tới Azure?" Vector search không trả
         lời nổi vì không có đoạn văn nào nhắc cả hai cùng lúc. Đồ thị thì đi qua các mắt
         xích trung gian để dựng lại chuỗi liên kết.
         """
-        return self.run(
+        # ⚠️ BA LỖI CỦA BẢN TRƯỚC, CẢ BA ĐỀU IM LẶNG.
+        #
+        # 1. MẤT CHIỀU CẠNH. Mẫu `-[*]-` là vô hướng, và bản trước chỉ trả `type(r)`. Đo
+        #    thật với TSMC -> Microsoft, kết quả đọc thành
+        #        TSMC -[SUPPLIED_BY]- NVIDIA -[COMPETES_WITH]- Microsoft
+        #    trong khi cạnh thật trong đồ thị là NVIDIA -[SUPPLIED_BY]-> TSMC. Đọc theo thứ
+        #    tự node thì thành "TSMC được NVIDIA cung cấp" — ngược hẳn, và đúng ở câu hỏi
+        #    bắc cầu chủ lực của dự án. `neighbors()` đã sửa đúng lỗi này bằng
+        #    startNode/endNode; hàm này thì chưa.
+        #
+        # 2. TRỘN SỞ HỮU VỚI KINH DOANH. Một đường ngắn nhất duy nhất trên MỌI loại cạnh thì
+        #    với doanh nghiệp Việt Nam gần như luôn là đường qua một quỹ ETF nắm cả hai
+        #    (đo thật: FPT -> Norges Bank -> Vinamilk), che mất mọi đường kinh doanh dài
+        #    hơn một bước. Nay tìm RIÊNG hai loại và trả về hai danh sách có tên khác nhau.
+        #
+        # 3. KHÔNG LOẠI CẠNH HẠ TẦNG — HAS_FINANCIALS/FILED không phải tri thức.
+        hops = max(1, min(int(max_hops), 4))
+        return {
+            "business": self._shortest_paths(source, target, RELATION_NAMES, hops),
+            "ownership": self._shortest_paths(source, target, STRUCTURED_RELATIONS, hops),
+        }
+
+    def _shortest_paths(self, source: str, target: str, types: Sequence[str],
+                        hops: int, limit: int = 5) -> List[Dict]:
+        """Các đường ngắn nhất chỉ đi qua những loại cạnh trong `types`, GIỮ chiều cạnh.
+
+        ⚠️ GIỚI HẠN THEO TUYẾN, KHÔNG THEO ĐƯỜNG. Giữa hai node thường có nhiều cạnh khác
+        loại (NVIDIA vừa COMPETES_WITH vừa PARTNERS_WITH Intel), nên `allShortestPaths` trả
+        nhiều đường chỉ khác nhau ở loại cạnh. Bản đầu lấy 3 đường đầu tiên: đo trên bộ đánh
+        giá, ASML -> NVIDIA có 5 đường nhưng chỉ 2 TUYẾN (qua Intel, qua TSMC), và 3 biến
+        thể của tuyến Intel chiếm hết chỗ — tuyến qua TSMC, đúng mắt xích của chuỗi cung ứng
+        chip AI, biến mất. Nay lấy rộng rồi gộp theo chuỗi node: mỗi tuyến một đường đại
+        diện, các quan hệ khác của cùng tuyến ghi ở `other_relations`.
+        """
+        if not types or (source or "").strip().lower() == (target or "").strip().lower():
+            return []
+        rel = "|".join(t for t in types if t.replace("_", "").isalnum())
+        rows = self.run(
             f"""
-            MATCH (a), (b)
-            WHERE toLower(a.name) = toLower($source) AND toLower(b.name) = toLower($target)
-            MATCH p = shortestPath((a)-[*1..{int(max_hops)}]-(b))
+            MATCH (a) WHERE toLower(a.name) = toLower($source)
+            MATCH (b) WHERE toLower(b.name) = toLower($target) AND b <> a
+            MATCH p = allShortestPaths((a)-[:{rel}*1..{hops}]-(b))
+            WITH p LIMIT $limit
             RETURN [n IN nodes(p) | n.name] AS nodes,
-                   [r IN relationships(p) | type(r)] AS relations,
-                   [r IN relationships(p) | r.evidence] AS evidence
-            LIMIT 5
+                   [r IN relationships(p) | {{
+                       source: startNode(r).name, relation: type(r),
+                       target: endNode(r).name, evidence: r.evidence,
+                       percent: r.percent, as_of: r.as_of
+                   }}] AS edges
             """,
-            source=source, target=target,
+            source=source, target=target, limit=60,
         )
+        routes: Dict[tuple, Dict] = {}
+        for row in rows:
+            key = tuple(row["nodes"])
+            chain = _chain_text(row["nodes"], row["edges"])
+            if key not in routes:
+                if len(routes) >= limit:
+                    continue
+                routes[key] = {**row, "chain": chain, "other_relations": []}
+            elif len(routes[key]["other_relations"]) < 3:
+                routes[key]["other_relations"].append(chain)
+        return list(routes.values())
 
     def find_entity(
         self, fragment: str, limit: int = 10, prefer_type: Optional[str] = "Company"

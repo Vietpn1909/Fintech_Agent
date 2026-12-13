@@ -1,0 +1,896 @@
+[
+  {
+    "qid": "num_NVDA_net_income_2024",
+    "category": "numeric",
+    "question": "NVIDIA Corporation ghi nhận lợi nhuận sau thuế bao nhiêu trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, NVIDIA Corporation (NVDA) đã ghi nhận lợi nhuận sau thuế trong năm tài chính 2024 như sau:\n\n*   **Lợi nhuận sau thuế (Net Income) FY2024:** 29,76 tỷ USD (29.760.000.000 USD).\n\n*Nguồn: Dữ liệu XBRL do doanh nghiệp khai báo với SEC cho năm tài chính kết thúc vào ngày 28/01/2024.*",
+    "ground_truth": "Lợi nhuận sau thuế của NVIDIA Corporation năm tài chính 2024 là 29,760,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-01-28\", \"accession\": \"0001045810-26-000021\", \"currency\": \"USD\", \"derived\": [], \"net_income\": 29760000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 18.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 29760000000.0,
+    "matched_value": 29760000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_NVDA_revenue_2024",
+    "category": "numeric",
+    "question": "doanh thu thuần của NVIDIA Corporation trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, doanh thu thuần của NVIDIA Corporation trong năm tài chính 2024 (kết thúc vào ngày 28/01/2024) là 60,92 tỷ USD (60.922.000.000 USD).",
+    "ground_truth": "Doanh thu thuần của NVIDIA Corporation năm tài chính 2024 là 60,922,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-01-28\", \"accession\": \"0001045810-26-000021\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 60922000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 6.5,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 60922000000.0,
+    "matched_value": 60922000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_NVDA_operating_income_2026",
+    "category": "numeric",
+    "question": "NVIDIA Corporation ghi nhận lợi nhuận từ hoạt động kinh doanh bao nhiêu trong năm tài chính 2026?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, NVIDIA Corporation (NVDA) ghi nhận lợi nhuận từ hoạt động kinh doanh trong năm tài chính 2026 như sau:\n\n*   **Lợi nhuận từ hoạt động kinh doanh (NVDA FY2026):** 130,39 tỷ USD (130.387.000.000 USD).",
+    "ground_truth": "Lợi nhuận từ hoạt động kinh doanh của NVIDIA Corporation năm tài chính 2026 là 130,387,000,000 USD (nguồn: XBRL, bản khai 0001045810-26-000021).",
+    "contexts": [
+      "{\"fiscal_year\": 2026, \"period_end\": \"2026-01-25\", \"accession\": \"0001045810-26-000021\", \"currency\": \"USD\", \"derived\": [], \"operating_income\": 130387000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 6.6,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 130387000000.0,
+    "matched_value": 130387000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_MSFT_gross_profit_2024",
+    "category": "numeric",
+    "question": "lợi nhuận gộp của Microsoft Corporation trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận gộp của Microsoft Corporation (MSFT) trong năm tài chính 2024 (kết thúc vào ngày 30/06/2024) là 171,01 tỷ USD (171.008.000.000 USD).",
+    "ground_truth": "Lợi nhuận gộp của Microsoft Corporation năm tài chính 2024 là 171,008,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-06-30\", \"accession\": \"0001193125-26-323660\", \"currency\": \"USD\", \"derived\": [], \"gross_profit\": 171008000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 6.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 171008000000.0,
+    "matched_value": 171008000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_MSFT_gross_profit_2025",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận gộp năm 2025 của Microsoft Corporation.",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận gộp của Microsoft Corporation (MSFT) trong năm tài chính 2025 (kết thúc ngày 30/06/2025) là 193,89 tỷ USD (193.893.000.000 USD).",
+    "ground_truth": "Lợi nhuận gộp của Microsoft Corporation năm tài chính 2025 là 193,893,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-06-30\", \"accession\": \"0001193125-26-323660\", \"currency\": \"USD\", \"derived\": [], \"gross_profit\": 193893000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 6.7,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 193893000000.0,
+    "matched_value": 193893000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_MSFT_rnd_expense_2026",
+    "category": "numeric",
+    "question": "Cho biết chi phí r&d năm 2026 của Microsoft Corporation.",
+    "answer": "Dựa trên dữ liệu từ XBRL do doanh nghiệp khai báo với SEC, chi phí nghiên cứu và phát triển (R&D) của Microsoft Corporation như sau:\n\n*   **Năm tài chính 2026 (kết thúc ngày 30/06/2026):** 35,56 tỷ USD (35.562.000.000 USD).",
+    "ground_truth": "Chi phí R&D của Microsoft Corporation năm tài chính 2026 là 35,562,000,000 USD (nguồn: XBRL, bản khai 0001193125-26-323660).",
+    "contexts": [
+      "{\"fiscal_year\": 2026, \"period_end\": \"2026-06-30\", \"accession\": \"0001193125-26-323660\", \"currency\": \"USD\", \"derived\": [], \"rnd_expense\": 35562000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 7.6,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 35562000000.0,
+    "matched_value": 35562000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_AAPL_total_assets_2025",
+    "category": "numeric",
+    "question": "Apple Inc. ghi nhận tổng tài sản bao nhiêu trong năm tài chính 2025?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, Apple Inc. (AAPL) ghi nhận tổng tài sản trong năm tài chính 2025 như sau:\n\n*   **Tổng tài sản (FY2025):** 359,24 tỷ USD (359.241.000.000 USD)\n\nDữ liệu này được tính đến ngày kết thúc kỳ kế toán là 27/09/2025.",
+    "ground_truth": "Tổng tài sản của Apple Inc. năm tài chính 2025 là 359,241,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-09-27\", \"accession\": \"0000320193-25-000079\", \"currency\": \"USD\", \"derived\": [], \"total_assets\": 359241000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 7.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 359241000000.0,
+    "matched_value": 359241000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AAPL_gross_profit_2024",
+    "category": "numeric",
+    "question": "lợi nhuận gộp của Apple Inc. trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận gộp của Apple Inc. (mã: AAPL) trong năm tài chính 2024 (kết thúc vào ngày 28/09/2024) là 180,68 tỷ USD (180.683.000.000 USD).",
+    "ground_truth": "Lợi nhuận gộp của Apple Inc. năm tài chính 2024 là 180,683,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-09-28\", \"accession\": \"0000320193-25-000079\", \"currency\": \"USD\", \"derived\": [], \"gross_profit\": 180683000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 7.5,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 180683000000.0,
+    "matched_value": 180683000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AAPL_revenue_2024",
+    "category": "numeric",
+    "question": "Apple Inc. ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, Apple Inc. (mã: AAPL) đã ghi nhận doanh thu thuần trong năm tài chính 2024 (kết thúc vào ngày 28/09/2024) là 391,04 tỷ USD (391.035.000.000 USD).",
+    "ground_truth": "Doanh thu thuần của Apple Inc. năm tài chính 2024 là 391,035,000,000 USD (nguồn: XBRL, bản khai 0000320193-25-000079).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-09-28\", \"accession\": \"0000320193-25-000079\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 391035000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 7.0,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 391035000000.0,
+    "matched_value": 391035000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_GOOGL_gross_profit_2024",
+    "category": "numeric",
+    "question": "Alphabet Inc. ghi nhận lợi nhuận gộp bao nhiêu trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, Alphabet Inc. ghi nhận lợi nhuận gộp trong năm tài chính 2024 như sau:\n\n*   **Lợi nhuận gộp (FY2024):** 203,71 tỷ USD (203.712.000.000 USD)\n\n**Nguồn dữ liệu:** XBRL do doanh nghiệp khai báo với SEC (mã số truy cập: 0001652044-25-000014).",
+    "ground_truth": "Lợi nhuận gộp của Alphabet Inc. năm tài chính 2024 là 203,712,000,000 USD (nguồn: XBRL, bản khai 0001652044-25-000014).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"0001652044-25-000014\", \"currency\": \"USD\", \"derived\": [\"gross_profit\"], \"gross_profit\": 203712000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 7.3,
+    "error": null,
+    "numbers_checked": 3,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 203712000000.0,
+    "matched_value": 203712000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_GOOGL_gross_profit_2025",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận gộp năm 2025 của Alphabet Inc..",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận gộp của Alphabet Inc. (mã: GOOGL) trong năm tài chính 2025 như sau:\n\n*   **Lợi nhuận gộp FY2025:** 240,30 tỷ USD (240.301.000.000 USD)\n\n*Nguồn: Dữ liệu XBRL do doanh nghiệp khai báo với SEC (Accession: 0001652044-26-000018).*",
+    "ground_truth": "Lợi nhuận gộp của Alphabet Inc. năm tài chính 2025 là 240,301,000,000 USD (nguồn: XBRL, bản khai 0001652044-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"0001652044-26-000018\", \"currency\": \"USD\", \"derived\": [\"gross_profit\"], \"gross_profit\": 240301000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 7.3,
+    "error": null,
+    "numbers_checked": 3,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 240301000000.0,
+    "matched_value": 240301000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_GOOGL_total_assets_2025",
+    "category": "numeric",
+    "question": "tổng tài sản của Alphabet Inc. trong năm tài chính 2025 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, tổng tài sản của Alphabet Inc. trong năm tài chính 2025 là 595,28 tỷ USD (595.281.000.000 USD).",
+    "ground_truth": "Tổng tài sản của Alphabet Inc. năm tài chính 2025 là 595,281,000,000 USD (nguồn: XBRL, bản khai 0001652044-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-31\", \"accession\": \"0001652044-26-000018\", \"currency\": \"USD\", \"derived\": [\"gross_profit\"], \"total_assets\": 595281000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 6.3,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 595281000000.0,
+    "matched_value": 595281000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 0.0
+  },
+  {
+    "qid": "num_AMD_gross_profit_2025",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận gộp năm 2025 của Advanced Micro Devices.",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận gộp của Advanced Micro Devices (AMD) trong năm tài chính 2025 như sau:\n\n*   **Lợi nhuận gộp (Gross Profit) FY2025:** 17,15 tỷ USD (17.152.000.000 USD).",
+    "ground_truth": "Lợi nhuận gộp của Advanced Micro Devices năm tài chính 2025 là 17,152,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-27\", \"accession\": \"0000002488-26-000018\", \"currency\": \"USD\", \"derived\": [], \"gross_profit\": 17152000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 6.7,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 17152000000.0,
+    "matched_value": 17152000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AMD_rnd_expense_2024",
+    "category": "numeric",
+    "question": "Cho biết chi phí r&d năm 2024 của Advanced Micro Devices.",
+    "answer": "Dựa trên dữ liệu từ XBRL do doanh nghiệp khai báo với SEC, chi phí nghiên cứu và phát triển (R&D) của Advanced Micro Devices (AMD) trong năm tài chính 2024 như sau:\n\n*   **Chi phí R&D (AMD FY2024):** 6,46 tỷ USD (6.456.000.000 USD).",
+    "ground_truth": "Chi phí R&D của Advanced Micro Devices năm tài chính 2024 là 6,456,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-28\", \"accession\": \"0000002488-26-000018\", \"currency\": \"USD\", \"derived\": [], \"rnd_expense\": 6456000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 6.2,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 6456000000.0,
+    "matched_value": 6456000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AMD_revenue_2025",
+    "category": "numeric",
+    "question": "Advanced Micro Devices ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2025?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, Advanced Micro Devices (AMD) ghi nhận doanh thu thuần trong năm tài chính 2025 như sau:\n\n*   **Doanh thu thuần (FY2025):** 34,64 tỷ USD (34.639.000.000 USD)\n\n*Lưu ý: Dữ liệu này được trích xuất từ báo cáo XBRL với kỳ kết thúc năm tài chính là ngày 27/12/2025.*",
+    "ground_truth": "Doanh thu thuần của Advanced Micro Devices năm tài chính 2025 là 34,639,000,000 USD (nguồn: XBRL, bản khai 0000002488-26-000018).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-27\", \"accession\": \"0000002488-26-000018\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 34639000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 5.2,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 34639000000.0,
+    "matched_value": 34639000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_TSM_revenue_2024",
+    "category": "numeric",
+    "question": "doanh thu thuần của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, doanh thu thuần của Taiwan Semiconductor Manufacturing Company (TSM) trong năm tài chính 2024 là:\n\n* **Doanh thu thuần (FY2024):** 2.894.307.700.000 TWD",
+    "ground_truth": "Doanh thu thuần của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 2,894,307,700,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"0001193125-25-083423\", \"currency\": \"TWD\", \"derived\": [], \"revenue\": 2894307700000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 8.3,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 1,
+    "numbers_bad_final": 0,
+    "answer_retried": true,
+    "correct": true,
+    "expected_value": 2894307700000.0,
+    "matched_value": 2894307700000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_TSM_rnd_expense_2024",
+    "category": "numeric",
+    "question": "chi phí r&d của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, chi phí nghiên cứu và phát triển (R&D) của Taiwan Semiconductor Manufacturing Company (TSM) trong năm tài chính 2024 là:\n\n* **Chi phí R&D (TSM FY2024):** 204181800000.0 TWD",
+    "ground_truth": "Chi phí R&D của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 204,181,800,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"0001193125-25-083423\", \"currency\": \"TWD\", \"derived\": [], \"rnd_expense\": 204181800000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 9.3,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 1,
+    "numbers_bad_final": 0,
+    "answer_retried": true,
+    "correct": true,
+    "expected_value": 204181800000.0,
+    "matched_value": 204181800000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_TSM_gross_profit_2024",
+    "category": "numeric",
+    "question": "lợi nhuận gộp của Taiwan Semiconductor Manufacturing Company trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, lợi nhuận gộp của Taiwan Semiconductor Manufacturing Company (TSM) trong năm tài chính 2024 là:\n\n* **Lợi nhuận gộp (FY2024):** 1.624.353.600.000 TWD.",
+    "ground_truth": "Lợi nhuận gộp của Taiwan Semiconductor Manufacturing Company năm tài chính 2024 là 1,624,353,600,000 TWD (nguồn: XBRL, bản khai 0001193125-25-083423).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-31\", \"accession\": \"0001193125-25-083423\", \"currency\": \"TWD\", \"derived\": [], \"gross_profit\": 1624353600000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 10.4,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 1,
+    "numbers_bad_final": 0,
+    "answer_retried": true,
+    "correct": true,
+    "expected_value": 1624353600000.0,
+    "matched_value": 1624353600000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_INTC_revenue_2025",
+    "category": "numeric",
+    "question": "Cho biết doanh thu thuần năm 2025 của Intel Corporation.",
+    "answer": "Dựa trên dữ liệu từ XBRL do doanh nghiệp khai báo với SEC, doanh thu thuần của Intel Corporation (mã: INTC) trong năm tài chính 2025 như sau:\n\n*   **Doanh thu thuần (FY2025):** 52,85 tỷ USD (52.853.000.000 USD)\n\n*Lưu ý: Số liệu này được trích xuất từ báo cáo tài chính cho kỳ kết thúc vào ngày 27/12/2025.*",
+    "ground_truth": "Doanh thu thuần của Intel Corporation năm tài chính 2025 là 52,853,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-12-27\", \"accession\": \"0000050863-26-000011\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 52853000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 4.8,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 52853000000.0,
+    "matched_value": 52853000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_INTC_net_income_2024",
+    "category": "numeric",
+    "question": "Intel Corporation ghi nhận lợi nhuận sau thuế bao nhiêu trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu từ XBRL do doanh nghiệp khai báo với SEC, Intel Corporation (mã: INTC) ghi nhận kết quả lợi nhuận sau thuế trong năm tài chính 2024 như sau:\n\n*   **Lợi nhuận sau thuế (Net Income) FY2024:** -18,76 tỷ USD (-18.756.000.000 USD).\n\n*Lưu ý: Con số này thể hiện mức lỗ ròng trong năm tài chính kết thúc vào ngày 28/12/2024.*",
+    "ground_truth": "Lợi nhuận sau thuế của Intel Corporation năm tài chính 2024 là -18,756,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-28\", \"accession\": \"0000050863-26-000011\", \"currency\": \"USD\", \"derived\": [], \"net_income\": -18756000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 5.1,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": -18756000000.0,
+    "matched_value": -18756000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_INTC_operating_income_2024",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận từ hoạt động kinh doanh năm 2024 của Intel Corporation.",
+    "answer": "Dựa trên dữ liệu từ XBRL do doanh nghiệp khai báo với SEC, lợi nhuận từ hoạt động kinh doanh của Intel Corporation trong năm tài chính 2024 như sau:\n\n*   **Lợi nhuận từ hoạt động kinh doanh (Operating Income) năm 2024:** -11,68 tỷ USD (-11.678.000.000 USD)\n\n**Thông tin chi tiết:**\n*   **Mã công ty:** INTC\n*   **Năm tài chính:** 2024 (kết thúc vào ngày 28/12/2024)\n*   **Đồng tiền:** USD\n*   **Nguồn:** XBRL do doanh nghiệp khai báo với SEC (Số liệu theo báo cáo định kỳ có mã số truy cập 0000050863-26-000011).",
+    "ground_truth": "Lợi nhuận từ hoạt động kinh doanh của Intel Corporation năm tài chính 2024 là -11,678,000,000 USD (nguồn: XBRL, bản khai 0000050863-26-000011).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-12-28\", \"accession\": \"0000050863-26-000011\", \"currency\": \"USD\", \"derived\": [], \"operating_income\": -11678000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 5.6,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": -11678000000.0,
+    "matched_value": -11678000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AVGO_rnd_expense_2024",
+    "category": "numeric",
+    "question": "chi phí r&d của Broadcom Inc. trong năm tài chính 2024 là bao nhiêu?",
+    "answer": "Dựa trên dữ liệu từ XBRL do doanh nghiệp khai báo với SEC, chi phí nghiên cứu và phát triển (R&D) của Broadcom Inc. trong năm tài chính 2024 như sau:\n\n*   **Chi phí R&D (AVGO FY2024):** 9,31 tỷ USD (9.310.000.000 USD)\n\nDữ liệu này được trích xuất từ báo cáo cho kỳ kết thúc ngày 03/11/2024.",
+    "ground_truth": "Chi phí R&D của Broadcom Inc. năm tài chính 2024 là 9,310,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+    "contexts": [
+      "{\"fiscal_year\": 2024, \"period_end\": \"2024-11-03\", \"accession\": \"0001730168-25-000121\", \"currency\": \"USD\", \"derived\": [], \"rnd_expense\": 9310000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 5.2,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 9310000000.0,
+    "matched_value": 9310000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AVGO_revenue_2025",
+    "category": "numeric",
+    "question": "Broadcom Inc. ghi nhận doanh thu thuần bao nhiêu trong năm tài chính 2025?",
+    "answer": "Dựa trên dữ liệu XBRL do doanh nghiệp khai báo với SEC, Broadcom Inc. (AVGO) ghi nhận doanh thu thuần trong năm tài chính 2025 như sau:\n\n*   **Doanh thu thuần (FY2025):** 63,89 tỷ USD (63.887.000.000 USD)\n\n*Lưu ý: Số liệu này được trích xuất từ báo cáo tài chính cho kỳ kết thúc vào ngày 02/11/2025.*",
+    "ground_truth": "Doanh thu thuần của Broadcom Inc. năm tài chính 2025 là 63,887,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-11-02\", \"accession\": \"0001730168-25-000121\", \"currency\": \"USD\", \"derived\": [], \"revenue\": 63887000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 5.5,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 63887000000.0,
+    "matched_value": 63887000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "num_AVGO_net_income_2025",
+    "category": "numeric",
+    "question": "Cho biết lợi nhuận sau thuế năm 2025 của Broadcom Inc..",
+    "answer": "Dựa trên dữ liệu từ XBRL do doanh nghiệp khai báo với SEC, lợi nhuận sau thuế của Broadcom Inc. (AVGO) trong năm tài chính 2025 như sau:\n\n*   **Lợi nhuận sau thuế (Net Income) năm tài chính 2025:** 23,13 tỷ USD (23.126.000.000 USD).\n\n*Lưu ý: Số liệu này được trích xuất từ báo cáo tài chính cho kỳ kết thúc vào ngày 02/11/2025.*",
+    "ground_truth": "Lợi nhuận sau thuế của Broadcom Inc. năm tài chính 2025 là 23,126,000,000 USD (nguồn: XBRL, bản khai 0001730168-25-000121).",
+    "contexts": [
+      "{\"fiscal_year\": 2025, \"period_end\": \"2025-11-02\", \"accession\": \"0001730168-25-000121\", \"currency\": \"USD\", \"derived\": [], \"net_income\": 23126000000.0}"
+    ],
+    "tools_used": [
+      "lookup_financials"
+    ],
+    "seconds": 5.2,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 23126000000.0,
+    "matched_value": 23126000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "cmp_revenue_2024_0",
+    "category": "comparison",
+    "question": "Trong nhóm NVIDIA Corporation, Intel Corporation, Advanced Micro Devices, doanh nghiệp nào có doanh thu thuần cao nhất năm tài chính 2024, và bao nhiêu?",
+    "answer": "Dựa trên dữ liệu từ công cụ so sánh tài chính, trong nhóm doanh nghiệp được yêu cầu, NVIDIA Corporation có doanh thu thuần cao nhất vào năm tài chính 2024.\n\nChi tiết số liệu theo báo cáo XBRL do doanh nghiệp khai báo với SEC như sau:\n\n*   **NVIDIA Corporation (NVDA) FY2024:** 60,92 tỷ USD (60.922.000.000 USD)\n*   **Intel Corporation (INTC) FY2024:** 53,10 tỷ USD (53.101.000.000 USD)\n*   **Advanced Micro Devices (AMD) FY2024:** 25,79 tỷ USD (25.785.000.000 USD)",
+    "ground_truth": "NVIDIA Corporation (NVDA) cao nhất với 60,922,000,000 USD trong năm tài chính 2024.",
+    "contexts": [
+      "{\"ticker\": \"NVDA\", \"company\": \"NVIDIA Corporation\", \"fiscal_year\": 2024, \"value\": 60922000000.0, \"currency\": \"USD\"}",
+      "{\"ticker\": \"INTC\", \"company\": \"Intel Corporation\", \"fiscal_year\": 2024, \"value\": 53101000000.0, \"currency\": \"USD\"}",
+      "{\"ticker\": \"AMD\", \"company\": \"Advanced Micro Devices\", \"fiscal_year\": 2024, \"value\": 25785000000.0, \"currency\": \"USD\"}"
+    ],
+    "tools_used": [
+      "compare_financials"
+    ],
+    "seconds": 7.8,
+    "error": null,
+    "numbers_checked": 6,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 60922000000.0,
+    "matched_value": 60922000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "cmp_revenue_2024_1",
+    "category": "comparison",
+    "question": "Trong nhóm Apple Inc., Alphabet Inc., Microsoft Corporation, doanh nghiệp nào có doanh thu thuần cao nhất năm tài chính 2024, và bao nhiêu?",
+    "answer": "Dựa trên dữ liệu từ công cụ so sánh tài chính, dưới đây là kết quả về doanh thu thuần của các doanh nghiệp trong nhóm được yêu cầu cho năm tài chính 2024:\n\nTrong nhóm gồm Apple Inc., Alphabet Inc., và Microsoft Corporation, doanh nghiệp có doanh thu thuần cao nhất năm tài chính 2024 là **Apple Inc.** với giá trị là **391,04 tỷ USD** (391.035.000.000 USD).\n\nDưới đây là chi tiết số liệu từ dữ liệu công cụ (đơn vị: USD):\n*   **Apple Inc. (AAPL) FY2024:** 391,04 tỷ USD (391.035.000.000 USD).\n*   **Alphabet Inc. (GOOGL) FY2024:** 350,02 tỷ USD (350.018.000.000 USD).\n*   **Microsoft Corporation (MSFT) FY2024:** 245,12 tỷ USD (245.122.000.000 USD).",
+    "ground_truth": "Apple Inc. (AAPL) cao nhất với 391,035,000,000 USD trong năm tài chính 2024.",
+    "contexts": [
+      "{\"ticker\": \"AAPL\", \"company\": \"Apple Inc.\", \"fiscal_year\": 2024, \"value\": 391035000000.0, \"currency\": \"USD\"}",
+      "{\"ticker\": \"GOOGL\", \"company\": \"Alphabet Inc.\", \"fiscal_year\": 2024, \"value\": 350018000000.0, \"currency\": \"USD\"}",
+      "{\"ticker\": \"MSFT\", \"company\": \"Microsoft Corporation\", \"fiscal_year\": 2024, \"value\": 245122000000.0, \"currency\": \"USD\"}"
+    ],
+    "tools_used": [
+      "compare_financials"
+    ],
+    "seconds": 8.5,
+    "error": null,
+    "numbers_checked": 6,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "correct": true,
+    "expected_value": 391035000000.0,
+    "matched_value": 391035000000.0,
+    "relative_error": 0.0,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "scr_revenue_2024",
+    "category": "screening",
+    "question": "Những doanh nghiệp niêm yết nào có doanh thu trên 200 tỷ USD trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu từ công cụ quét các doanh nghiệp (screen_companies), dưới đây là danh sách các doanh nghiệp niêm yết có doanh thu trên 200 tỷ USD trong năm tài chính 2024 (tất cả số liệu được tính bằng USD):\n\n*   **Walmart Inc. (WMT):** 642,64 tỷ USD (642.637.000.000 USD)\n*   **Amazon.com, Inc. (AMZN):** 637,96 tỷ USD (637.959.000.000 USD)\n*   **UNITEDHEALTH GROUP INC (UNH):** 400,28 tỷ USD (400.278.000.000 USD)\n*   **Apple Inc. (AAPL):** 391,04 tỷ USD (391.035.000.000 USD)\n*   **CVS HEALTH Corp (CVS):** 372,81 tỷ USD (372.809.000.000 USD)\n*   **Alphabet Inc. (GOOGL):** 350,02 tỷ USD (350.018.000.000 USD)\n*   **MCKESSON CORP (MCK):** 308,95 tỷ USD (308.951.000.000 USD)\n*   **Cencora, Inc. (COR):** 293,96 tỷ USD (293.958.599.000 USD)\n*   **Shell plc (SHEL):** 284,31 tỷ USD (284.312.000.000 USD)\n*   **COSTCO WHOLESALE CORP /NEW (COST):** 254,45 tỷ USD (254.453.000.000 USD)\n*   **Bullish (BLSH):** 250,20 tỷ USD (250.201.282.000 USD)\n*   **BERKSHIRE HATHAWAY INC (BRK-B):** 249,71 tỷ USD (249.714.000.000 USD)\n*   **Cigna Group (CI):** 247,12 tỷ USD (247.121.000.000 USD)\n*   **Microsoft Corporation (MSFT):** 245,12 tỷ USD (245.122.000.000 USD)\n*   **CARDINAL HEALTH INC (CAH):** 226,83 tỷ USD (226.827.000.000 USD)\n*   **TotalEnergies SE (TTE):** 214,55 tỷ USD (214.550.000.000 USD)\n\n**Lưu ý:** Kết quả này chỉ bao gồm các doanh nghiệp báo cáo bằng USD. Các doanh nghiệp sử dụng đồng tiền khác không nằm trong danh sách kết quả này.",
+    "ground_truth": "Các doanh nghiệp có doanh thu trên 200 tỷ USD năm 2024 gồm: Walmart Inc. (642.6 tỷ USD), Amazon.com, Inc. (638.0 tỷ USD), UNITEDHEALTH GROUP INC (400.3 tỷ USD), Apple Inc. (391.0 tỷ USD), CVS HEALTH Corp (372.8 tỷ USD), Alphabet Inc. (350.0 tỷ USD), MCKESSON CORP (309.0 tỷ USD), Cencora, Inc. (294.0 tỷ USD).",
+    "contexts": [
+      "{\"ticker\": \"WMT\", \"company\": \"Walmart Inc.\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 642637000000.0, \"net_income\": 15511000000.0, \"order_value\": 642637000000.0}",
+      "{\"ticker\": \"AMZN\", \"company\": \"Amazon.com, Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 637959000000.0, \"net_income\": 59248000000.0, \"order_value\": 637959000000.0}",
+      "{\"ticker\": \"UNH\", \"company\": \"UNITEDHEALTH GROUP INC\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 400278000000.0, \"net_income\": 14405000000.0, \"order_value\": 400278000000.0}",
+      "{\"ticker\": \"AAPL\", \"company\": \"Apple Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 391035000000.0, \"net_income\": 93736000000.0, \"order_value\": 391035000000.0}",
+      "{\"ticker\": \"CVS\", \"company\": \"CVS HEALTH Corp\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 372809000000.0, \"net_income\": 4614000000.0, \"order_value\": 372809000000.0}",
+      "{\"ticker\": \"GOOGL\", \"company\": \"Alphabet Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 350018000000.0, \"net_income\": 100118000000.0, \"order_value\": 350018000000.0}",
+      "{\"ticker\": \"MCK\", \"company\": \"MCKESSON CORP\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 308951000000.0, \"net_income\": 3002000000.0, \"order_value\": 308951000000.0}",
+      "{\"ticker\": \"COR\", \"company\": \"Cencora, Inc.\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 293958599000.0, \"net_income\": 1509120000.0, \"order_value\": 293958599000.0}",
+      "{\"ticker\": \"SHEL\", \"company\": \"Shell plc\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 284312000000.0, \"net_income\": 16521000000.0, \"order_value\": 284312000000.0}",
+      "{\"ticker\": \"COST\", \"company\": \"COSTCO WHOLESALE CORP /NEW\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 254453000000.0, \"net_income\": 7367000000.0, \"order_value\": 254453000000.0}",
+      "{\"ticker\": \"BLSH\", \"company\": \"Bullish\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 250201282000.0, \"net_income\": 79564000.0, \"order_value\": 250201282000.0}",
+      "{\"ticker\": \"BRK-B\", \"company\": \"BERKSHIRE HATHAWAY INC\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 249714000000.0, \"net_income\": 88995000000.0, \"order_value\": 249714000000.0}"
+    ],
+    "tools_used": [
+      "screen_companies"
+    ],
+    "seconds": 23.9,
+    "error": null,
+    "numbers_checked": 33,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "scr_net_income_2024",
+    "category": "screening",
+    "question": "Những doanh nghiệp niêm yết nào có lợi nhuận sau thuế trên 50 tỷ USD trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu từ công cụ `screen_companies`, dưới đây là danh sách các doanh nghiệp niêm yết có lợi nhuận sau thuế trên 50 tỷ USD trong năm tài chính 2024 (tất cả số liệu được tính bằng đồng USD):\n\n*   **Alphabet Inc. (GOOGL):** 100,12 tỷ USD (100.118.000.000 USD)\n*   **Apple Inc. (AAPL):** 93,74 tỷ USD (93.736.000.000 USD)\n*   **BERKSHIRE HATHAWAY INC (BRK-B):** 88,99 tỷ USD (88.995.000.000 USD)\n*   **Microsoft Corporation (MSFT):** 88,14 tỷ USD (88.136.000.000 USD)\n*   **Meta Platforms, Inc. (META):** 62,36 tỷ USD (62.360.000.000 USD)\n*   **Amazon.com, Inc. (AMZN):** 59,25 tỷ USD (59.248.000.000 USD)\n*   **JPMORGAN CHASE & CO (JPM):** 58,47 tỷ USD (58.471.000.000 USD)",
+    "ground_truth": "Các doanh nghiệp có lợi nhuận sau thuế trên 50 tỷ USD năm 2024 gồm: Alphabet Inc. (100.1 tỷ USD), Apple Inc. (93.7 tỷ USD), BERKSHIRE HATHAWAY INC (89.0 tỷ USD), Microsoft Corporation (88.1 tỷ USD), Meta Platforms, Inc. (62.4 tỷ USD), Amazon.com, Inc. (59.2 tỷ USD), JPMORGAN CHASE & CO (58.5 tỷ USD).",
+    "contexts": [
+      "{\"ticker\": \"GOOGL\", \"company\": \"Alphabet Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 350018000000.0, \"net_income\": 100118000000.0, \"order_value\": 100118000000.0}",
+      "{\"ticker\": \"AAPL\", \"company\": \"Apple Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 391035000000.0, \"net_income\": 93736000000.0, \"order_value\": 93736000000.0}",
+      "{\"ticker\": \"BRK-B\", \"company\": \"BERKSHIRE HATHAWAY INC\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 249714000000.0, \"net_income\": 88995000000.0, \"order_value\": 88995000000.0}",
+      "{\"ticker\": \"MSFT\", \"company\": \"Microsoft Corporation\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 245122000000.0, \"net_income\": 88136000000.0, \"order_value\": 88136000000.0}",
+      "{\"ticker\": \"META\", \"company\": \"Meta Platforms, Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 164501000000.0, \"net_income\": 62360000000.0, \"order_value\": 62360000000.0}",
+      "{\"ticker\": \"AMZN\", \"company\": \"Amazon.com, Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 637959000000.0, \"net_income\": 59248000000.0, \"order_value\": 59248000000.0}",
+      "{\"ticker\": \"JPM\", \"company\": \"JPMORGAN CHASE & CO\", \"tier\": \"metrics\", \"currency\": \"USD\", \"revenue\": 177556000000.0, \"net_income\": 58471000000.0, \"order_value\": 58471000000.0}"
+    ],
+    "tools_used": [
+      "screen_companies"
+    ],
+    "seconds": 12.5,
+    "error": null,
+    "numbers_checked": 15,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "scr_rnd_expense_2024",
+    "category": "screening",
+    "question": "Những doanh nghiệp niêm yết nào có chi phí R&D trên 20 tỷ USD trong năm tài chính 2024?",
+    "answer": "Dựa trên dữ liệu từ công cụ `screen_companies`, dưới đây là các doanh nghiệp niêm yết có chi phí nghiên cứu và phát triển (R&D) trên 20 tỷ USD trong năm tài chính 2024 (tất cả số liệu được tính bằng USD):\n\n*   **Alphabet Inc. (GOOGL):** Chi phí R&D là 49,33 tỷ USD (49.326.000.000 USD).\n*   **Meta Platforms, Inc. (META):** Chi phí R&D là 43,87 tỷ USD (43.873.000.000 USD).\n*   **Apple Inc. (AAPL):** Chi phí R&D là 31,37 tỷ USD (31.370.000.000 USD).\n*   **Microsoft Corporation (MSFT):** Chi phí R&D là 29,51 tỷ USD (29.510.000.000 USD).",
+    "ground_truth": "Các doanh nghiệp có chi phí R&D trên 20 tỷ USD năm 2024 gồm: Alphabet Inc. (49.3 tỷ USD), Meta Platforms, Inc. (43.9 tỷ USD), Apple Inc. (31.4 tỷ USD), Microsoft Corporation (29.5 tỷ USD).",
+    "contexts": [
+      "{\"ticker\": \"GOOGL\", \"company\": \"Alphabet Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 350018000000.0, \"net_income\": 100118000000.0, \"order_value\": 49326000000.0}",
+      "{\"ticker\": \"META\", \"company\": \"Meta Platforms, Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 164501000000.0, \"net_income\": 62360000000.0, \"order_value\": 43873000000.0}",
+      "{\"ticker\": \"AAPL\", \"company\": \"Apple Inc.\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 391035000000.0, \"net_income\": 93736000000.0, \"order_value\": 31370000000.0}",
+      "{\"ticker\": \"MSFT\", \"company\": \"Microsoft Corporation\", \"tier\": \"graph\", \"currency\": \"USD\", \"revenue\": 245122000000.0, \"net_income\": 88136000000.0, \"order_value\": 29510000000.0}"
+    ],
+    "tools_used": [
+      "screen_companies"
+    ],
+    "seconds": 9.1,
+    "error": null,
+    "numbers_checked": 9,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_nvda_export",
+    "category": "qualitative",
+    "question": "NVIDIA nêu những rủi ro nào liên quan tới quy định kiểm soát xuất khẩu sang Trung Quốc?",
+    "answer": "Dựa trên các báo cáo tài chính (Item 1A - Risk Factors) của NVIDIA CORP, các rủi ro liên quan đến quy định kiểm soát xuất khẩu sang Trung Quốc được nêu ra như sau:\n\n**1. Rủi ro về phản ứng từ chính phủ và pháp lý tại Trung Quốc:**\n*   **Vi phạm các cam kết và phân biệt đối xử:** Theo NVDA FY2026 (Item 1A), các cơ quan quản lý tại Trung Quốc đã điều tra về việc tuân thủ các quy định kiểm soát xuất khẩu của Hoa Kỳ (vốn yêu cầu NVIDIA cung cấp các sản phẩm bị hạ cấp hiệu năng cho thị trường Trung Quốc). Vào ngày 15/09/2025, các cơ quan quản lý chống độc quyền của Trung Quốc đã công bố kết luận sơ bộ rằng việc tuân thủ các quy định này có thể bị coi là phân biệt đối xử không công bằng đối với khách hàng tại thị trường Trung Quốc, từ đó vi phạm các điều khoản trong thỏa thuận phê duyệt thương vụ mua lại Mellanox.\n*   **Hình phạt và hạn chế hoạt động:** Nếu các cơ quan quản lý kết luận NVIDIA vi phạm luật pháp Trung Quốc hoặc không thực hiện đúng các cam kết, công ty có thể phải đối mặt với các hình phạt tài chính, các hạn chế về khả năng thực hiện hoạt động kinh doanh, hoặc các hạn chế liên quan đến sản phẩm và dịch vụ mạng (networking) tại Trung Quốc (NVDA FY2025, Item 1A).\n\n**2. Rủi ro về thị trường và doanh thu:**\n*   **Giảm nhu cầu và doanh thu:** Các hạn chế xuất khẩu có thể làm giảm khả năng phục vụ thị trường nước ngoài và kích thích các phản ứng từ chính phủ nước ngoài (bao gồm Trung Quốc), gây ảnh hưởng tiêu cực đến chuỗi cung ứng hoặc khả năng cung cấp sản phẩm/dịch vụ trên toàn cầu, từ đó có thể làm giảm đáng kể doanh thu (NVDA FY2026, Item 1A; NVDA FY2025, Item 1A).\n*   **Lợi thế cho đối thủ cạnh tranh:** Các quy định kiểm soát xuất khẩu quá mức hoặc thay đổi liên tục có thể làm tăng đầu tư vào các đối thủ cạnh tranh nước ngoài, những đơn vị ít có khả năng bị hạn chế bởi các quy định kiểm soát của Hoa Kỳ (NVDA FY2025, Item 1A).\n\n**3. Rủi ro về sản phẩm và chi phí vận hành:**\n*   **Thay đổi đặc tính sản phẩm:** Các quy định kiểm soát xuất khẩu áp dụng cho Trung Quốc rất phức tạp, dựa trên nhiều thông số như tổng hiệu suất xử lý, mật độ hiệu suất (performance density), băng thông kết nối (interconnect bandwidth) và băng thông bộ nhớ của chip (NVDA FY2026, Item 1A).\n*   **Rủi ro về thuế quan và chi phí:** Đối với các sản phẩm được cấp phép xuất khẩu sang Trung Quốc (ví dụ: dòng H200 theo giấy phép được cấp vào tháng 02/2026), bất kỳ lô hàng nào được vận chuyển theo chương trình cấp phép này đều phải chịu mức thuế 25% khi nhập khẩu vào Hoa Kỳ. NVIDIA có thể không thể chuyển toàn bộ chi phí thuế này cho khách hàng, dẫn đến rủi ro về kiện tụng, tăng chi phí và làm suy yếu vị thế cạnh tranh (NVDA FY2026, Item 1A).\n*   **Hàng tồn kho:** Việc các sản phẩm phải tuân thủ các yêu cầu cấp phép toàn cầu có thể khiến công ty phải chịu các khoản dự phòng hàng tồn kho lớn và các chi phí nghĩa vụ mua hàng dư thừa (NVDA FY2025, Item 1A).",
+    "ground_truth": "NVIDIA cho biết các quy định kiểm soát xuất khẩu của chính phủ Mỹ hạn chế việc bán sản phẩm trung tâm dữ liệu tiên tiến sang Trung Quốc, buộc họ phải xin giấy phép, làm giảm doanh thu tại thị trường này, và có thể khiến khách hàng chuyển sang đối thủ không chịu ràng buộc tương tự.",
+    "contexts": [
+      " related supply charges. Additional unilateral or multilateral controls are also likely to include deemed export control limitations that negatively impact the ability of our research and development teams to execute our roadmap or other objectives in a timely manner. Additional export restrictions may not only impact our ability to serve overseas markets, but also provoke responses from foreign governments, including China, that negatively impact our supply chain or our ability to provide our products and services to customers in all markets worldwide, which could also substantially reduce our revenue. Regulators in China have inquired about our sales and efforts to supply the China market and our fulfillment of the commitments we entered at the close of our Mellanox acquisition. On September 15, 2025, China's antitrust regulators published their preliminary finding that our compliance with applicable U.S. export controls, which required us to offer degraded products to the Chinese market, discriminated unfairly against customers in the China market and therefore violated the terms of China's approval of our Mellanox acquisition. If regulators conclude that we have failed to fulfi",
+      " negatively impact demand for our products and services not only in China, but also in other markets, such as Europe, Latin America, and Southeast Asia. Excessive or shifting export controls increase the risk of investing in U.S. advanced semiconductor products, because by the time a new product is ready for market, it may be subject to new unilateral export controls restricting its sale. At the same time, such controls may increase investment in foreign competitors, which would be less likely to be restricted by U.S. controls. If additional products are subject to worldwide licensing requirements, we may incur significant inventory provisions and excess purchase obligation charges.\nIn addition to export controls, the USG may impose restrictions on the import and sale of products that incorporate technologies developed or manufactured in whole or in part in China. For example, the USG is considering restrictions on the import and sale of certain automotive products in the United States, which if adopted and interpreted broadly, could impact our ability to develop and supply solutions for our automotive customers.\n28\nTable of Contents\nAdditionally, restrictions imposed by the Chines",
+      "of the revenue generated from licensed sales of our products, but the USG did not publish a regulation codifying such requirement. \nIn February 2026, the USG granted a license that would allow us to ship small amounts of H200 products to specific China-based customers. To date, we have not generated any revenue under the H200 licensing program, and do not yet know whether any imports will be allowed into China. The license requires that the H200s go through an inspection process in the United States prior to any shipment to the customer. As a result, any H200 shipped under the new licensing program will be subject to a 25% tariff upon importation into the United States.\n26\nTable of Contents\nIn the event that we are able to sell licensed products into the China market, we may not be able to pass along all or any of the tariff to our customers, and may be subject to litigation, increased costs, and a harmed competitive position.\nThe export controls applicable to China are complex and address a variety of parameters, including the total processing performance of a chip, the \"performance density\" of a chip, the interconnect bandwidth of a chip, and the memory bandwidth of a chip. Under",
+      "outside China and for our gaming products. The possibility of additional export controls has negatively impacted and may in the future negatively impact demand for our products, benefiting competitors that offer alternatives less likely to be restricted by further controls. Repeated changes in the export control rules are likely to impose compliance burdens on our business and our customers, negatively and materially impacting our business.\nIncreasing use of economic sanctions and export controls has impacted and may in the future impact demand for our products or services, negatively impacting our business and financial results. Reduced demand due to export controls could also lead to excess inventory or cause us to incur related supply charges. Additional unilateral or multilateral controls are also likely to include deemed export control limitations that negatively impact the ability of our research and development teams to execute our roadmap or other objectives in a timely manner. Additional export restrictions may not only impact our ability to serve overseas markets, but also provoke responses from foreign governments, including China, that negatively impact our supply chain",
+      "ions in China, any of which could have a material and adverse impact on our business, operating results and financial condition. \n26\nTable of Contents\nOver the past three years, we have been subject to a series of shifting and expanding export control restrictions, impacting our ability to serve customers outside the United States.\nDuring the third quarter of fiscal year 2023, the USG announced export restrictions and export licensing requirements targeting China's semiconductor and supercomputing industries. These restrictions impact exports of certain chips, as well as software, hardware, equipment and technology used to develop, produce and manufacture certain chips to China (including Hong Kong and Macau) and Russia, and specifically impact our A100 and H100 integrated circuits, DGX or any other systems or boards which incorporate A100 or H100 integrated circuits. The licensing requirements also apply to any future NVIDIA integrated circuit achieving certain peak performance and chip-to-chip I/O performance thresholds, as well as any system or board that includes those circuits. There are also now licensing requirements to export a wide array of products, including networking p",
+      " Additional export restrictions may not only impact our ability to serve overseas markets, but also provoke responses from foreign governments, including China, that negatively impact our supply chain or our ability to provide our products and services to customers in all markets worldwide, which could also substantially reduce our revenue. Regulators in China have inquired about our sales and efforts to supply the China market and our fulfillment of the commitments we entered at the close of our Mellanox acquisition. For example, regulators in China are investigating whether complying with applicable U.S. export controls discriminates unfairly against customers in the China market. If regulators conclude that we have failed to fulfill such commitments or we have violated any applicable law in China, we could be subject to financial penalties, restrictions on our ability to conduct our business, restrictions regarding our networking products and services, or otherwise impact our operations in China, any of which could have a material and adverse impact on our business, operating results and financial condition. \n26\nTable of Contents\nOver the past three years, we have been subject t"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 29.4,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_msft_ai_capex",
+    "category": "qualitative",
+    "question": "Microsoft giải thích thế nào về việc tăng mạnh chi đầu tư cho hạ tầng AI và đám mây?",
+    "answer": "Dựa trên các báo cáo tài chính (Form 10-K) của Microsoft Corp, công ty đã giải thích việc tăng chi phí và đầu tư cho hạ tầng AI và đám mây thông qua các điểm chính sau:\n\n**1. Mục đích đầu tư và tăng trưởng nhu cầu:**\n*   **Hỗ trợ nhu cầu khách hàng:** Microsoft cho biết việc tăng chi phí doanh thu (Cost of revenue) trong năm tài chính 2026 (MSFT FY2026, Item 7) là do các khoản đầu tư vào hạ tầng AI nhằm đáp ứng nhu cầu ngày càng tăng của khách hàng.\n*   **Hỗ trợ sản phẩm AI:** Các khoản đầu tư vào hạ tầng AI cũng nhằm hỗ trợ sự tăng trưởng về số lượng người dùng và mức độ sử dụng của Microsoft 365 Copilot (MSFT FY2026, Item 7).\n*   **Hỗ trợ tăng trưởng dịch vụ đám mây:** Công ty tiếp tục đầu tư vào chi phí vốn (capital expenditures) để hỗ trợ sự tăng trưởng trong các dịch vụ đám mây, cũng như các khoản đầu tư vào đào tạo AI và hạ tầng khác (MSFT FY2026, Item 7; MSFT FY2025, Item 7).\n\n**2. Tác động đến biên lợi nhuận:**\n*   **Áp lực lên biên lợi nhuận gộp:** Việc tiếp tục đầu tư vào hạ tầng AI và sự gia tăng mức độ sử dụng các sản phẩm AI đã khiến tỷ lệ biên lợi nhuận gộp giảm xuống (MSFT FY2026, Item 7). Cụ thể, biên lợi nhuận gộp của Microsoft Cloud đã giảm xuống còn 66% do các yếu tố này, mặc dù đã được bù đắp một phần bởi các hiệu quả về chi phí (efficiency gains) trên Azure và Microsoft 365 Commercial cloud (MSFT FY2026, Item 7).\n*   **Tác động từ việc mở rộng quy mô:** Trong năm tài chính 2025, việc mở rộng quy mô hạ tầng AI cũng được ghi nhận là yếu tố gây ảnh hưởng đến biên lợi nhuận gộp (MSFT FY2025, Item 7).\n\n**3. Các hạng mục đầu tư cụ thể:**\n*   **Tài sản cố định:** Công ty tiếp tục bổ sung tài sản cố định, bao gồm các cơ sở mới, trung tâm dữ liệu (datacenters) và các hệ thống máy tính phục vụ cho nghiên cứu và phát triển, bán hàng, tiếp thị, hỗ trợ và nhân viên hành chính (MSFT FY2026, Item 7).\n*   **Chi phí hoạt động:** Các khoản chi phí hoạt động tăng lên do tiếp tục đầu tư vào năng lực tính toán (compute capacity) cho nghiên cứu và phát triển, nhân tài AI (AI talent) và dữ liệu để hỗ trợ phát triển sản phẩm (MSFT FY2026, Item 7).",
+    "ground_truth": "Microsoft cho biết chi đầu tư tăng mạnh để mở rộng công suất trung tâm dữ liệu phục vụ nhu cầu Azure và các dịch vụ AI, gồm chi cho máy chủ, chip tăng tốc và cơ sở hạ tầng, nhằm đáp ứng nhu cầu khách hàng vượt quá công suất hiện có.",
+    "contexts": [
+      "Revenue increased $31.5 billion or 30%.\n•\nServer products and cloud services revenue increased $31.0 billion or 31% driven by Azure and other cloud services. Azure and other cloud services revenue grew 41% driven by demand for services across the platform with continued growth across all workloads. Server products revenue increased 1% primarily driven by higher purchases of licenses running in multi-cloud environments, offset in part by continued customer shift to cloud.\n•\nEnterprise and partner services revenue increased $500 million or 6% driven by growth in Enterprise Support Services.\nOperating income increased $12.4 billion or 28%.\n•\nCost of revenue increased $17.7 billion or 44% driven by investments in AI infrastructure to support growing customer demand.\n•\nGross margin increased $13.8 billion or 21% driven by growth in Azure. Gross margin percentage decreased driven by the continued investments in AI infrastructure as well as sales mix shift to Azure, offset in part by efficiency gains in Azure.\n•\nOperating expenses increased $1.4 billion or 7% driven by continued investments in research and development compute capacity, AI talent, and data to support product development th",
+      "39\n\nPART II\nItem 7\n\nIntelligent Cloud\n\nRevenue increased $18.8 billion or 21%.\n•\nServer products and cloud services revenue increased $18.6 billion or 23% driven by Azure and other cloud services. Azure and other cloud services revenue grew 34% driven by demand for our portfolio of services. Server products revenue decreased 3% driven by a decrease in transactional purchasing with continued customer shift to cloud offerings.\n•\nEnterprise and partner services revenue increased $166 million or 2% driven by growth in Enterprise Support Services, offset in part by a decline in Industry Solutions.\nOperating income increased $6.8 billion or 18%.\n•\nCost of revenue increased $10.6 billion or 36% driven by growth in Azure.\n•\nGross margin increased $8.2 billion or 14% driven by growth in Azure. Gross margin percentage decreased driven by the impact of scaling our AI infrastructure, offset in part by efficiency gains in Azure.\n•\nOperating expenses increased $1.5 billion or 7% driven by investments in cloud and AI engineering.\nMore Personal Computing",
+      "38\n\nPART II\nItem 7\n\nOperating income increased $14.1 billion or 20%.\n•\nCost of revenue increased $2.6 billion or 12% driven by investments in AI infrastructure to support Microsoft 365 Copilot seat and usage growth.\n•\nGross margin increased $16.6 billion or 17% driven by growth in Microsoft 365 Commercial cloud. Gross margin percentage increased slightly primarily driven by efficiency gains in Microsoft 365 Commercial cloud, offset in part by continued investments in AI infrastructure and growing AI product usage.\n•\nOperating expenses increased $2.5 billion or 9% driven by continued investments in research and development compute capacity, AI talent, and data to support product development that benefits the entire portfolio, as well as investments in commercial sales and higher Copilot advertising expenses.\nRevenue, gross margin, and operating income included a favorable foreign currency impact of 2%, 3%, and 3%, respectively.\nIntelligent Cloud",
+      "We will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as acquisitions that align with our business strategy. Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff. We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI training and other infrastructure. We have operating and finance leases for datacenters and related infrastructure, servers and network equipment, corporate offices, and research and development facilities. We have not engaged in any related party transactions or arrangements with unconsolidated entities or other persons that are reasonably likely to materially affect liquidity or the availability of capital resources.\n\nRECENT ACCOUNTING GUIDANCE\nRefer to Note 1 – Accounting Policies of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\nCRITICAL ACCOUNTING ESTIMATES",
+      "•\nGross margin percentage decreased slightly driven by continued investments in AI infrastructure and growing AI product usage, offset in part by efficiency gains across the Microsoft Cloud.\n•\nMicrosoft Cloud gross margin percentage decreased to 66% driven by continued investments in AI infrastructure and growing AI product usage, offset in part by efficiency gains in Azure and Microsoft 365 Commercial cloud.\nOperating expenses increased $4.9 billion or 7% driven by continued investments in research and development compute capacity, AI talent, and data to support product development that benefits the entire portfolio, impairment and other related expenses in our XBOX business, investments in commercial sales, and higher Copilot advertising expenses.\nOperating income increased $26.7 billion or 21% driven by growth in Productivity and Business Processes and Intelligent Cloud.\nRevenue and operating income both included a favorable foreign currency impact of 2%.\n\n37\n\nPART II\nItem 7",
+      "We will continue to invest in sales, marketing, product support infrastructure, and existing and advanced areas of technology, as well as acquisitions that align with our business strategy. Additions to property and equipment will continue, including new facilities, datacenters, and computer systems for research and development, sales and marketing, support, and administrative staff. We will continue to invest in capital expenditures to support growth in our cloud offerings and our investments in AI infrastructure and training. We have operating and finance leases for datacenters, corporate offices, research and development facilities, Microsoft Experience Centers, and certain equipment. We have not engaged in any related party transactions or arrangements with unconsolidated entities or other persons that are reasonably likely to materially affect liquidity or the availability of capital resources.\n\nRECENT ACCOUNTING GUIDANCE\nRefer to Note 1 – Accounting Policies of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).\nCRITICAL ACCOUNTING ESTIMATES"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 28.2,
+    "error": null,
+    "numbers_checked": 1,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_aapl_supply",
+    "category": "qualitative",
+    "question": "Apple mô tả rủi ro tập trung chuỗi cung ứng của họ ra sao?",
+    "answer": "Dựa trên các báo cáo tài chính (Item 1A - Risk Factors) của Apple Inc., công ty đã mô tả các rủi ro liên quan đến sự tập trung và tính chất phức tạp của chuỗi cung ứng như sau:\n\n**1. Rủi ro do sự tập trung nguồn cung (Concentration Risks):**\n*   **Nguồn cung hạn chế:** Apple cho biết công ty hiện đang thu mua một số thành phần từ các nguồn duy nhất hoặc nguồn cung hạn chế, dẫn đến rủi ro đáng kể về cung ứng và giá cả (AAPL FY2024, Item 1A).\n*   **Sự tập trung địa lý và địa chính trị:** Chuỗi cung ứng toàn cầu có thể có mức độ tập trung cao. Sự leo thang của các căng thẳng địa chính trị hoặc xung đột có thể dẫn đến những gián đoạn đáng kể (AAPL FY2024 và FY2025, Item 1A).\n*   **Rủi ro từ các đối tác thuê ngoài:** Một phần thiết bị của công ty được lưu giữ tại một số đối tác thuê ngoài (outsourcing partners). Nếu các đối tác hoặc nhà cung cấp này gặp vấn đề tài chính nghiêm trọng hoặc các gián đoạn kinh doanh khác, việc cung ứng có thể bị gián đoạn hoặc chấm dứt (AAPL FY2024, Item 1A).\n\n**2. Rủi ro về gián đoạn và biến động thị trường:**\n*   **Thiếu hụt linh kiện và biến động giá:** Nhiều thành phần (kể cả những loại có thể tìm thấy từ nhiều nguồn) đôi khi phải chịu tình trạng thiếu hụt trong toàn ngành và sự biến động giá hàng hóa đáng kể, gây ảnh hưởng bất lợi đến kết quả hoạt động và tình hình tài chính của công ty (AAPL FY2024, Item 1A). Ví dụ, ngành bán dẫn toàn cầu từng trải qua tình trạng nhu cầu cao và thiếu hụt nguồn cung (AAPL FY2024, Item 1A).\n*   **Rủi ro từ các sự kiện bất khả kháng:** Các hoạt động của nhà cung cấp và các đơn vị sản xuất hợp đồng có thể bị gián đoạn bởi: thiên tai (động đất, thời tiết cực đoan do biến đổi khí hậu), hỏa hoạn, thiếu điện, tai nạn nhà máy hạt nhân, tấn công khủng bố, tấn công mạng (ransomware), tranh chấp lao động, các vấn đề y tế công cộng (như đại dịch COVID-19) và các sự kiện nằm ngoài sự kiểm soát của công ty (AAPL FY2024 và FY2025, Item 1A).\n\n**3. Rủi ro về quy định và thương mại:**\n*   **Thuế quan và hạn chế thương mại:** Việc thay đổi chuỗi cung ứng để tuân thủ các hạn chế mới về thương mại quốc tế có thể gây tốn kém, mất thời gian và gây gián đoạn kinh doanh. Ngoài ra, các tranh chấp thương mại quốc tế có thể gây tác động tiêu cực đến môi trường kinh tế vĩ mô (AAPL FY2025, Item 1A).\n*   **Lưu ý về dữ liệu mới:** Theo báo cáo FY2025, công ty có đề cập rằng bắt đầu từ quý 2 năm 2025, các loại thuế quan mới đã được công bố (AAPL FY2025, Item 1A).",
+    "ground_truth": "Apple cho biết phần lớn hoạt động sản xuất và lắp ráp tập trung ở một số ít đối tác và khu vực địa lý, chủ yếu tại châu Á, nên gián đoạn do thiên tai, dịch bệnh, căng thẳng địa chính trị hoặc vấn đề của nhà cung cấp đơn nguồn đều có thể ảnh hưởng nghiêm trọng tới hoạt động kinh doanh.",
+    "contexts": [
+      "cant supply and pricing risks. Many components, including those that are available from multiple sources, are at times subject to industry-wide shortages and significant commodity pricing fluctuations that can materially adversely affect the Company's business, results of operations and financial condition. For example, the global semiconductor industry has in the past experienced high demand and shortages of supply, which adversely affected the Company's ability to obtain sufficient quantities of components and products on commercially reasonable terms, or at all. Such disruptions could occur in the future. While the Company has entered into agreements for the supply of many components, there can be no assurance the Company will be able to extend or renew these agreements on similar terms, or at all. In addition, component suppliers may suffer from poor financial conditions, which can lead to business failure for the supplier or consolidation within a particular industry, further limiting the Company's ability to obtain sufficient quantities of components on commercially reasonable terms, or at all.",
+      "ess equipment, much of which is held at certain of its outsourcing partners, and has made prepayments to certain of its suppliers associated with long-term supply agreements. While these arrangements help ensure the supply of components and finished goods, if these outsourcing partners or suppliers experience severe financial problems or other disruptions in their business, such continued supply can be disrupted or terminated, and the recoverability of manufacturing process equipment or prepayments can be negatively impacted.\nChanges or additions to the Company's supply chain require considerable time and resources and involve significant risks and uncertainties, including exposure to additional regulatory and operational risks.\nFuture operating results depend upon the Company's ability to obtain components in sufficient quantities on commercially reasonable terms.\nBecause the Company currently obtains certain components from single or limited sources, the Company is subject to significant supply and pricing risks. Many components, including those that are available from multiple sources, are at times subject to industry-wide shortages and significant commodity pricing fluctuations",
+      " as well as critical business operations of the Company's suppliers and contract manufacturers, are in locations that are prone to earthquakes and other natural disasters. Global climate change is resulting in certain types of natural disasters and extreme weather occurring more frequently or with more intense effects. In addition, the Company's and its suppliers' operations and facilities are subject to the risk of interruption by fire, power shortages, nuclear power plant accidents and other industrial accidents, terrorist attacks and other hostile acts, ransomware and other cybersecurity attacks, labor disputes, public health issues and other events beyond the Company's control. For example, global supply chains can be highly concentrated and geopolitical tensions or conflict could result in significant disruptions.\nSuch events can make it difficult or impossible for the Company to manufacture and deliver products to its customers, create delays and inefficiencies in the Company's supply and manufacturing chain, result in slowdowns and outages to the Company's service offerings, increase the Company's costs, and negatively impact consumer spending and demand in affected areas.\nT",
+      " by fire, power shortages, nuclear power plant accidents and other industrial accidents, terrorist attacks and other hostile acts, ransomware and other cybersecurity attacks, labor disputes, public health issues and other events beyond the Company's control.\nSuch events can make it difficult or impossible for the Company to manufacture and deliver products to its customers, create delays and inefficiencies in the Company's supply and manufacturing chain, result in slowdowns and outages to the Company's service offerings, increase the Company's costs, and negatively impact consumer spending and demand in affected areas.\nThe Company's operations are also subject to the risks of industrial accidents at its suppliers and contract manufacturers. While the Company's suppliers are required to maintain safe working environments and operations, an industrial accident could occur and could result in serious injuries or loss of life, disruption to the Company's business, and harm to the Company's reputation. Major public health issues, including pandemics such as the COVID-19 pandemic, have adversely affected, and could in the future materially adversely affect, the Company due to their impac",
+      "ss relationships and operations, refrain from offering and distributing or cease to offer and distribute affected products, services and third-party applications to its customers, and increase the prices of its products and services. Changing the Company's business and supply chain in accordance with new or changed restrictions on international trade can be expensive, time-consuming and disruptive to the Company's business and results of operations. Trade and other international disputes can also have an adverse impact on the overall macroeconomic environment and result in shifts and reductions in consumer spending and negative consumer sentiment for the Company's products and services, all of which can further adversely affect the Company's business and results of operations. Such restrictions can be announced with little or no advance notice, which can create uncertainty, and the Company may not be able to effectively mitigate any or all adverse impacts from such measures. Global supply chains can be highly concentrated, and an escalation of geopolitical tensions or conflict could result in significant disruptions. Beginning in the second quarter of 2025, new tariffs were announc",
+      "upply and manufacturing chain, result in slowdowns and outages to the Company's service offerings, increase the Company's costs, and negatively impact consumer spending and demand in affected areas.\nThe Company's operations are also subject to the risks of industrial accidents at its suppliers and contract manufacturers. While the Company's suppliers are required to maintain safe working environments and operations, an industrial accident could occur and could result in serious injuries or loss of life, disruption to the Company's business, and harm to the Company's reputation. Major public health issues, including pandemics such as the COVID-19 pandemic, have adversely affected, and could in the future materially adversely affect, the Company due to their impact on the global economy and demand for consumer products; the imposition of protective public safety measures, such as stringent employee travel restrictions and limitations on freight services and the movement of products between regions; and disruptions in the Company's operations, supply chain and sales and distribution channels, resulting in interruptions to the supply of current products and offering of existing service"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 28.6,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_amd_compete",
+    "category": "qualitative",
+    "question": "AMD xác định những đối thủ cạnh tranh chính nào trong mảng trung tâm dữ liệu?",
+    "answer": "Dựa trên báo cáo 10-K của AMD cho năm tài chính 2025 (AMD FY2025), công ty đã xác định các đối thủ cạnh tranh chính trong mảng trung tâm dữ liệu (Data Center) như sau:\n\n**1. Đối thủ cạnh tranh trực tiếp trong mảng Trung tâm dữ liệu:**\nTheo mục **Item 1 (Business)**, AMD xác định các đối thủ chính trong phân khúc này bao gồm:\n*   **Intel Corporation (Intel):** Đối thủ cạnh tranh chính trong mảng CPU và các sản phẩm máy chủ.\n*   **Nvidia Corporation (Nvidia):** Đối thủ cạnh tranh trong các sản phẩm CPU, GPU, DPU và AI NIC dành cho máy chủ.\n*   **Altera:** Đối thủ cạnh tranh đối với các sản phẩm FPGA và SoC thích ứng (adaptive SoC) dành cho máy chủ.\n\n**2. Các nhóm đối thủ cạnh tranh khác:**\nBáo cáo cũng nêu rõ các nhóm đối thủ khác đang nhắm vào thị trường trung tâm dữ liệu:\n*   **Các công ty thiết kế chip (fabless silicon companies) quy mô nhỏ:** Cung cấp các giải pháp tăng tốc (accelerator) độc quyền và các CPU dựa trên kiến trúc Arm® dành cho các trường hợp sử dụng tại trung tâm dữ liệu.\n*   **Khách hàng tự phát triển sản phẩm:** Một số khách hàng có thể tự phát triển các sản phẩm để hỗ trợ các khối lượng công việc AI (AI workloads) tương tự như các sản phẩm của AMD.\n*   **Thị trường ASIC:** AMD dự kiến sẽ tiếp tục đối mặt với sự cạnh tranh từ thị trường ASIC.\n\n**Thông tin bổ sung về rủi ro cạnh tranh:**\nTrong mục **Item 1A (Risk Factors)**, AMD lưu ý rằng các đối thủ có thể sử dụng vị thế thị trường và nguồn lực tài chính để thực hiện các chiến lược về giá hoặc các gói sản phẩm nhằm hạn chế khả năng lựa chọn sản phẩm của khách hàng. Cụ thể:\n*   **Intel** có thể sử dụng vị thế trên thị trường vi xử lý để định giá sản phẩm quyết liệt.\n*   **Nvidia** tận dụng vị thế trong mảng GPU trung tâm dữ liệu, nguồn lực tài chính và hệ sinh thái phần mềm độc quyền để thúc đẩy hệ thống của họ.",
+    "ground_truth": "AMD nêu Intel và NVIDIA là các đối thủ cạnh tranh chính, đồng thời đề cập tới các chip tăng tốc do chính các nhà cung cấp dịch vụ đám mây tự phát triển.",
+    "contexts": [
+      "uality and reliability, product features and capabilities, energy efficiency (including power consumption and battery life, given their impact on total cost of ownership), size (or form factor), selling price, cost, adherence to industry standards (and the creation of open industry standards), level of integration, software and hardware compatibility, ease of use and functionality of software design tools, completeness of applicable software solutions, security and stability, brand recognition and availability. Competition is expected to remain intense, driven by rapid technological change, evolving standards, shifting customer preferences, product obsolescence, and frequent product launches from both established and new competitors. \nCompetition in Data Center Segment\nIn the Data Center segment, we compete primarily against Intel Corporation (Intel) and Nvidia Corporation (Nvidia with our CPU, GPU DPU and AI NIC server products. In addition, we compete against Altera with our FPGA and adaptive SoC server products. A variety of smaller fabless silicon companies offer proprietary accelerator solutions and Arm®-based CPUs targeting data center use cases. In addition, some of our cust",
+      "ent to align with how we manage our business. All prior period segment data were retrospectively adjusted. \nOur three reportable segments are:\n•\nthe Data Center segment, which primarily includes AI accelerators, CPUs for servers, GPUs, APUs, DPUs, AI NICs, FPGAs and SoC products for data centers;\n•\nthe Client and Gaming segment, which primarily includes CPUs, APUs, chipsets for desktops and notebooks, discrete GPUs, and semi-custom SoC products and development services; and\n•\nthe Embedded segment, which primarily includes embedded CPUs, APUs, FPGAs, SOMs, and adaptive SoC products.\nFrom time to time, the Company may also sell or license portions of its IP portfolio. \nIn addition to these reportable segments, we have an All Other category, which is not a reportable segment.\nData Center Segment \nData Center Market \nThe Data Center segment primarily includes server-class CPUs, GPUs, AI accelerators, DPUs, AI NICs, FPGAs, and adaptive SoC products. We leverage our technology to address the computational, visual data processing and AI workload acceleration needs in the data center market. Modern data centers require high performance, energy efficient, scalable and adaptable compute engi",
+      "ting customer preferences, product obsolescence, and frequent product launches from both established and new competitors. Some of our competitors may possess stronger market positions, larger customer bases, more design wins, and greater financial, sales, marketing, and distribution resources than us. As a result, they may be able to acquire market share or limit our ability to do so, more effectively capitalize on new market opportunities, and transition their products more efficiently than we can. Some competitors are pursuing alternative computing architectures, such as Arm, which could grow the Arm ecosystem and increase competition in consumer, commercial and data center, reducing demand for our products. Additionally, we may encounter competition from customers who internally develop products to support similar AI workloads to those supported by ours.   \nOur competitors may use their market position and financial resources to market and price their products in a way to dissuade customers from purchasing from us. For example, Intel Corporation (Intel) uses its microprocessor market position to price its products aggressively and target our customers and channel partners with s",
+      "ation and Microsemi Corporation, and from ASSP vendors such as Broadcom Corporation, Marvell Technology Group, Ltd., Analog Devices, Texas Instruments Incorporated, NXP Semiconductors N.V., Qualcomm Incorporated and NVIDIA. In addition, we expect continued competition from the ASIC market, which has been ongoing since the inception of FPGAs. Intel is our main competitor for embedded CPUs. Other competitors include manufacturers of high-density programmable logic products characterized by FPGA-type architectures; high-volume and low-cost FPGAs as programmable replacements for ASICs and ASSPs; ASICs and ASSPs with incremental amounts of embedded programmable logic; high-speed, low-density CPLDs; high-performance DSP devices; products with embedded processors; products with embedded multi-gigabit transceivers; discrete general-purpose GPUs targeting data center and automotive applications; and other new or emerging programmable logic products\n.\nResearch and Development \nWe focus our research and development (R&D) activities on designing and developing products. Our main area of focus is on delivering the next generation of processors (CPU and GPU), FPGAs and adaptive SoCs, accelerator",
+      "ustomers from purchasing from us. For example, Intel Corporation (Intel) uses its microprocessor market position to price its products aggressively and target our customers and channel partners with special incentives. These aggressive activities have reduced and may reduce our unit sales and average selling prices for many of our products, adversely affecting our business. Similarly, Nvidia Corporation (Nvidia) leverages its market position in data center GPU, financial resources, and proprietary software ecosystem to promote its systems and influences customers who do business with us. Our competitors' business practices, including allocation strategies, pricing actions, product mix and introduction schedules, licensing terms, marketing arrangements, product bundling strategies, lack of software inoperability and business acquisitions can limit customers' ability to choose alternative products, including ours. This may limit our market share and decrease our margins and profitability, which may have a material adverse effect on our business. \nIn addition, strategic partnerships, acquisitions and business collaborations by and between our competitors may increase competition and a",
+      "eting programs. In addition, we have cooperative advertising and marketing programs with customers and third parties, including market development programs, pursuant to which we may provide product information, training, marketing materials and funds. Under our co-marketing development programs, eligible customers can use market development funds as reimbursement for advertisements and marketing programs related to our products and third-party systems integrating our products, subject to meeting defined criteria.\nCustomers \nOur Data Center Segment customers consist primarily of hyperscale data centers, original equipment manufacturers (OEMs), original design manufacturers (ODMs), system integrators and independent distributors in both domestic and international markets. ODMs provide design and/or manufacturing services to branded and unbranded private label resellers, OEMs and system builders. \nOur Client and Gaming Segment customers consist primarily of PC OEMs, a network of independent distributors and, for chipset products, ODMs that manufacture motherboards. PC OEMs and independent distributors as well as add-in-board manufacturers (AIBs), independent game console and portable "
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 27.7,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "qa_googl_regulatory",
+    "category": "qualitative",
+    "question": "Alphabet nêu những rủi ro pháp lý và chống độc quyền nào?",
+    "answer": "Dựa trên các báo cáo tài chính của Alphabet Inc. (mã chứng khoán: GOOGL), các rủi ro pháp lý và chống độc quyền được nêu tại mục Item 1A (Risk Factors) như sau:\n\n**1. Các vụ kiện chống độc quyền (Antitrust):**\n*   **Tại Hoa Kỳ:** Bộ Tư pháp Hoa Kỳ (DOJ), các tiểu bang và các nguyên đơn khác đã và có thể tiếp tục đệ đơn nhiều vụ kiện chống độc quyền liên quan đến các khía cạnh trong hoạt động kinh doanh của công ty, bao gồm: công nghệ và thực hành quảng cáo; hoạt động và phân phối Google Search; hoạt động và phân phối hệ điều hành Android và Play Store (Alphabet FY2025, Item 1A).\n*   **Hệ quả:** Nếu không thành công trong các vụ kiện này, công ty có thể phải đối mặt với các chi phí đáng kể để thực hiện các biện pháp khắc phục, điều này có thể gây hại cho hoạt động kinh doanh, danh tiếng, tình hình tài chính và kết quả hoạt động của công ty (Alphabet FY2025, Item 1A).\n*   **Các cơ quan khác:** Các cơ quan quản lý khác tại Hoa Kỳ và trên toàn thế giới, bao gồm các cơ quan thực thi cạnh tranh, cơ quan bảo vệ người tiêu dùng và cơ quan bảo vệ dữ liệu, đã và có thể tiếp tục thách thức các thực hành kinh doanh và việc tuân thủ luật pháp của công ty (Alphabet FY2025, Item 1A).\n\n**2. Rủi ro liên quan đến Trí tuệ nhân tạo (AI):**\n*   Việc phát triển và sử dụng AI có thể dẫn đến các rủi ro về nội dung có hại, tính không chính xác, phân biệt đối xử, vi phạm quyền sở hữu trí tuệ hoặc chiếm dụng, vi phạm quyền công khai, phỉ báng, quyền riêng tư dữ liệu, an ninh mạng và các vấn đề khác (Alphabet FY2024, Item 1A).\n*   Việc triển khai các hệ thống AI có thể khiến công ty phải chịu thiệt hại về cạnh tranh, hành động pháp lý từ cơ quan quản lý và trách nhiệm pháp lý (Alphabet FY2024, Item 1A).\n\n**3. Rủi ro về bảo vệ người tiêu dùng và các quy định khác:**\n*   Các luật bảo vệ người tiêu dùng, bao gồm \"New Deal for Consumers\" của EU, có thể dẫn đến các hình phạt tiền tệ và tạo ra các nghĩa vụ tuân thủ mới (Alphabet FY2024, Item 1A).\n*   Các hành động pháp lý tư nhân (cá nhân hoặc tập thể) tại Hoa Kỳ và nhiều khu vực pháp lý khác đang diễn ra, có thể dẫn đến các phán quyết về bồi thường thiệt hại bằng tiền (Alphabet FY2025, Item 1A).\n\n**4. Rủi ro về sở hữu trí tuệ và thương hiệu:**\n*   Việc suy giảm đáng kể các quyền sở hữu trí tuệ có thể gây hại cho khả năng cạnh tranh. Việc bảo vệ các quyền này rất tốn kém và mất thời gian (Alphabet FY2024, Item 1A).\n*   Có rủi ro liên quan đến nhãn hiệu, ví dụ như từ \"Google\" có thể trở nên phổ biến đến mức đồng nghĩa với từ \"search\" (tìm kiếm), dẫn đến việc mất đi sự bảo hộ nhãn hiệu tại một số tòa án ngoài Hoa Kỳ (Alphabet FY2024, Item 1A).\n\n**5. Rủi ro về các cơ chế miễn trừ trách nhiệm (Safe Harbors):**\n*   Công ty dựa vào các cơ chế miễn trừ trách nhiệm pháp lý như Đạo luật Bản quyền Kỹ thuật số (DMCA) và Mục 230 của Đạo luật Văn hóa Truyền thông tại Hoa Kỳ, cũng như Đạo luật Dịch vụ Kỹ thuật số (DSA) tại Châu Âu. Các đề xuất lập pháp hoặc các phán quyết của tòa án làm thay đổi các cơ chế này có thể gây ra những thách thức vận hành đáng kể (Alphabet FY2024, Item 1A).",
+    "ground_truth": "Alphabet cho biết đang đối mặt với các vụ kiện chống độc quyền và điều tra của cơ quan quản lý tại Mỹ, Liên minh châu Âu và nhiều khu vực khác, liên quan tới tìm kiếm, quảng cáo và cửa hàng ứng dụng, có thể dẫn tới phạt tiền lớn hoặc buộc thay đổi mô hình kinh doanh.",
+    "contexts": [
+      "st reviews, and any failure to comply or any deficiencies found may expose us to legal, financial, and/or reputational risks. Evolving laws and regulations may require us to make new capital investments, build new products, and seek partners to deliver localized services in other countries, and we may not be able to meet sovereign operating requirements. \nWithin Other Bets, we are investing significantly in areas such as health, life sciences, and transportation, among others. These investment areas face intense competition from large, experienced, and well-funded competitors, and our offerings, many of which involve the development of new and emerging technologies, may not be successful, or be able to compete effectively or operate at sufficient levels of profitability. \nIn addition, new and evolving products and services, including those that use AI, raise ethical, technological, legal, regulatory, and other challenges, which may negatively affect our brands and demand for our products and services. Because all of these investment areas are inherently risky, no assurance can be given that such strategies and offerings will be successful or will not harm our reputation, financial ",
+      "r matters.\nThe US Department of Justice (DOJ), various states, and other plaintiffs have filed, and may continue to file in the future, several antitrust lawsuits about aspects of our business, including our advertising technologies and practices, the operation and distribution of Google Search, and the operation and distribution of Android operating system and Play Store. If we are unsuccessful in these lawsuits, we could face significant expenses to implement the remedies, and such costs and alterations could harm our business, reputation, financial condition, and operating results.\n18.",
+      "It is hard to predict the challenges we may encounter in adapting our products and services and developing competitive new products and services. We expect to continue to devote significant resources to creating and supporting products and services across multiple platforms and devices. Failing to attract and retain a substantial number of device manufacturers, suppliers, distributors, developers, and users, or failing to develop products and technologies that work well on new devices and platforms, could harm our business, financial condition, and operating results and ability to capture future business opportunities. \nIssues in the development and use of AI may result in reputational harm and increased liability exposure. \nOur evolving AI-related efforts may give rise to risks related to harmful content, inaccuracies, discrimination, intellectual property infringement or misappropriation, violation of rights of publicity, defamation, data privacy, cybersecurity, and other issues. As a result of these and other challenges associated with innovative technologies, our implementation of AI systems could subject us to competitive harm, regulatory action, legal liability (including und",
+      ", which could cause us to lose the competitive advantage resulting from these trade secrets. We also face risks associated with our trademarks. For example, there is a risk that the word \"Google\" could become so commonly used that it becomes synonymous with the word \"search.\" Some courts have ruled that \"Google\" is a protectable trademark, but it is possible that other courts, particularly those outside of the U.S., may reach a different determination. If this happens, we could lose protection for this trademark, which could result in other people using the word \"Google\" to refer to their own products, thus diminishing our brand. \nAny significant impairment of our intellectual property rights could harm our business and our ability to compete. Also, protecting our intellectual property rights is costly and time consuming. Any increase in the unauthorized use of our intellectual property could make it more expensive to do business and harm our financial condition and operating results. \nOur business depends on strong brands, and failing to maintain and enhance our brands would hurt our ability to expand our base of users, advertisers, customers, content providers, and other partners",
+      "n the DOJ advertising technology case, and could result in remedies that could harm our business, reputation, financial condition, and operating results. \nIn addition to these regulatory proceedings, private individual and collective actions that overlap with claims pursued by regulators are pending in the US and in several other jurisdictions. Adverse results in these or similar future lawsuits may include awards of monetary damages and remedies that could harm our business, reputation, financial condition, and operating results.\nOther regulatory agencies in the US and around the world, including competition enforcers, consumer protection agencies, and data protection authorities, have challenged and may continue to challenge our business practices and compliance with laws and regulations. We are cooperating with these investigations and defending litigation or appealing decisions where appropriate.\nWe are also subject to a variety of claims including product warranty, product liability, and consumer protection claims related to product defects, among other litigation, and we may also be subject to claims involving health and safety, hazardous materials usage, other environmental ",
+      "protection:\n Consumer protection laws, including the EU's New Deal for Consumers, which could result in monetary penalties and create a range of new compliance obligations.\nIn addition, the applicability and scope of these and other laws and regulations, as interpreted by courts, regulators, or administrative bodies, remain uncertain and could be interpreted in ways that harm our business. For example, we rely on statutory safe harbors, like those set forth in the Digital Millennium Copyright Act and Section 230 of the Communications Decency Act in the U.S. and the Digital Services Act in Europe, to protect against liability for various linking, caching, ranking, recommending, and hosting activities. Legislation or court rulings affecting these safe harbors may harm us and may impose significant operational challenges. There are legislative proposals and pending litigation in the U.S., EU, and around the world that could diminish or eliminate safe harbor protection for websites and online platforms. Our development, use, and commercialization of AI products and services (including our \n19.\n\nTable of Contents | Alphabet Inc."
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 30.9,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "mh_nvda_tsmc_msft",
+    "category": "multihop",
+    "question": "Nếu năng lực sản xuất của TSMC bị gián đoạn, ảnh hưởng lan tới Microsoft qua những mắt xích nào? Nêu rõ chuỗi liên kết.",
+    "answer": "Dựa trên dữ liệu từ đồ thị tri thức (knowledge graph) mà hệ thống vừa truy xuất, tôi xin trình bày chuỗi liên kết có thể dẫn đến ảnh hưởng từ việc gián đoạn năng lực sản xuất của TSMC tới Microsoft như sau:\n\n**Chuỗi liên kết gián đoạn:**\nTSMC $\\rightarrow$ NVIDIA Corporation $\\rightarrow$ Microsoft Corporation\n\n**Chi tiết các mắt xích:**\n1.  **Mắt xích 1 (TSMC $\\rightarrow$ NVIDIA):** Theo dữ liệu từ đồ thị, NVIDIA Corporation được xác định là khách hàng được cung ứng bởi TSMC (mối quan hệ `SUPPLIED_BY`). Cụ thể, tài liệu có nêu: *\"We utilize foundries, such as Taiwan Semiconductor Manufacturing Company Lim...\"* (Chúng tôi sử dụng các xưởng đúc chip, chẳng hạn như Taiwan Semiconductor Manufacturing Company Lim...).\n2.  **Mắt xích 2 (NVIDIA $\\rightarrow$ Microsoft):** Dữ liệu cho thấy có mối quan hệ cạnh tranh (`COMPETES_WITH`) giữa NVIDIA Corporation và Microsoft Corporation. Đồng thời, Microsoft được mô tả là một trong những công ty dịch vụ đám mây lớn có các đội ngũ nội bộ thiết kế phần cứng và phần mềm tích hợp chức năng tính toán tăng tốc hoặc AI (như Microsoft Corporation).\n\n**Tóm tắt:**\nNếu năng lực sản xuất của TSMC bị gián đoạn, nó có thể ảnh hưởng trực tiếp đến khả năng cung ứng chip cho NVIDIA. Do NVIDIA và Microsoft có mối quan hệ cạnh tranh và Microsoft cũng là một thực thể lớn trong hệ sinh thái điện toán AI/Cloud, sự gián đoạn này có thể tác động gián tiếp đến chuỗi cung ứng hoặc môi trường cạnh tranh công nghệ mà Microsoft đang vận hành.\n\n*Lưu ý: Thông tin này dựa trên các mối quan hệ được trích xuất từ đồ thị tri thức và không phải là dự báo kinh tế.*",
+    "ground_truth": "TSMC sản xuất chip cho NVIDIA; NVIDIA cung cấp GPU cho Microsoft để vận hành hạ tầng Azure và dịch vụ AI. Gián đoạn tại TSMC vì thế truyền qua NVIDIA tới khả năng mở rộng công suất đám mây của Microsoft.",
+    "contexts": [],
+    "tools_used": [
+      "graph_path"
+    ],
+    "seconds": 9.2,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "mh_asml_ecosystem",
+    "category": "multihop",
+    "question": "ASML nằm ở vị trí nào trong chuỗi cung ứng dẫn tới các chip AI của NVIDIA?",
+    "answer": "Dựa trên dữ liệu từ đồ thị tri thức, chuỗi liên kết dẫn đến các chip AI của NVIDIA được xác định như sau:\n\nASML Holding N.V nằm trong chuỗi cung ứng thông qua các mối quan hệ sau:\n\n1.  **ASML Holding N.V** có quan hệ đối tác (**PARTNERS_WITH**) với **Taiwan Semiconductor Manufacturing Company** (TSMC).\n2.  **NVIDIA Corporation** được cung ứng bởi (**SUPPLIED_BY**) **Taiwan Semiconductor Manufacturing Company** (TSMC).\n\n**Bằng chứng trích dẫn:**\n*   Về mối quan hệ giữa ASML và TSMC: Tài liệu ghi nhận vào tháng 11 năm 2025, ASML đã được vinh danh với giải thưởng \"Excellence in Green Manufacturing\" từ nhà cung cấp TSMC.\n*   Về mối quan hệ giữa NVIDIA và TSMC: NVIDIA sử dụng các xưởng đúc chip (foundries), ví dụ như Taiwan Semiconductor Manufacturing Company Limited.\n\n**Lưu ý về đơn vị tiền tệ:** Dữ liệu cung cấp không chứa các con số về doanh thu hay lợi nhuận nên không có cảnh báo về việc khác biệt tiền tệ (`mixed_currency_warning`).",
+    "ground_truth": "ASML cung cấp thiết bị quang khắc EUV cho các xưởng đúc như TSMC; TSMC dùng thiết bị đó để sản xuất GPU cho NVIDIA. ASML vì vậy là mắt xích thượng nguồn hai bậc so với chip AI của NVIDIA.",
+    "contexts": [],
+    "tools_used": [
+      "graph_path"
+    ],
+    "seconds": 6.9,
+    "error": null,
+    "numbers_checked": 0,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  },
+  {
+    "qid": "mh_cloud_competitors",
+    "category": "multihop",
+    "question": "Vì sao các nhà cung cấp dịch vụ đám mây vừa là khách hàng lớn nhất vừa là đối thủ của NVIDIA? Nêu bằng chứng từ báo cáo.",
+    "answer": "Dựa trên các báo cáo tài chính (Form 10-K) của NVIDIA, các nhà cung cấp dịch vụ đám mây (CSPs) đóng vai trò kép đối với công ty thông qua các mối quan hệ sau:\n\n### 1. Là khách hàng lớn (Customers)\nCác nhà cung cấp dịch vụ đám mây (CSPs) vừa là khách hàng trực tiếp, vừa là khách hàng gián tiếp của NVIDIA:\n*   **Khách hàng trực tiếp:** Theo báo cáo NVDA FY2026, Item 7, CSPs được liệt kê là một trong những nhóm khách hàng trực tiếp mua sản phẩm trực tiếp từ NVIDIA.\n*   **Khách hàng gián tiếp:** Theo báo cáo NVDA FY2025, Item 7, CSPs cũng được phân loại là khách hàng gián tiếp (những người mua sản phẩm thông qua các khách hàng trực tiếp của NVIDIA).\n*   **Mức độ tập trung doanh thu:** Báo cáo NVDA FY2026, Item 7 cho thấy sự phụ thuộc lớn vào một số ít khách hàng. Cụ thể, trong năm tài chính 2026, doanh thu từ một khách hàng trực tiếp chiếm 22% tổng doanh thu và một khách hàng trực tiếp khác chiếm 14% tổng doanh thu (tất cả đều chủ yếu thuộc phân khúc Compute & Networking).\n\n### 2. Là đối thủ cạnh tranh (Competitors)\nNVIDIA đối mặt với sự cạnh tranh từ các thực thể trong thị trường này thông qua các yếu tố sau:\n*   **Cạnh tranh về sản phẩm và dịch vụ:** Trong báo cáo NVDA FY2025, Item 1A (Risk Factors), NVIDIA thừa nhận rằng các đối thủ cạnh tranh có thể cung cấp các sản phẩm, dịch vụ và công nghệ rẻ hơn hoặc tốt hơn.\n*   **Sự thay đổi mô hình kinh doanh:** NVIDIA cũng đang tự triển khai các giải pháp phần mềm độc lập như NVIDIA AI Enterprise, NVIDIA Omniverse, NVIDIA DRIVE và các sản phẩm phần mềm khác. Việc cạnh tranh có thể trở nên gay gắt hơn khi các tiêu chuẩn ngành, nhu cầu khách hàng và các thực thể mới gia nhập thị trường thay đổi (NVDA FY2025, Item 1A).\n\n**Tóm tắt mối quan hệ:**\nCác CSPs vừa là đối tác giúp NVIDIA phân phối công nghệ (thông qua việc hợp tác lưu trữ các dịch vụ như NVIDIA DGX Cloud tại trung tâm dữ liệu của họ - NVDA FY2025, Item 1A), vừa là những thực thể cạnh tranh trực tiếp trong việc cung cấp các dịch vụ và công nghệ tính toán/AI trên thị trường.",
+    "ground_truth": "Các nhà cung cấp đám mây lớn mua GPU của NVIDIA với khối lượng lớn cho hạ tầng AI, đồng thời tự phát triển chip tăng tốc riêng, nên vừa là khách hàng vừa cạnh tranh trực tiếp — NVIDIA nêu rõ điều này trong phần Rủi ro.",
+    "contexts": [
+      "inue to enter into multi-year cloud service agreements to support these offerings and our research and development activities. The timing and availability of these cloud services have changed and may continue to shift, impacting our revenue, expenses, and development timelines. NVIDIA DGX Cloud services may not be successful and will take time, resources, and investment. We also offer or plan to offer standalone software solutions, including NVIDIA AI Enterprise, NVIDIA Omniverse, NVIDIA DRIVE, and other software products. These new business models or strategies may not be successful, and we may fail to sell any meaningful standalone software or services. We may incur significant costs and may not achieve any significant revenue from these offerings. \nCompetition could adversely impact our market share and financial results.\nOur target markets remain competitive, and competition may intensify with expanding and changing product and service offerings, industry standards, customer and market needs, new entrants and consolidations. Our competitors' products, services and technologies, including those mentioned above in this Annual Report on Form 10-K, may be cheaper or provide better ",
+      "were primarily attributable to the Compute & Networking segment.\nFor fiscal year 2024, sales to one direct customer represented 13% of total revenue, and were primarily attributable to the Compute & Networking segment.\nIndirect Customers\n – Indirect customer revenue is an estimation based upon multiple factors including customer purchase order information, product specifications, internal sales data, and other sources. Indirect customers primarily purchase our products through system integrators and distributors. We generate a significant amount of our revenue from a limited number of indirect customers, some individually representing 10% or more of our revenue. Certain companies purchase cloud and related services through various direct and indirect customers. We estimate that one AI research and deployment company contributed to a meaningful amount of our revenue purchasing cloud services from our customers in fiscal year 2026.\nRevenue by geographic region is designated based on the location of the headquarters of direct customers. The end customer and shipping location may be different from our customers' headquarters location. Revenue from sales to customers headquartered outsi",
+      "flecting employee growth and compensation increases.\nConcentration of Revenue\nWe refer to customers who purchase products directly from NVIDIA as direct customers, such as AIBs, distributors, ODMs, OEMs, and system integrators. We have certain customers that may purchase products directly from NVIDIA and may use either internal resources or third-party system integrators to complete their build. We also have indirect customers, who purchase products through our direct customers; indirect customers include CSPs, consumer internet companies, enterprises, and public sector entities.\nDirect Customers\n – Sales to direct customers which represented 10% or more of total revenue, all of which were primarily attributable to the Compute & Networking segment, are presented in the following table:",
+      "g history, which may not produce meaningful revenue for several years, if at all. If we fail to develop or monetize new products and technologies, or if they do not become widely adopted, our financial results could be adversely affected. Obtaining design wins may involve a lengthy process and depends on our ability to anticipate and provide features and functionality that customers will demand. They also do not guarantee revenue. Failure to obtain a design win may prevent us from obtaining future design wins in subsequent generations. We cannot ensure that our products and technologies will provide value to our customers and partners. If we fail any of these key success criteria, our financial results may be harmed. \nWe offer enterprise customers NVIDIA DGX Cloud services, which include cloud-based infrastructure, software and services for training and deploying AI models. We have partnered with CSPs to host such software and services in their data centers, and we entered and may continue to enter into multi-year cloud service agreements to support these offerings and our research and development activities. The timing and availability of these cloud services have changed and may ",
+      "chase products directly from NVIDIA as direct customers, such as AIBs, distributors, ODMs, OEMs, CSPs, AI model makers, and system integrators. Certain direct customers may use either internal resources or third-party system integrators to complete their build. We refer to indirect customers as those who purchase products through our direct customers; indirect customers include CSPs, Neocloud builders, AI model makers, enterprises, and public sector entities. Our revenue is concentrated among a limited number of direct and indirect customers and this trend may continue.\nDirect Customers\n – For fiscal year 2026, sales to one direct customer represented 22% of total revenue and sales to another direct customer represented 14% of total revenue, all of which were primarily attributable to the Compute & Networking segment.\nFor fiscal year 2025, sales to one direct customer represented 12% of total revenue and sales to two direct customers each represented 11% of total revenue, all of which were primarily attributable to the Compute & Networking segment.\nFor fiscal year 2024, sales to one direct customer represented 13% of total revenue, and were primarily attributable to the Compute & N",
+      "m selling to any of these customers.\nWe have experienced periods where we receive a significant amount of our revenue from a limited number of customers, and this trend may continue. For fiscal year 2026, sales to one direct customer represented 22% of total revenue and sales to another direct customer represented 14% of total revenue, all of which were primarily attributable to the Compute & Networking segment. With several of these partners, we are selling multiple products and systems in our portfolio through their channels. Our operating results depend on sales to our partner network, as well as the ability of these partners to sell products that incorporate our technologies. We have a small number of partners that are involved in system integration with our key customers. As our system design becomes increasingly complex, system integrators may be unable to meet specifications of our key customers. Changes in our partners' or customers' business models or their ownership can reduce the number of partners available to us and harm our ability to sell our advanced data center systems to customers. In the future, these partners may decide to purchase fewer products, not to incorpo"
+    ],
+    "tools_used": [
+      "search_filings"
+    ],
+    "seconds": 26.4,
+    "error": null,
+    "numbers_checked": 2,
+    "numbers_bad_first_pass": 0,
+    "numbers_bad_final": 0,
+    "answer_retried": false,
+    "entity_recall": 1.0
+  }
+]
