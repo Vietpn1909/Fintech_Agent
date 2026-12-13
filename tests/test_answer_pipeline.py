@@ -1243,11 +1243,52 @@ def group_data_quality() -> None:
           len(tickers) >= 10 and not flagged, str(flagged[:3]))
 
 
+def group_llm_errors() -> None:
+    """Lỗi từ dịch vụ mô hình hiện thành lời giải thích, không phải "RetryError[<Future …>]"."""
+    print("Nhóm 16 — Lời báo lỗi khi gọi dịch vụ mô hình")
+    import httpx
+    import openai
+    from tenacity import RetryError, Future
+    from unittest import mock
+    from src.llm import client as C
+
+    def status_error(code: int, text: str) -> openai.APIStatusError:
+        req = httpx.Request("POST", "https://x/v1/chat/completions")
+        return openai.APIStatusError(text, response=httpx.Response(code, request=req), body=None)
+
+    def wrapped(exc: BaseException) -> RetryError:
+        # Đúng hình dạng lỗi gặp thật: tenacity bọc lỗi openai sau ba lần thử.
+        fut = Future(3)
+        fut.set_exception(exc)
+        return RetryError(fut)
+
+    with mock.patch.object(C.settings, "llm_base_url", "https://generativelanguage.googleapis.com/v1beta/openai"):
+        check("tên nhà cung cấp lấy từ địa chỉ", C.provider_name() == "Google Gemini")
+        msg, hint = C.explain_error(wrapped(status_error(402, "Insufficient remaining quota to process this request")))
+        check("hết hạn mức: nói rõ, bóc qua RetryError", "hết hạn mức" in msg and "Google Gemini" in msg, msg)
+        check("hết hạn mức: chỉ cách đổi nhà cung cấp", ".env" in hint, hint)
+        msg, hint = C.explain_error(wrapped(status_error(429, "Quota exceeded for metric: generate_content_free_tier_requests, limit: 15, model: x, per minute")))
+        check("quá lượt mỗi phút: bảo đợi rồi hỏi lại", "mỗi phút" in msg and "một phút" in hint, msg)
+        msg, _ = C.explain_error(wrapped(status_error(429, "Quota exceeded for metric: generate_content_free_tier_requests, limit: 500, model: x, PerDay")))
+        check("hết lượt trong ngày: nói rõ là trong ngày", "trong ngày" in msg, msg)
+        msg, _ = C.explain_error(wrapped(status_error(401, "invalid key")))
+        check("khóa sai: nói khóa bị từ chối", "bị từ chối" in msg, msg)
+        msg, _ = C.explain_error(wrapped(status_error(503, "high demand")))
+        check("quá tải: nói thử lại sau", "quá tải" in msg, msg)
+        msg, hint = C.explain_error(wrapped(openai.APIConnectionError(request=httpx.Request("POST", "https://x"))))
+        check("mất kết nối dịch vụ ngoài: không nhắc LM Studio", "LM Studio" not in msg + hint, msg + hint)
+        check("lỗi không phải của mô hình: để nơi gọi tự xử lý", C.explain_error(ValueError("khác")) == ("", ""))
+    with mock.patch.object(C.settings, "llm_base_url", "http://localhost:1234/v1"):
+        check("chạy trên máy: tên là LM Studio", C.provider_name() == "LM Studio")
+        _, hint = C.explain_error(openai.APIConnectionError(request=httpx.Request("POST", "http://localhost:1234")))
+        check("mất kết nối LM Studio: nhắc bật server", "Start Server" in hint, hint)
+
+
 def main() -> int:
     for group in (group_compact, group_direction, group_server, group_stream_rewrite,
                   group_remote_access, group_configs, group_strict_grader, group_data_period,
                   group_disclaimer_once, group_language, group_watch_web, group_ingest_notice,
-                  group_refusal_grader, group_advice_routing, group_data_quality):
+                  group_refusal_grader, group_advice_routing, group_data_quality, group_llm_errors):
         print("=" * 78)
         group()
         print()

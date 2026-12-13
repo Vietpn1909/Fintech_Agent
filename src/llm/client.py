@@ -56,6 +56,14 @@ def is_local() -> bool:
     return (urlparse(settings.llm_base_url).hostname or "") in ("localhost", "127.0.0.1", "::1")
 
 
+_PROVIDERS = {
+    "generativelanguage.googleapis.com": "Google Gemini",
+    "ai-gateway.edgeone.link": "Tencent EdgeOne",
+    "openrouter.ai": "OpenRouter",
+    "router.requesty.ai": "Requesty",
+}
+
+
 def _has_free_object(schema: Any) -> bool:
     """Khuôn có chỗ nào là đối tượng không liệt kê thuộc tính (tham số tự do) không."""
     if isinstance(schema, dict):
@@ -65,6 +73,73 @@ def _has_free_object(schema: Any) -> bool:
     if isinstance(schema, list):
         return any(_has_free_object(v) for v in schema)
     return False
+
+
+def provider_name() -> str:
+    """Tên nơi chạy mô hình, để hiện trên trang và trong lời báo lỗi."""
+    from urllib.parse import urlparse
+
+    if is_local():
+        return "LM Studio"
+    host = urlparse(settings.llm_base_url).hostname or ""
+    return _PROVIDERS.get(host, host or "dịch vụ mô hình")
+
+
+def _api_error(exc: BaseException) -> Optional[BaseException]:
+    """Lỗi gốc từ thư viện openai, bóc qua lớp RetryError của tenacity và chuỗi __cause__."""
+    import openai
+
+    seen, stack = set(), [exc]
+    while stack:
+        e = stack.pop()
+        if e is None or id(e) in seen:
+            continue
+        seen.add(id(e))
+        if isinstance(e, (openai.APIStatusError, openai.APIConnectionError, openai.APITimeoutError)):
+            return e
+        attempt = getattr(e, "last_attempt", None)
+        if attempt is not None:
+            stack.append(attempt.exception())
+        stack += [e.__cause__, e.__context__]
+    return None
+
+
+def explain_error(exc: BaseException) -> Tuple[str, str]:
+    """(lời báo, gợi ý) đọc được cho người dùng. Trả None-tương-đương ("", "") nếu không phải lỗi mô hình.
+
+    Bản trước đưa thẳng str(exc) lên trang, nên người dùng thấy "RetryError[<Future ... raised
+    APIStatusError>]" khi tài khoản hết hạn mức — không ai đoán ra được phải làm gì.
+    """
+    import openai
+
+    e = _api_error(exc)
+    if e is None:
+        return "", ""
+    who = provider_name()
+    if isinstance(e, (openai.APIConnectionError, openai.APITimeoutError)):
+        if is_local():
+            return ("Không kết nối được tới LM Studio.",
+                    "Kiểm tra LM Studio đã bật server chưa (tab Developer → Start Server).")
+        return f"Không kết nối được tới {who}.", "Kiểm tra mạng rồi hỏi lại."
+    code = getattr(e, "status_code", 0)
+    text = str(e).lower()
+    switch = "Có thể đổi sang nhà cung cấp khác hoặc LM Studio bằng các biến LLM_* trong .env."
+    flat = text.replace(" ", "").replace("_", "")
+    # Gói miễn phí giới hạn theo phút và theo ngày; lỗi 429 của Gemini ghi rõ loại nào.
+    if code == 429 and "perminute" in flat:
+        return f"Đã vượt số lượt gọi mỗi phút của {who}.", "Đợi khoảng một phút rồi hỏi lại."
+    if code == 429 and "perday" in flat:
+        return (f"Đã dùng hết số lượt gọi trong ngày của {who}.",
+                f"Hạn mức thường được cấp lại sau nửa đêm theo giờ của nhà cung cấp. {switch}")
+    if code == 402 or "quota" in text or "credit" in text or "balance" in text:
+        return f"Tài khoản {who} đã hết hạn mức hoặc hết tiền.", f"Chờ hạn mức được cấp lại hoặc nạp thêm. {switch}"
+    if code == 429:
+        return f"Đã vượt giới hạn số lượt gọi của {who}.", "Đợi khoảng một phút rồi hỏi lại."
+    if code in (401, 403):
+        return f"Khóa API của {who} bị từ chối.", "Kiểm tra LLM_API_KEY trong .env, khóa có thể đã hết hạn hoặc bị xóa."
+    if code >= 500:
+        return f"{who} đang quá tải hoặc gặp sự cố (HTTP {code}).", "Thử lại sau ít phút."
+    return f"{who} từ chối yêu cầu (HTTP {code}).", ""
 
 
 def ping(timeout: float = 5.0) -> Tuple[bool, str]:

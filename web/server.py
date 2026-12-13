@@ -587,12 +587,16 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             yield _sse({"type": "error", "message": item[1],
                         "hint": item[2] if len(item) > 2 else ""})
         elif kind == "error":
-            message = str(item[1])[:300]
-            low = message.lower()
-            hint = ""
-            if any(k in low for k in ("connect", "refused", "timeout", "10061")):
-                hint = ("Kiểm tra LM Studio đã bật server chưa (tab Developer → Start "
-                        "Server), và Docker đã chạy `docker compose up -d` chưa.")
+            from src.llm.client import explain_error
+
+            # Lỗi từ dịch vụ mô hình: nói rõ hết hạn mức, quá lượt, khóa sai… thay vì in
+            # nguyên "RetryError[<Future …>]" lên trang.
+            message, hint = explain_error(item[1])
+            if not message:
+                message = str(item[1])[:300]
+                low = message.lower()
+                if any(k in low for k in ("connect", "refused", "timeout", "10061")):
+                    hint = "Kiểm tra Docker đã chạy `docker compose up -d` chưa."
             yield _sse({"type": "error", "message": message, "hint": hint})
 
 
