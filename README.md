@@ -66,9 +66,13 @@ Cần: Python 3.13, Docker, và LM Studio **hoặc** khóa API của một dịc
 ```bash
 docker compose up -d                      # Neo4j + Qdrant
 python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe -m pip install -r requirements-pipeline.txt
 cp .env.example .env
 ```
+
+Các nhóm phụ thuộc: `requirements.txt` chỉ để chạy ứng dụng web; `requirements-pipeline.txt` thêm
+những gì các script dựng dữ liệu cần; `requirements-dev.txt` thêm công cụ kiểm tra mã;
+`requirements-eval.txt` cho RAGAS.
 
 Trong `.env`:
 

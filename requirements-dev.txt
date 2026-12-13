@@ -1,0 +1,7 @@
+# Phụ thuộc khi PHÁT TRIỂN. Gồm cả nhóm dựng dữ liệu để chạy được toàn bộ kiểm thử và script.
+-r requirements-pipeline.txt
+
+# Kiểm tra mã: tên chưa định nghĩa, import thừa.  python -m ruff check src web tests scripts
+ruff==0.17.7
+# Vẽ sơ đồ LangGraph ra ASCII khi gỡ lỗi agent.
+grandalf==0.8
