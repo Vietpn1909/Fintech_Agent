@@ -525,6 +525,5 @@ tests/test_export.py        Xuất hồ sơ: số trong tệp trùng đồ thị
 tests/test_web_pages.py     Giao diện: biến CSS, tương phản, chuyển động, ID khớp JS, số minh họa trùng đồ thị
 assets/fonts/               Font Be Vietnam Pro (giấy phép OFL) nhúng vào bản PDF
 run_web.py                  Kiểm tra phụ thuộc rồi khởi động máy chủ
-app/streamlit_app.py        (cũ) Giao diện Streamlit — giữ lại để gỡ lỗi, xem mục Giao diện web
 scripts/                    Các bước chạy, đánh số theo thứ tự
 ```
