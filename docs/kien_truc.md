@@ -480,9 +480,21 @@ src/graph/
     extractor.py            Prompt trích xuất + kiểm tra kết quả
     store.py                Neo4j: nạp dữ liệu và các truy vấn cho agent
 src/agent/
-    tools.py                12 công cụ, Cypher viết sẵn và tham số hóa (không để LLM sinh)
-    graph_agent.py          Sơ đồ trạng thái LangGraph: định tuyến -> thực thi -> suy xét
+    tools.py                Điểm vào của 12 công cụ; tìm văn bản (search_filings) nằm ở đây
+    tool_base.py            Kết nối Neo4j/Qdrant, phân giải tên doanh nghiệp, báo tiến độ nạp
+    tools_financial.py      Tra, so sánh, sàng lọc số liệu; hệ thống có gì về một doanh nghiệp
+    tools_graph.py          Quan hệ quanh một doanh nghiệp, đường đi nhiều bước
+    tools_analysis.py       Hồ sơ, gợi ý đầu tư, so sánh ngành, sở hữu, thay đổi gần đây
+    graph_agent.py          Sơ đồ trạng thái LangGraph: định tuyến -> thực thi -> suy xét -> trả lời
+    agent_prompts.py        Khai báo công cụ, lời nhắc, khuôn JSON (lời nhắc C4 khóa bằng mã băm)
+    agent_context.py        Thu gọn dữ liệu công cụ cho vừa lời nhắc, lịch sử hội thoại
+    agent_guards.py         Chặn sai ngôn ngữ, bỏ cảnh báo bị chép lại, ép đi qua công cụ gợi ý
     verify.py               Đối chiếu từng con số trong câu trả lời với dữ liệu nguồn
+    verify_numbers.py       Đọc con số: bậc độ lớn, dấu âm, phần trăm
+    verify_sources.py       Con số trong dữ liệu công cụ, gắn doanh nghiệp, năm, chỉ tiêu
+    verify_context.py       Năm, chỉ tiêu, ô bảng, đơn vị quanh một con số
+    verify_entities.py      Con số thuộc doanh nghiệp nào
+    verify_claims.py        Ghép ngữ cảnh rồi xét con số có khớp nguồn không
     brief.py                Hồ sơ tự động: bảy bước thu thập, mã lệnh tính mọi con số
     brief_render.py         Dựng hồ sơ thành markdown, LLM chỉ viết lời cho từng mục
     watch.py                Theo dõi & cảnh báo: ảnh nền, so sánh, sáu loại thay đổi
