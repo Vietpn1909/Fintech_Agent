@@ -56,6 +56,17 @@ def is_local() -> bool:
     return (urlparse(settings.llm_base_url).hostname or "") in ("localhost", "127.0.0.1", "::1")
 
 
+def _has_free_object(schema: Any) -> bool:
+    """Khuôn có chỗ nào là đối tượng không liệt kê thuộc tính (tham số tự do) không."""
+    if isinstance(schema, dict):
+        if schema.get("type") == "object" and "properties" not in schema:
+            return True
+        return any(_has_free_object(v) for v in schema.values())
+    if isinstance(schema, list):
+        return any(_has_free_object(v) for v in schema)
+    return False
+
+
 def ping(timeout: float = 5.0) -> Tuple[bool, str]:
     """Máy chủ mô hình có phản hồi và nhận khóa không. Không tốn token nào.
 
@@ -124,7 +135,21 @@ def chat(
     if effort and effort != "default":
         kwargs["reasoning_effort"] = effort
 
-    if json_schema is not None:
+    if json_schema is not None and not is_local() and _has_free_object(json_schema):
+        # ⚠️ ÉP KHUÔN CHẶT LÀM RỖNG THAM SỐ CÔNG CỤ Ở GEMINI VÀ CLAUDE.
+        #
+        # Khuôn định tuyến khai báo `args` là {"type": "object"} không liệt kê thuộc tính, vì mỗi
+        # công cụ có bộ tham số riêng. Ở chế độ strict, Gemini và Claude hiểu đó là "đối tượng
+        # không có thuộc tính nào" và luôn trả `args: {}` — agent gọi lookup_financials không có
+        # tên công ty rồi xin lỗi người dùng. Đo thật với gemini-3.1-flash-lite, cùng một lời
+        # nhắc: strict -> {"args": {}}; json_object -> {"args": {"company": "FPT", ...}}.
+        # LM Studio (Gemma) và DeepSeek điền đủ ở strict, nên LM Studio giữ nguyên đường cũ và các
+        # số đo đã công bố không đổi. Bước thực thi vẫn chặn tên công cụ lạ.
+        kwargs["response_format"] = {"type": "json_object"}
+        kwargs["messages"] = list(messages) + [{"role": "user", "content": (
+            "Chỉ trả về một đối tượng JSON đúng khuôn sau, điền đủ tham số cho từng công cụ: "
+            + json.dumps(json_schema, ensure_ascii=False))}]
+    elif json_schema is not None:
         kwargs["response_format"] = {
             "type": "json_schema",
             "json_schema": {"name": "result", "strict": True, "schema": json_schema},
