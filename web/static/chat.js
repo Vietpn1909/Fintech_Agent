@@ -4,7 +4,7 @@
  *   1. Đọc luồng SSE từ /api/ask và cập nhật trạng thái NGAY KHI từng bước xong.
  *   2. Dựng HTML từ Markdown mà mô hình trả về (tự viết bộ dựng nhỏ, xem bên dưới).
  *   3. Gấp dấu vết suy luận lại dưới mỗi câu trả lời — giữ được, mà không làm rối mắt.
- *   4. Dừng câu đang chạy, tìm và đổi tên trong lịch sử.
+ *   4. Dừng câu đang chạy, sao chép câu trả lời, tìm và đổi tên trong lịch sử.
  */
 
 'use strict';
@@ -267,12 +267,16 @@ function addExport(row, data) {
 }
 
 /* Mọi thứ nằm dưới chữ của câu trả lời, cùng một thứ tự cho lượt vừa trả lời và lượt mở lại. */
-function addExtras(body, { period }) {
+function addExtras(body, text, { period }) {
   addPeriod(body, period);
   const row = document.createElement('div');
   row.className = 'actions';
+  row.innerHTML = `<button type="button" class="copy-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15h-.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+      <span role="status">Sao chép</span></button>`;
   addExport(row, period);
   body.appendChild(row);
+  copySource.set(body, text);
 }
 
 /* Câu trả lời bị dừng giữa chừng. Chữ dở dang chưa qua lớp đối chiếu số, phải nói ra ngay dưới nó:
@@ -281,6 +285,57 @@ const STOPPED_PARTIAL = 'Bạn đã dừng câu trả lời này. Phần trên c
 const STOPPED_EMPTY = 'Bạn đã dừng trước khi có câu trả lời.';
 function renderStopped(body, text) {
   body.innerHTML = `${md(text)}<p class="stopped">${esc(text ? STOPPED_PARTIAL : STOPPED_EMPTY)}</p>`;
+}
+
+// ══════════════════════════════════════════════ sao chép
+
+const copySource = new WeakMap();   // khối câu trả lời -> Markdown gốc
+
+/* Bản chữ thuần: bỏ ký hiệu Markdown, bảng thành các cột cách nhau bằng tab để dán vào Excel. */
+function plainText(src) {
+  return String(src || '').split('\n')
+    .filter((l) => !/^\s*\|[\s|:\-]+\|\s*$/.test(l))
+    .map((l) => (/^\s*\|.*\|\s*$/.test(l)
+      ? l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()).join('\t') : l))
+    .map((l) => l.replace(/^#{1,6}\s+/, '').replace(/^-{3,}$/, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1'))
+    .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* Trình duyệt chỉ mở navigator.clipboard trên https và localhost. Mở qua địa chỉ mạng LAN (http) thì
+ * không có, nên phải có đường dự phòng là lệnh sao chép kiểu cũ. */
+async function copyAnswer(body) {
+  const src = copySource.get(body) || '';
+  const period = body.querySelector('.period')?.textContent || '';
+  const plain = [plainText(src), period].filter(Boolean).join('\n\n');
+  const rich = md(src) + (period ? `<p>${esc(period)}</p>` : '');
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/plain': new Blob([plain], { type: 'text/plain' }),
+        'text/html': new Blob([rich], { type: 'text/html' }),
+      })]);
+      return true;
+    } catch (_) { /* bị từ chối quyền: thử cách dưới */ }
+  }
+  let written = false;
+  const onCopy = (e) => {
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', plain);
+    e.clipboardData.setData('text/html', rich);
+    written = true;
+  };
+  document.addEventListener('copy', onCopy);
+  try { return document.execCommand('copy') && written; } finally { document.removeEventListener('copy', onCopy); }
+}
+
+async function onCopyClick(btn) {
+  const label = btn.querySelector('span');
+  const ok = await copyAnswer(btn.closest('.body')).catch(() => false);
+  label.textContent = ok ? 'Đã chép' : 'Không chép được';
+  btn.classList.toggle('done', ok);
+  clearTimeout(btn.resetTimer);
+  btn.resetTimer = setTimeout(() => { label.textContent = 'Sao chép'; btn.classList.remove('done'); }, 1800);
 }
 
 /* Tải bằng fetch thay vì một đường dẫn thẳng: lỗi (mã không có số liệu, máy chủ hỏng) hiện ngay
@@ -322,6 +377,8 @@ async function saveProfile(btn) {
 thread.addEventListener('click', (e) => {
   const btn = e.target.closest('.export button');
   if (btn) saveProfile(btn);
+  const copy = e.target.closest('.copy-btn');
+  if (copy) onCopyClick(copy);
 });
 
 // ══════════════════════════════════════════════ vòng hỏi–đáp
@@ -452,7 +509,7 @@ async function submit(question) {
     const finish = (period) => {
       if (extrasAdded) return;
       extrasAdded = true;
-      addExtras(body, { period });
+      addExtras(body, streamed, { period });
     };
 
     while (true) {
@@ -795,7 +852,7 @@ async function openSession(id) {
           renderStopped(body, m.content);
         } else {
           body.innerHTML = md(m.content);
-          addExtras(body, { period: meta.data_period });
+          addExtras(body, m.content, { period: meta.data_period });
         }
       }
     }

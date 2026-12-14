@@ -132,10 +132,19 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .stopped{margin:12px 0 0;padding:9px 13px;border-left:3px solid var(--amber);background:var(--bg-warm);
   border-radius:0 8px 8px 0;font-size:13.5px;color:var(--body);line-height:1.55}
 
-/* ═══════════════════════════════════════════════ tải hồ sơ */
+/* ═══════════════════════════════════════════════ sao chép và tải hồ sơ */
 
 .actions{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;
   animation:rise .4s var(--ease) .06s both}
+.copy-btn{
+  display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 12px;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-2);border-radius:9px;
+  transition:border-color .18s,background .18s,transform .14s var(--ease);
+}
+.copy-btn:hover{border-color:var(--sky);background:var(--bg-sky)}
+.copy-btn:active{transform:scale(.96)}
+.copy-btn.done{color:var(--mint-ink);border-color:var(--mint);background:var(--bg-mint)}
 .export{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;
   color:var(--muted)}
 .export b{color:var(--ink);font-weight:600}
@@ -335,7 +344,7 @@ body.sb-off{--sb-w:0px}
   .chead .brand{min-width:44px;min-height:44px;justify-content:center;margin-left:0}
   .chead .status{padding:6px 10px}
   .sb-toggle{width:44px;height:44px;display:grid;place-items:center;padding:0;top:9px;left:calc(var(--sb-w) + 8px)}
-  .export select,.export button,.sb-search input,.sb-rename{min-height:44px}
+  .export select,.export button,.copy-btn,.sb-search input,.sb-rename{min-height:44px}
   /* 16px: nhỏ hơn thì iOS tự phóng to trang khi chạm vào ô nhập. */
   .sb-search input,.sb-rename{font-size:16px}
   /* Nhãn và thông báo mỗi thứ một hàng, để ô chọn và hai nút ở chung một hàng. */
@@ -346,5 +355,5 @@ body.sb-off{--sb-w:0px}
 /* Màn hình cảm ứng không có "rê chuột": nút đổi tên và xóa phiên phải luôn thấy được và đủ lớn để bấm. */
 @media (hover:none){
   .sb-act{opacity:1;min-width:44px;min-height:44px;display:grid;place-items:center}
-  .export select,.export button{min-height:44px}
+  .export select,.export button,.copy-btn{min-height:44px}
 }

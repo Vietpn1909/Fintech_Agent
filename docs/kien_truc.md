@@ -518,7 +518,7 @@ web/static/styles.css       Hệ thiết kế dùng chung: màu, nút, chuyển 
 web/static/chat.css         Riêng cho trang trò chuyện
 web/static/fonts/           Font Be Vietnam Pro tự lưu, không gọi Google Fonts
 web/static/home.js          Đổ số liệu thật, màn minh họa câu trả lời, hiện dần khi cuộn, đếm số
-web/static/chat.js          Đọc SSE, dựng Markdown, gấp dấu vết, dừng, tìm và đổi tên phiên
+web/static/chat.js          Đọc SSE, dựng Markdown, gấp dấu vết, dừng, sao chép, tìm và đổi tên phiên
 src/graph/curation.py       Áp bảng dọn thực thể NGAY TẠI bước nạp (bền qua chạy lại)
 src/ingest/vietnam.py       Tầng số liệu doanh nghiệp Việt Nam, gọi thẳng API VCI
 config/entity_merges.json   Danh sách gộp/xóa node đồ thị — DUYỆT BẰNG TAY
