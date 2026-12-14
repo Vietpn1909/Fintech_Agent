@@ -1,4 +1,4 @@
-"""Kiểm dừng câu trả lời.
+"""Kiểm dừng câu trả lời, tìm và đổi tên phiên.
 
 Không cần dịch vụ nào: agent được thay bằng bản giả, lịch sử ghi vào tệp tạm.
 
@@ -224,9 +224,54 @@ def group_2() -> None:
     check("đã trả lời xong thì không dừng được nữa", run.stop() is False)
 
 
+# ======================================================================================
+# NHÓM 3 — Tìm kiếm và đổi tên
+# ======================================================================================
+
+
+def group_3() -> None:
+    header("NHÓM 3 — Tìm kiếm và đổi tên phiên")
+    client = TestClient(server.app, headers={"X-Access-Token": server.ACCESS_TOKEN})
+    a, b = store.create_session()["id"], store.create_session()["id"]
+    store.add_message(a, "user", "Doanh thu của Hòa Phát năm 2025?")
+    store.add_message(a, "assistant", "Doanh thu là **156.116 tỷ đồng**, giá vốn cũng tăng theo giá quặng sắt.")
+    store.add_message(b, "user", "Ai đứng sau Đạm Cà Mau?")
+    find = lambda q: [s["id"] for s in client.get("/api/sessions", params={"q": q}).json()["sessions"]]  # noqa: E731
+    for q in ("Hòa Phát", "hoa phat", "HOA PHAT", "phat hoa", "hòa phát"):
+        check(f"tìm “{q}” ra đúng phiên", find(q) == [a], find(q))
+    check("đ và d coi như nhau", find("dam ca mau") == [b] and find("ĐẠM") == [b])
+    check("tìm trong nội dung câu trả lời", find("quang sat") == [a])
+    check("từ nằm vắt qua dấu in đậm vẫn khớp", find("la 156.116") == [a])
+    check("không có thì trả rỗng", find("khongcogi") == [])
+    check("ký tự đặc biệt của LIKE không khớp bừa", find("%") == [] and find("_") == [])
+    found = client.get("/api/sessions", params={"q": "quang sat"}).json()["sessions"][0]
+    check("khớp ở nội dung thì kèm đoạn trích có từ đó", "quặng sắt" in (found["snippet"] or ""), found)
+    check("khớp ở tên thì không cần đoạn trích",
+          client.get("/api/sessions", params={"q": "hoa phat"}).json()["sessions"][0]["snippet"] is None)
+    check("ô tìm trống trả cả danh sách", {a, b} <= set(find("")) and {a, b} <= set(find("   ")))
+    for text in ("Ngân hàng Á Châu", "ĐẠM Phú Mỹ", "İstanbul", "ấx"):
+        check(f"bỏ dấu giữ nguyên độ dài: {text!r}", len(store._fold(text)) == len(text))
+
+    before = store.get_session(a)["updated_at"]
+    res = client.patch(f"/api/sessions/{a}", json={"title": "  Theo dõi   HPG  "})
+    check("đổi tên: gọn khoảng trắng, trả lại tên đã lưu",
+          res.json()["title"] == "Theo dõi HPG" == store.get_session(a)["title"])
+    check("đổi tên không đẩy phiên lên đầu danh sách", store.get_session(a)["updated_at"] == before)
+    check("tên mới tìm được, tên cũ vẫn tìm được qua câu hỏi", find("theo doi") == [a] and find("hoa phat") == [a])
+    check("tên rỗng bị từ chối, tên cũ còn nguyên",
+          client.patch(f"/api/sessions/{a}", json={"title": "   "}).status_code == 422
+          and store.get_session(a)["title"] == "Theo dõi HPG")
+    store.add_message(a, "user", "Câu hỏi tiếp theo")
+    check("hỏi tiếp không ghi đè tên đã đặt", store.get_session(a)["title"] == "Theo dõi HPG")
+    long = client.patch(f"/api/sessions/{a}", json={"title": "x" * 100}).json()["title"]
+    check("tên quá dài bị cắt, và giao diện nhận đúng tên đã cắt", long == "x" * store.TITLE_CHARS)
+    check("phiên không tồn tại: 404", client.patch("/api/sessions/khong", json={"title": "a"}).status_code == 404)
+
+
 if __name__ == "__main__":
     group_1()
     group_2()
+    group_3()
     print()
     if failures:
         print(f"CÓ {len(failures)} CA SAI")

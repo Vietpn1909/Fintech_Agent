@@ -31,8 +31,10 @@ dự án này được dựng lên để chặn.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import time
+import unicodedata
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -103,6 +105,71 @@ def list_sessions(limit: int = 100) -> List[Dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
+def clean_title(title: str) -> str:
+    return " ".join((title or "").split())[:TITLE_CHARS].strip()
+
+
+def _fold(text: str) -> str:
+    """Chữ thường, bỏ dấu, GIỮ NGUYÊN ĐỘ DÀI — để vị trí tìm thấy ở đây cắt đúng đoạn trong chữ gốc.
+
+    Người dùng gõ "hoa phat" lẫn "Hòa Phát"; LIKE của SQLite không bỏ dấu, và chỉ không phân biệt
+    hoa thường với chữ ASCII nên "đ" với "Đ" cũng là hai chữ khác nhau.
+    """
+    out = []
+    for ch in text:
+        base = unicodedata.normalize("NFD", ch.lower())[:1]
+        out.append("d" if base == "đ" else base)
+    return "".join(out)
+
+
+_SNIPPET_BEFORE, _SNIPPET_AFTER = 28, 72
+
+
+def _snippet(text: str, word: str) -> str:
+    at = _fold(text).find(word)
+    start = max(0, at - _SNIPPET_BEFORE)
+    piece = text[start: at + _SNIPPET_AFTER]
+    if start:
+        piece = piece.split(" ", 1)[-1]  # bỏ từ bị cắt đôi ở đầu
+    return ("…" if start else "") + piece.strip() + ("…" if at + _SNIPPET_AFTER < len(text) else "")
+
+
+def search_sessions(query: str, limit: int = 50) -> List[Dict[str, Any]]:
+    """Phiên có TÊN, hoặc có MỘT tin nhắn, chứa đủ mọi từ cần tìm (không phân biệt dấu, thứ tự).
+
+    Duyệt bằng Python thay vì chỉ mục toàn văn: nhật ký của một người dùng chỉ vài nghìn tin nhắn.
+    Khớp ở nội dung thì kèm đoạn trích, không thì người dùng không hiểu vì sao phiên đó hiện ra.
+    """
+    words = _fold(unicodedata.normalize("NFC", query)).split()
+    if not words:
+        return list_sessions(limit)
+    init()
+    with _connect() as conn:
+        sessions = conn.execute(
+            "SELECT id, title, created_at, updated_at FROM sessions ORDER BY updated_at DESC"
+        ).fetchall()
+        out: List[Dict[str, Any]] = []
+        for s in sessions:
+            folded = _fold(s["title"] or "")
+            snippet = None
+            if not all(w in folded for w in words):
+                for m in conn.execute("SELECT content FROM messages WHERE session_id = ? ORDER BY id",
+                                      (s["id"],)):
+                    # Bỏ ký hiệu Markdown trước: từ cần tìm có thể nằm vắt qua dấu in đậm.
+                    text = " ".join(re.sub(r"[*`#|]+", " ",
+                                           unicodedata.normalize("NFC", m["content"])).split())
+                    folded = _fold(text)
+                    if all(w in folded for w in words):
+                        snippet = _snippet(text, words[0])
+                        break
+                else:
+                    continue
+            out.append({**dict(s), "snippet": snippet})
+            if len(out) >= limit:
+                break
+    return out
+
+
 def get_session(session_id: str) -> Optional[Dict[str, Any]]:
     init()
     with _connect() as conn:
@@ -170,7 +237,7 @@ def rename_session(session_id: str, title: str) -> bool:
     init()
     with _connect() as conn:
         cur = conn.execute("UPDATE sessions SET title = ? WHERE id = ?",
-                           (" ".join(title.split())[:TITLE_CHARS], session_id))
+                           (clean_title(title), session_id))
     return cur.rowcount > 0
 
 

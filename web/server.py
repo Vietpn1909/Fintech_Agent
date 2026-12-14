@@ -65,7 +65,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -715,7 +715,9 @@ def _ask_sync_locked(req: AskRequest, agent_ask) -> Dict[str, Any]:
 
 
 @app.get("/api/sessions")
-def list_sessions() -> Dict[str, Any]:
+def list_sessions(q: str = Query(default="", max_length=200)) -> Dict[str, Any]:
+    if q.strip():
+        return {"sessions": chat_store.search_sessions(q)}
     return {"sessions": chat_store.list_sessions()}
 
 
@@ -734,9 +736,13 @@ def read_session(session_id: str) -> Dict[str, Any]:
 
 @app.patch("/api/sessions/{session_id}")
 def rename_session(session_id: str, req: SessionRequest) -> Dict[str, Any]:
-    if not chat_store.rename_session(session_id, req.title):
+    title = chat_store.clean_title(req.title)
+    # Tên rỗng khiến câu hỏi kế tiếp âm thầm trở thành tên mới — xem `add_message`.
+    if not title:
+        raise HTTPException(422, "Tên cuộc trò chuyện không được để trống.")
+    if not chat_store.rename_session(session_id, title):
         raise HTTPException(404, "Không có phiên này")
-    return {"ok": True, "title": req.title}
+    return {"ok": True, "title": title}
 
 
 @app.delete("/api/sessions/{session_id}")

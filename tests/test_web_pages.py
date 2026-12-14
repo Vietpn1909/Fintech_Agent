@@ -198,6 +198,8 @@ def group_3() -> None:
     welcome_html = re.search(r'<div class="welcome" id="welcome">(.*?)<div class="suggest"', PAGES["chat"], re.S).group(1)
     welcome_js = re.search(r'<div class="welcome" id="welcome">(.*?)<div class="suggest"', SCRIPTS["chat"], re.S).group(1)
     squash = lambda s: re.sub(r"\s+", " ", s).strip()  # noqa: E731
+    from src.chat.store import TITLE_CHARS
+    check("ô đổi tên giới hạn đúng độ dài máy chủ lưu", f"maxLength = {TITLE_CHARS};" in SCRIPTS["chat"])
     check("câu trả lời bị dừng nói rõ là chưa đối chiếu", "chưa được đối chiếu với dữ liệu nguồn" in SCRIPTS["chat"])
 
     check("màn chào trong JS giống hệt trong HTML", squash(welcome_html) == squash(welcome_js))

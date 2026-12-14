@@ -257,24 +257,40 @@ body.sb-off{--sb-w:0px}
 .sb-list::-webkit-scrollbar{width:8px}
 .sb-list::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 
+.sb-search{position:relative;margin-top:9px}
+.sb-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.sb-search input,.sb-rename{
+  width:100%;min-height:38px;font-family:inherit;font-size:13.5px;color:var(--ink);background:var(--card);
+  border:1px solid var(--line-2);border-radius:10px}
+.sb-search input{padding:7px 8px 7px 34px}
+.sb-search input::placeholder{color:var(--faint)}
+.sb-rename{padding:7px 9px}
+.sb-search input:focus-visible,.sb-rename:focus-visible{
+  outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(22,82,240,.15)}
+
 .sb-item{
-  display:flex;align-items:center;gap:6px;width:100%;
-  padding:9px 8px 9px 10px;margin-bottom:2px;border-radius:9px;
+  display:flex;align-items:center;gap:1px;width:100%;
+  padding:2px 5px 2px 2px;margin-bottom:2px;border-radius:9px;
   cursor:pointer;transition:background .15s var(--ease)
 }
 .sb-item:hover{background:var(--card)}
 .sb-item.on{background:var(--card);box-shadow:inset 3px 0 0 var(--sky),var(--sh-1)}
-.sb-title{
-  flex:1 1 auto;min-width:0;font-size:13.2px;color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+.sb-open{
+  flex:1 1 auto;min-width:0;display:block;padding:6px 4px 6px 9px;border:0;background:none;
+  font:inherit;line-height:1.4;text-align:left;cursor:pointer
 }
+.sb-title,.sb-when{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-title{font-size:13.2px;color:var(--ink)}
+.sb-when{font-size:11.5px;color:var(--muted)}
+.sb-snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin:1px 0;font-size:12px;color:var(--body)}
 .sb-item.on .sb-title{font-weight:600}
-.sb-del{
+.sb-act{
   flex:0 0 auto;opacity:0;border:0;background:none;color:var(--muted);
-  cursor:pointer;padding:3px;border-radius:6px;line-height:0;transition:all .15s var(--ease)
+  cursor:pointer;padding:5px;border-radius:6px;line-height:0;transition:all .15s var(--ease)
 }
-.sb-item:hover .sb-del{opacity:1}
-.sb-item:focus-within .sb-del,.sb-del:focus-visible{opacity:1}
+.sb-item:hover .sb-act,.sb-item:focus-within .sb-act{opacity:1}
+.sb-act:hover{color:var(--sky-ink);background:var(--bg-sky)}
 .sb-del:hover{color:#dc2626;background:#fee2e2}
 .sb-empty{padding:14px 10px;font-size:12.8px;color:var(--muted);line-height:1.55}
 .sb-foot{
@@ -297,13 +313,13 @@ body.sb-off{--sb-w:0px}
 /* Màn hình hẹp: thanh bên phủ lên nội dung thay vì chen chỗ, và mặc định ẩn. */
 @media (max-width:900px){
   :root{--sb-w:0px}
-  body.sb-on{--sb-w:264px}
+  body.sb-on{--sb-w:min(310px,86vw)}
   body.sb-on .sidebar{box-shadow:var(--sh-2)}
   .chead,.scroller,.dock{margin-left:0}
 }
 
 /* ĐỂ CUỐI FILE: cùng độ ưu tiên thì khai báo sau thắng. Đứng trước phần thanh bên thì .sb-toggle,
-   .chead và .sb-del ở dưới đè mất, và nút xóa phiên không bao giờ hiện trên màn hình cảm ứng. */
+   .chead và .sb-act ở dưới đè mất, và nút đổi tên và xóa phiên không bao giờ hiện trên màn hình cảm ứng. */
 @media (max-width:640px){
   .suggest{grid-template-columns:1fr}
   .thread{padding-top:22px}
@@ -319,14 +335,16 @@ body.sb-off{--sb-w:0px}
   .chead .brand{min-width:44px;min-height:44px;justify-content:center;margin-left:0}
   .chead .status{padding:6px 10px}
   .sb-toggle{width:44px;height:44px;display:grid;place-items:center;padding:0;top:9px;left:calc(var(--sb-w) + 8px)}
-  .export select,.export button{min-height:44px}
+  .export select,.export button,.sb-search input,.sb-rename{min-height:44px}
+  /* 16px: nhỏ hơn thì iOS tự phóng to trang khi chạm vào ô nhập. */
+  .sb-search input,.sb-rename{font-size:16px}
   /* Nhãn và thông báo mỗi thứ một hàng, để ô chọn và hai nút ở chung một hàng. */
   .export>span:first-child,.export .export-msg:not(:empty){flex-basis:100%}
   .sb-item{min-height:44px}
   .sb-new{min-height:44px}
 }
-/* Màn hình cảm ứng không có "rê chuột": nút xóa phiên phải luôn thấy được và đủ lớn để bấm. */
+/* Màn hình cảm ứng không có "rê chuột": nút đổi tên và xóa phiên phải luôn thấy được và đủ lớn để bấm. */
 @media (hover:none){
-  .sb-del{opacity:1;min-width:44px;min-height:44px;display:grid;place-items:center}
+  .sb-act{opacity:1;min-width:44px;min-height:44px;display:grid;place-items:center}
   .export select,.export button{min-height:44px}
 }

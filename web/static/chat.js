@@ -4,7 +4,7 @@
  *   1. Đọc luồng SSE từ /api/ask và cập nhật trạng thái NGAY KHI từng bước xong.
  *   2. Dựng HTML từ Markdown mà mô hình trả về (tự viết bộ dựng nhỏ, xem bên dưới).
  *   3. Gấp dấu vết suy luận lại dưới mỗi câu trả lời — giữ được, mà không làm rối mắt.
- *   4. Dừng câu đang chạy.
+ *   4. Dừng câu đang chạy, tìm và đổi tên trong lịch sử.
  */
 
 'use strict';
@@ -645,28 +645,94 @@ function fmtWhen(ts) {
   return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
 }
 
+const ICON_EDIT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
+const ICON_DELETE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+const UNTITLED = 'Cuộc trò chuyện mới';
+
+let searchText = '';        // đang lọc danh sách theo từ này
+let renaming = null;        // mã phiên đang sửa tên; vẽ lại danh sách lúc này là mất chữ đang gõ
+
 function renderSessions() {
-  if (!SB.list) return;
+  if (!SB.list || renaming) return;
   if (!sessions.length) {
-    SB.list.innerHTML = '<p class="sb-empty">Chưa có cuộc trò chuyện nào. Hỏi một câu để bắt đầu.</p>';
+    SB.list.innerHTML = searchText
+      ? `<p class="sb-empty">Không có cuộc trò chuyện nào chứa “${esc(searchText)}”.</p>`
+      : '<p class="sb-empty">Chưa có cuộc trò chuyện nào. Hỏi một câu để bắt đầu.</p>';
     return;
   }
-  SB.list.innerHTML = sessions.map((x) => `
-    <div class="sb-item${x.id === currentSession ? ' on' : ''}" data-id="${esc(x.id)}">
-      <span class="sb-title" title="${esc(x.title || 'Cuộc trò chuyện mới')}">${esc(x.title || 'Cuộc trò chuyện mới')}</span>
-      <span class="sb-when" style="font-size:11px;color:var(--muted);flex:0 0 auto">${fmtWhen(x.updated_at)}</span>
-      <button class="sb-del" data-del="${esc(x.id)}" title="Xóa cuộc trò chuyện này" aria-label="Xóa">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+  SB.list.innerHTML = sessions.map((x) => {
+    const title = esc(x.title || UNTITLED);
+    const on = x.id === currentSession;
+    return `
+    <div class="sb-item${on ? ' on' : ''}" data-id="${esc(x.id)}">
+      <button class="sb-open" type="button" title="${title}"${on ? ' aria-current="true"' : ''}>
+        <span class="sb-title">${title}</span>
+        ${x.snippet ? `<span class="sb-snippet">${esc(x.snippet)}</span>` : ''}
+        <span class="sb-when">${fmtWhen(x.updated_at)}</span>
       </button>
-    </div>`).join('');
+      <button class="sb-act" type="button" data-rename="${esc(x.id)}" title="Đổi tên" aria-label="Đổi tên: ${title}">${ICON_EDIT}</button>
+      <button class="sb-act sb-del" type="button" data-del="${esc(x.id)}" title="Xóa cuộc trò chuyện này" aria-label="Xóa: ${title}">${ICON_DELETE}</button>
+    </div>`;
+  }).join('');
 }
 
+let listRequest = 0;
 async function loadSessions() {
+  const mine = ++listRequest;
   try {
-    const data = await (await fetch('/api/sessions')).json();
+    const res = await fetch('/api/sessions' + (searchText ? `?q=${encodeURIComponent(searchText)}` : ''));
+    if (!res.ok) return;
+    const data = await res.json();
+    // Gõ nhanh thì nhiều lời gọi chồng nhau; lời gọi cũ về sau không được đè kết quả mới.
+    if (mine !== listRequest) return;
     sessions = data.sessions || [];
     renderSessions();
   } catch { /* không có danh sách thì trang vẫn hỏi đáp được */ }
+}
+
+/* Sửa tên ngay tại chỗ: Enter hoặc bấm ra ngoài để lưu, Esc để bỏ. */
+function startRename(id) {
+  const item = [...SB.list.querySelectorAll('.sb-item')].find((el) => el.dataset.id === id);
+  const session = sessions.find((x) => x.id === id);
+  if (!item || !session || renaming) return;
+  renaming = id;
+  const field = document.createElement('input');
+  field.className = 'sb-rename';
+  field.maxLength = 60;                       // bằng TITLE_CHARS trong src/chat/store.py
+  field.value = session.title || '';
+  field.setAttribute('aria-label', 'Tên mới của cuộc trò chuyện');
+  item.replaceChildren(field);
+  field.focus();
+  field.select();
+
+  let closing = false;
+  const close = async (save) => {
+    if (closing) return;
+    closing = true;
+    const title = field.value.trim();
+    if (save && title && title !== session.title) {
+      const res = await fetch('/api/sessions/' + encodeURIComponent(id), {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }),
+      }).catch(() => null);
+      if (!res || (!res.ok && res.status !== 404)) {
+        // Giữ ô sửa và chữ đã gõ, không âm thầm quay về tên cũ.
+        closing = false;
+        field.setCustomValidity('Chưa đổi được tên. Nhấn Enter để thử lại, Esc để bỏ.');
+        field.reportValidity();
+        return;
+      }
+      if (res.ok) session.title = (await res.json()).title;
+    }
+    renaming = null;
+    renderSessions();
+    loadSessions();
+  };
+  field.addEventListener('input', () => field.setCustomValidity(''));
+  field.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); close(true); }
+    if (e.key === 'Escape') close(false);
+  });
+  field.addEventListener('blur', () => close(true));
 }
 
 // ⚠️ KHÔNG TẠO PHIÊN KHI BẤM "MỚI".
@@ -750,9 +816,18 @@ async function deleteSession(id) {
 
 SB.list?.addEventListener('click', (e) => {
   const del = e.target.closest('[data-del]');
-  if (del) { e.stopPropagation(); deleteSession(del.dataset.del); return; }
+  if (del) { deleteSession(del.dataset.del); return; }
+  const edit = e.target.closest('[data-rename]');
+  if (edit) { startRename(edit.dataset.rename); return; }
   const item = e.target.closest('.sb-item');
-  if (item) openSession(item.dataset.id);
+  if (item && item.dataset.id !== renaming) openSession(item.dataset.id);
+});
+
+let searchTimer = 0;
+$('#sbSearch').addEventListener('input', (e) => {
+  searchText = e.target.value.trim();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadSessions, searchText ? 220 : 0);
 });
 
 SB.newBtn?.addEventListener('click', () => { if (!busy) startNew(); });
