@@ -17,6 +17,7 @@ tới tay người đọc.
 - **Hồ sơ tự động, so sánh ngành, mạng lưới sở hữu nhiều tầng.**
 - **Gợi ý đầu tư** (Nên mua / Theo dõi / Tránh) cho doanh nghiệp Việt Nam theo công thức công bố,
   kèm P/E, P/B tham khảo và danh sách những gì chưa xét.
+- **Biểu đồ kèm câu trả lời**, vẽ từ số gốc trong cơ sở dữ liệu chứ không từ chữ mô hình viết.
 - **Dừng câu đang chạy, sao chép câu trả lời, tìm và đổi tên** trong lịch sử trò chuyện.
 - **Xuất hồ sơ doanh nghiệp ra PDF hoặc Excel**, dựng thẳng từ dữ liệu, không qua mô hình ngôn ngữ.
 - **Theo dõi & cảnh báo** khi số liệu của doanh nghiệp thay đổi, kể cả năm cũ bị khai lại.

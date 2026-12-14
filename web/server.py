@@ -420,6 +420,16 @@ def _data_period(final: Dict[str, Any]) -> Dict[str, Any]:
         return {"items": [], "them": 0}
 
 
+def _charts(final: Dict[str, Any]) -> list:
+    """Biểu đồ kèm câu trả lời — xem src/agent/chart_data.py. Phần phụ, hỏng thì không có biểu đồ."""
+    try:
+        from src.agent.chart_data import build_charts
+        return build_charts(final.get("observations") or [], final.get("answer") or "")
+    except Exception:  # noqa: BLE001
+        logs.get("web").exception("web.charts_failed")
+        return []
+
+
 def _sse(event: Dict[str, Any]) -> str:
     return f"data: {json.dumps(event, ensure_ascii=False, default=str)}\n\n"
 
@@ -552,6 +562,9 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             # cuối từ bản đầy đủ, nên không lệ thuộc vào việc ghép các mẩu có chuẩn hay
             # không. Client cũ chỉ nghe `answer` cũng vẫn chạy đúng.
             events.put(("answer", answer))
+            extras["charts"] = _charts(final)
+            if extras["charts"]:
+                events.put(("charts", extras["charts"]))
             extras["data_period"] = _data_period(final)
             if extras["data_period"]["items"]:
                 events.put(("period", extras["data_period"]))
@@ -588,7 +601,8 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
                         {"seconds": round(time.time() - started, 1),
                          "rounds": final.get("round", 0),
                          "number_check": final.get("number_check"),
-                         "data_period": extras.get("data_period")},
+                         "data_period": extras.get("data_period"),
+                         "charts": extras.get("charts") or None},
                     )
             except Exception:  # noqa: BLE001
                 logs.get("web").exception("web.cleanup_failed", extra={"trace_id": trace_id})
@@ -611,6 +625,8 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             yield _sse({"type": "run", "id": item[1]})
         elif kind == "stopped":
             yield _sse({"type": "stopped", "text": item[1]})
+        elif kind == "charts":
+            yield _sse({"type": "charts", "items": item[1]})
         elif kind == "token":
             yield _sse({"type": "token", "text": item[1]})
         elif kind == "step":

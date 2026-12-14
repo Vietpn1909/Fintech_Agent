@@ -5,6 +5,8 @@
  *   2. Dựng HTML từ Markdown mà mô hình trả về (tự viết bộ dựng nhỏ, xem bên dưới).
  *   3. Gấp dấu vết suy luận lại dưới mỗi câu trả lời — giữ được, mà không làm rối mắt.
  *   4. Dừng câu đang chạy, sao chép câu trả lời, tìm và đổi tên trong lịch sử.
+ *
+ * Biểu đồ vẽ ở charts.js.
  */
 
 'use strict';
@@ -150,7 +152,7 @@ function scrollDown(force) {
   if (force || near) scroller.scrollTop = scroller.scrollHeight;
 }
 
-/* Câu trả lời vừa xong, kỳ số liệu và các nút hiện thêm bên dưới. Cuộn xuống để thấy chúng, nhưng dừng khi
+/* Câu trả lời vừa xong, biểu đồ và các nút hiện thêm bên dưới. Cuộn xuống để thấy chúng, nhưng dừng khi
  * câu hỏi chạm mép trên: kéo hẳn xuống đáy thì phần đầu của câu trả lời dài trôi mất. Không bao giờ
  * cuộn ngược lên, người dùng có thể đang đọc ở đoạn cuối.
  * `add` phải chạy bên trong: thêm xong mới đo thì một khối cao 500px làm người đang ở đáy bị tính
@@ -267,7 +269,8 @@ function addExport(row, data) {
 }
 
 /* Mọi thứ nằm dưới chữ của câu trả lời, cùng một thứ tự cho lượt vừa trả lời và lượt mở lại. */
-function addExtras(body, text, { period }) {
+function addExtras(body, text, { charts, period }) {
+  if (charts && charts.length && window.FinCharts) body.appendChild(window.FinCharts.render(charts));
   addPeriod(body, period);
   const row = document.createElement('div');
   row.className = 'actions';
@@ -505,11 +508,11 @@ async function submit(question) {
     const dec = new TextDecoder();
     let buf = '';
     let secs = 0, rounds = 0;
-    let extrasAdded = false;
+    let charts = null, extrasAdded = false;
     const finish = (period) => {
       if (extrasAdded) return;
       extrasAdded = true;
-      addExtras(body, streamed, { period });
+      addExtras(body, streamed, { charts, period });
     };
 
     while (true) {
@@ -574,10 +577,12 @@ async function submit(question) {
           // không phụ thuộc vào việc ghép các mẩu có sót gì không.
           streamed = ev.text;
           // Không còn chữ nào tới sau bản này. Một khung hình đã hẹn từ mẩu cuối mà vẽ sau
-          // dòng này sẽ dựng lại cả khối và xóa mất kỳ số liệu và các nút gắn phía dưới.
+          // dòng này sẽ dựng lại cả khối và xóa mất biểu đồ, kỳ số liệu và các nút gắn phía dưới.
           frozen = true;
           body.innerHTML = md(ev.text);
           scrollDown();
+        } else if (ev.type === 'charts') {
+          charts = ev.items;
         } else if (ev.type === 'period') {
           settle(body, () => finish(ev.data));
         } else if (ev.type === 'done') {
@@ -852,7 +857,7 @@ async function openSession(id) {
           renderStopped(body, m.content);
         } else {
           body.innerHTML = md(m.content);
-          addExtras(body, m.content, { period: meta.data_period });
+          addExtras(body, m.content, { charts: meta.charts, period: meta.data_period });
         }
       }
     }

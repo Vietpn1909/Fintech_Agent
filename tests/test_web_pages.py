@@ -22,7 +22,7 @@ from config.settings import settings  # noqa: F401 — chỉnh stdout sang UTF-8
 
 STATIC = ROOT / "web" / "static"
 PAGES = {name: (STATIC / f"{name}.html").read_text(encoding="utf-8") for name in ("index", "chat", "watch")}
-SCRIPTS = {name: (STATIC / f"{name}.js").read_text(encoding="utf-8") for name in ("home", "chat", "watch")}
+SCRIPTS = {name: (STATIC / f"{name}.js").read_text(encoding="utf-8") for name in ("home", "chat", "charts", "watch")}
 STYLES = {name: (STATIC / f"{name}.css").read_text(encoding="utf-8") for name in ("styles", "chat")}
 ALL_CSS = "\n".join(STYLES.values()) + "\n".join(PAGES.values())
 
@@ -198,6 +198,18 @@ def group_3() -> None:
     welcome_html = re.search(r'<div class="welcome" id="welcome">(.*?)<div class="suggest"', PAGES["chat"], re.S).group(1)
     welcome_js = re.search(r'<div class="welcome" id="welcome">(.*?)<div class="suggest"', SCRIPTS["chat"], re.S).group(1)
     squash = lambda s: re.sub(r"\s+", " ", s).strip()  # noqa: E731
+    check("trang chat nạp charts.js trước chat.js",
+          0 < PAGES["chat"].find("/static/charts.js") < PAGES["chat"].find("/static/chat.js"))
+    check("nhãn biểu đồ không đi qua innerHTML (tên doanh nghiệp là dữ liệu ngoài)",
+          not re.search(r"\.innerHTML|insertAdjacentHTML", SCRIPTS["charts"]))
+    # Máy chủ giới hạn số chuỗi theo số màu có sẵn; thiếu màu thì đường thứ năm vẽ ra không thấy.
+    from src.agent import chart_data
+    colors = re.findall(r"--c\d:(#[0-9a-f]{6})", STYLES["chat"])
+    check("đủ màu cho số chuỗi nhiều nhất", len(colors) >= max(chart_data.MAX_LINES, chart_data.MAX_METRICS))
+    for color in colors:
+        check(f"màu chuỗi {color} trên nền trắng đạt 3:1", contrast(color, "#ffffff") >= 3.0)
+    forms = set(re.findall(r'"form": "(\w+)"', (ROOT / "src" / "agent" / "chart_data.py").read_text(encoding="utf-8")))
+    check("mọi dạng biểu đồ máy chủ gửi đều có chỗ vẽ", forms == {"columns", "lines", "bars"}, str(forms))
     from src.chat.store import TITLE_CHARS
     check("ô đổi tên giới hạn đúng độ dài máy chủ lưu", f"maxLength = {TITLE_CHARS};" in SCRIPTS["chat"])
     check("câu trả lời bị dừng nói rõ là chưa đối chiếu", "chưa được đối chiếu với dữ liệu nguồn" in SCRIPTS["chat"])
