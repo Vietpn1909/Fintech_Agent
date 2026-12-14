@@ -127,10 +127,17 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
   line-height:1.5;animation:rise .4s var(--ease) both}
 .period b{color:var(--ink);font-weight:600}
 
+/* ═══════════════════════════════════════════════ câu trả lời bị dừng */
+
+.stopped{margin:12px 0 0;padding:9px 13px;border-left:3px solid var(--amber);background:var(--bg-warm);
+  border-radius:0 8px 8px 0;font-size:13.5px;color:var(--body);line-height:1.55}
+
 /* ═══════════════════════════════════════════════ tải hồ sơ */
 
-.export{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;
-  color:var(--muted);animation:rise .4s var(--ease) .06s both}
+.actions{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;
+  animation:rise .4s var(--ease) .06s both}
+.export{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;
+  color:var(--muted)}
 .export b{color:var(--ink);font-weight:600}
 .export select,.export button{
   font-family:inherit;font-size:13px;color:var(--ink);background:var(--surface);min-height:34px;
@@ -215,6 +222,11 @@ body{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .send:hover:not(:disabled){box-shadow:0 14px 30px -8px rgba(22,82,240,.6)}
 .send:hover:not(:disabled) svg{transform:translate(2px,-2px)}
 .send:active:not(:disabled){transform:scale(.93)}
+/* display:grid ở trên đè mất thuộc tính hidden, phải nói lại. */
+.send[hidden]{display:none}
+.send.stop{background:var(--ink);box-shadow:var(--sh-2)}
+.send.stop:hover:not(:disabled){background:var(--coral);box-shadow:var(--sh-2)}
+.send.stop:hover:not(:disabled) svg{transform:none}
 .send:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
 .hint{width:min(830px,calc(100% - 40px));margin:9px auto 0;font-size:12.5px;color:var(--faint);text-align:center}
 

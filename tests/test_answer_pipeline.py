@@ -140,8 +140,9 @@ def group_server() -> None:
         def release(self):
             raise AssertionError("không được nhả cổng chưa từng giữ")
 
-    real_gate = server._llm_gate
-    server._llm_gate = NeverFree()
+    # Cổng giả trả False ngay thay vì chờ, nên phải rút hạn chờ; hạn thật là 600 giây.
+    real_gate, real_timeout = server._llm_gate, server._GATE_TIMEOUT_SECONDS
+    server._llm_gate, server._GATE_TIMEOUT_SECONDS = NeverFree(), 0.2
     events = []
     try:
         done = threading.Event()
@@ -154,7 +155,7 @@ def group_server() -> None:
         threading.Thread(target=consume, daemon=True).start()
         finished = done.wait(timeout=20)
     finally:
-        server._llm_gate = real_gate
+        server._llm_gate, server._GATE_TIMEOUT_SECONDS = real_gate, real_timeout
 
     check("luồng SSE kết thúc thay vì treo mãi", finished)
     check("người dùng nhận thông báo quá tải", any("quá tải" in e for e in events))

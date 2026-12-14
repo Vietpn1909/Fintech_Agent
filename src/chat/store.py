@@ -152,11 +152,15 @@ def history_for(session_id: str, turns: int = 12) -> List[Dict[str, str]]:
 
     Lấy dư một chút so với `HISTORY_TURNS` của agent (hiện là 6) rồi để agent tự cắt —
     chỗ quyết định cần bao nhiêu ngữ cảnh là agent, không phải kho lưu trữ.
+
+    Câu trả lời bị người dùng dừng giữa chừng không được tính: nó dở dang và chưa qua lớp đối
+    chiếu số (xem web/runs.py). Câu hỏi của lượt đó thì giữ, "còn Vinamilk thì sao" vẫn cần nó.
     """
     init()
     with _connect() as conn:
         rows = conn.execute(
             "SELECT role, content FROM messages WHERE session_id = ? "
+            "AND COALESCE(json_extract(meta, '$.stopped'), 0) = 0 "
             "ORDER BY id DESC LIMIT ?", (session_id, turns)
         ).fetchall()
     return [{"role": r["role"], "content": r["content"]} for r in reversed(rows)]

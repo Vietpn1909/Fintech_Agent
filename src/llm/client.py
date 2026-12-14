@@ -311,16 +311,23 @@ def chat_stream(
         parts: List[str] = []
         finish = None
         stream = get_client().chat.completions.create(**call_kwargs)
-        for chunk in stream:
-            if not chunk.choices:
-                continue
-            choice = chunk.choices[0]
-            piece = getattr(choice.delta, "content", None)
-            if piece:
-                parts.append(piece)
-                on_token(piece)
-            if choice.finish_reason:
-                finish = choice.finish_reason
+        # `on_token` ném lỗi khi người dùng bấm dừng (web/runs.py). Đóng kết nối ngay thì phía mô
+        # hình mới ngừng sinh chữ; để bộ dọn rác lo thì nó còn sinh tiếp một lúc.
+        try:
+            for chunk in stream:
+                if not chunk.choices:
+                    continue
+                choice = chunk.choices[0]
+                piece = getattr(choice.delta, "content", None)
+                if piece:
+                    parts.append(piece)
+                    on_token(piece)
+                if choice.finish_reason:
+                    finish = choice.finish_reason
+        finally:
+            close = getattr(stream, "close", None)
+            if callable(close):
+                close()
         return "".join(parts), finish
 
     try:

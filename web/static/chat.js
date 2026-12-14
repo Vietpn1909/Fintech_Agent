@@ -1,9 +1,10 @@
 /* FinGraph — trang trò chuyện.
  *
- * Ba việc chính:
+ * Các việc chính:
  *   1. Đọc luồng SSE từ /api/ask và cập nhật trạng thái NGAY KHI từng bước xong.
  *   2. Dựng HTML từ Markdown mà mô hình trả về (tự viết bộ dựng nhỏ, xem bên dưới).
  *   3. Gấp dấu vết suy luận lại dưới mỗi câu trả lời — giữ được, mà không làm rối mắt.
+ *   4. Dừng câu đang chạy.
  */
 
 'use strict';
@@ -149,6 +150,20 @@ function scrollDown(force) {
   if (force || near) scroller.scrollTop = scroller.scrollHeight;
 }
 
+/* Câu trả lời vừa xong, kỳ số liệu và các nút hiện thêm bên dưới. Cuộn xuống để thấy chúng, nhưng dừng khi
+ * câu hỏi chạm mép trên: kéo hẳn xuống đáy thì phần đầu của câu trả lời dài trôi mất. Không bao giờ
+ * cuộn ngược lên, người dùng có thể đang đọc ở đoạn cuối.
+ * `add` phải chạy bên trong: thêm xong mới đo thì một khối cao 500px làm người đang ở đáy bị tính
+ * nhầm thành đã cuộn đi chỗ khác. */
+function settle(body, add) {
+  const pinned = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 240;
+  add();
+  if (!pinned) return;
+  const question = body.closest('.msg').previousElementSibling || body;
+  const top = question.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 20;
+  scroller.scrollTop = Math.max(scroller.scrollTop, Math.min(top, scroller.scrollHeight - scroller.clientHeight));
+}
+
 function addUser(text) {
   const el = document.createElement('div');
   el.className = 'msg m-user';
@@ -236,7 +251,7 @@ function addPeriod(body, data) {
 
 /* Tải hồ sơ doanh nghiệp: người dùng chọn PDF hoặc Excel. Danh sách mã lấy từ chính kỳ số liệu
  * của câu trả lời, nên chỉ hiện với doanh nghiệp vừa có số liệu trong câu trả lời đó. */
-function addExport(body, data) {
+function addExport(row, data) {
   const tickers = ((data && data.items) || []).map((it) => it.ticker);
   if (!tickers.length) return;
   const picker = tickers.length > 1
@@ -248,7 +263,24 @@ function addExport(body, data) {
     <button type="button" data-format="pdf">PDF</button>
     <button type="button" data-format="xlsx">Excel</button>
     <span class="export-msg" role="status"></span>`;
-  body.appendChild(el);
+  row.appendChild(el);
+}
+
+/* Mọi thứ nằm dưới chữ của câu trả lời, cùng một thứ tự cho lượt vừa trả lời và lượt mở lại. */
+function addExtras(body, { period }) {
+  addPeriod(body, period);
+  const row = document.createElement('div');
+  row.className = 'actions';
+  addExport(row, period);
+  body.appendChild(row);
+}
+
+/* Câu trả lời bị dừng giữa chừng. Chữ dở dang chưa qua lớp đối chiếu số, phải nói ra ngay dưới nó:
+ * không có dòng này thì nó trông y hệt một câu trả lời đã kiểm tra. */
+const STOPPED_PARTIAL = 'Bạn đã dừng câu trả lời này. Phần trên còn dở dang và chưa được đối chiếu với dữ liệu nguồn, đừng dùng làm căn cứ.';
+const STOPPED_EMPTY = 'Bạn đã dừng trước khi có câu trả lời.';
+function renderStopped(body, text) {
+  body.innerHTML = `${md(text)}<p class="stopped">${esc(text ? STOPPED_PARTIAL : STOPPED_EMPTY)}</p>`;
 }
 
 /* Tải bằng fetch thay vì một đường dẫn thẳng: lỗi (mã không có số liệu, máy chủ hỏng) hiện ngay
@@ -315,13 +347,49 @@ async function requestError(res) {
   return err;
 }
 
+/* Lượt đang chạy. `id` do máy chủ cấp ở sự kiện đầu tiên; bấm dừng trước lúc đó thì ghi lại ý định
+ * rồi gửi ngay khi có mã. */
+let run = null;
+
+function stopRun() {
+  if (!run || run.stopping) return;
+  run.stopping = true;
+  $('#stopBtn').disabled = true;
+  run.status('đang dừng…');
+  if (run.id) sendStop(run);
+}
+
+/* Máy chủ quyết định: câu trả lời vừa xong trước lệnh dừng thì vẫn tới như thường. Chỉ tự ngắt khi
+ * máy chủ không đáp, để người dùng không bị kẹt. */
+async function sendStop(r) {
+  try {
+    const res = await fetch(`/api/ask/${encodeURIComponent(r.id)}/stop`,
+      { method: 'POST', signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error(String(res.status));
+  } catch (_) {
+    r.abort.abort();
+  }
+}
+
+function setBusy(on) {
+  busy = on;
+  const stop = $('#stopBtn');
+  const hadFocus = document.activeElement === stop;
+  $('#sendBtn').hidden = on;
+  stop.hidden = !on;
+  stop.disabled = false;
+  // Nút đang giữ con trỏ bàn phím vừa biến mất: đưa về ô nhập, không để rơi ra ngoài trang.
+  if (!on && hadFocus) input.focus();
+}
+
 async function submit(question) {
   if (busy) return;
   // Chưa có phiên nào thì tạo ngay, TRƯỚC khi gửi câu hỏi — nếu tạo sau thì câu đầu tiên
   // không có chỗ để lưu và người dùng mất đúng câu mở đầu cuộc trò chuyện.
-  if (!currentSession) await newSession();
-  busy = true;
-  $('#sendBtn').disabled = true;
+  setBusy(true);
+  try {
+    if (!currentSession) await newSession();
+  } catch (_) { /* máy chủ không đáp: lời gọi bên dưới sẽ báo lỗi ngay trong khung chat */ }
   $('#welcome')?.remove();
 
   addUser(question);
@@ -346,6 +414,7 @@ async function submit(question) {
   // Đặt khi máy chủ báo đang viết lại: một khung hình đã hẹn trước đó không được vẽ đè
   // mất dòng thông báo "đang viết lại".
   let frozen = false;
+  let rewriting = false;
   const paint = () => {
     painting = false;
     if (frozen) return;
@@ -356,9 +425,12 @@ async function submit(question) {
     streamed += piece;
     if (!painting) { painting = true; requestAnimationFrame(paint); }
   };
+  const current = { id: null, stopping: false, abort: new AbortController(), status };
+  run = current;
   const fail = (msg, hint) => {
     body.innerHTML = `<div class="err"><b>Không hoàn thành được</b>
       <p>${esc(msg)}</p>${hint ? `<p>${esc(hint)}</p>` : ''}</div>`;
+    scrollDown();
   };
 
   try {
@@ -366,6 +438,7 @@ async function submit(question) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, session_id: currentSession }),
+      signal: current.abort.signal,
     });
     if (!res.ok || !res.body) throw await requestError(res);
 
@@ -375,6 +448,12 @@ async function submit(question) {
     const dec = new TextDecoder();
     let buf = '';
     let secs = 0, rounds = 0;
+    let extrasAdded = false;
+    const finish = (period) => {
+      if (extrasAdded) return;
+      extrasAdded = true;
+      addExtras(body, { period });
+    };
 
     while (true) {
       const { value, done } = await reader.read();
@@ -393,7 +472,13 @@ async function submit(question) {
         let ev;
         try { ev = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
 
-        if (ev.type === 'queued') {
+        if (ev.type === 'run') {
+          current.id = ev.id;
+          if (current.stopping) sendStop(current);
+        } else if (ev.type === 'stopped') {
+          frozen = true;
+          settle(body, () => renderStopped(body, ev.text));
+        } else if (ev.type === 'queued') {
           status(`đang xếp hàng — còn ${ev.position} câu phía trước`);
         } else if (ev.type === 'start') {
           status('đang đọc câu hỏi…');
@@ -420,6 +505,7 @@ async function submit(question) {
            * cũ và nói rõ vì sao, để người đọc không chép một con số sắp bị thay. Bản mới
            * tới ở sự kiện `answer` và thay cả khối này. */
           frozen = true;
+          rewriting = true;
           const why = ev.reason === 'language'
             ? 'Câu trả lời chưa viết bằng tiếng Việt — đang viết lại…'
             : `Phát hiện ${Number(ev.count) || 0} con số chưa khớp dữ liệu nguồn — đang viết lại câu trả lời…`;
@@ -431,34 +517,38 @@ async function submit(question) {
           // không phụ thuộc vào việc ghép các mẩu có sót gì không.
           streamed = ev.text;
           // Không còn chữ nào tới sau bản này. Một khung hình đã hẹn từ mẩu cuối mà vẽ sau
-          // dòng này sẽ dựng lại cả khối và xóa mất kỳ số liệu, nút tải hồ sơ gắn phía dưới.
+          // dòng này sẽ dựng lại cả khối và xóa mất kỳ số liệu và các nút gắn phía dưới.
           frozen = true;
           body.innerHTML = md(ev.text);
           scrollDown();
         } else if (ev.type === 'period') {
-          addPeriod(body, ev.data);
-          addExport(body, ev.data);
-          scrollDown();
+          settle(body, () => finish(ev.data));
         } else if (ev.type === 'done') {
           secs = ev.seconds; rounds = ev.rounds;
-          addTrace(body, steps, secs, rounds);
-          scrollDown();
+          settle(body, () => {
+            finish(null);
+            addTrace(body, steps, secs, rounds);
+          });
         } else if (ev.type === 'error') {
           fail(ev.message, ev.hint);
         }
       }
     }
   } catch (err) {
+    if (err.name === 'AbortError') {
+      frozen = true;
+      renderStopped(body, rewriting ? '' : streamed);
+      return;
+    }
     // Máy chủ đã đọc và từ chối câu hỏi thì lỗi nằm ở câu hỏi, không phải ở LM Studio hay Docker.
     fail(String(err.message || err), err.rejected ? '' :
       llmLocal ? 'Kiểm tra máy chủ còn chạy không, và LM Studio đã bật server chưa (tab Developer → Start Server).'
                : 'Kiểm tra máy chủ còn chạy không, và dịch vụ mô hình còn truy cập được không (khóa API, hạn mức, mạng).');
   } finally {
-    busy = false;
+    setBusy(false);
+    run = null;
     // Làm mới danh sách để tiêu đề phiên (lấy từ câu hỏi đầu tiên) hiện ra ngay.
     loadSessions();
-    $('#sendBtn').disabled = false;
-    scrollDown();
   }
 }
 
@@ -523,6 +613,7 @@ $('#composer').addEventListener('submit', (e) => {
   submit(q);
 });
 
+$('#stopBtn').addEventListener('click', stopRun);
 $('#newBtn').addEventListener('click', () => { if (!busy) startNew(); });
 
 renderSuggestions();
@@ -632,11 +723,14 @@ async function openSession(id) {
         addUser(m.content);
       } else {
         const body = addBot();
-        body.innerHTML = md(m.content);
-        addPeriod(body, m.meta && m.meta.data_period);
-        addExport(body, m.meta && m.meta.data_period);
-        // Lượt cũ không còn dấu vết các bước — bỏ khung "đang chạy" đi cho sạch.
-        body.parentElement?.querySelector('.working')?.remove();
+        // Ghi đè cả khối nên khung "đang chạy" của addBot cũng mất. Lượt cũ không còn dấu vết các bước.
+        const meta = m.meta || {};
+        if (meta.stopped) {
+          renderStopped(body, m.content);
+        } else {
+          body.innerHTML = md(m.content);
+          addExtras(body, { period: meta.data_period });
+        }
       }
     }
   }

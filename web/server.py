@@ -29,7 +29,6 @@ Chạy:
 from __future__ import annotations
 
 import json
-import queue
 import sys
 import threading
 import time
@@ -44,6 +43,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.chat import store as chat_store
 from src.obs import logs
+from web.runs import Registry, Run, StopRequested
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -176,6 +176,20 @@ def backend() -> Dict[str, Any]:
 _llm_gate = threading.Semaphore(1)
 _waiting = threading.Lock()
 _queue_depth = {"n": 0}
+_runs = Registry()
+# Mỗi bao lâu một câu đang xếp hàng ngó lại xem người dùng đã dừng nó chưa.
+_GATE_POLL_SECONDS = 0.25
+_GATE_TIMEOUT_SECONDS = 600
+
+
+def _acquire_gate(run: Run) -> bool:
+    """Chờ tới lượt. Dừng trong lúc xếp hàng thì rời hàng ngay, không đợi tới lượt."""
+    deadline = time.time() + _GATE_TIMEOUT_SECONDS
+    while time.time() < deadline:
+        if _llm_gate.acquire(timeout=_GATE_POLL_SECONDS):
+            return True
+        run.check()
+    return False
 
 
 # ------------------------------------------------------------------ thống kê
@@ -441,12 +455,30 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
     fastembed) đều đồng bộ. Bọc chúng trong `async def` mà không await gì sẽ chặn event
     loop và làm đứng toàn bộ máy chủ, kể cả trang tĩnh.
     """
-    events: "queue.Queue[Optional[tuple]]" = queue.Queue()
+    # Vị trí trong hàng đợi: lượt bị dừng rời hàng NGAY, dù luồng của nó còn kẹt trong một lời gọi.
+    # Không thì câu hỏi kế tiếp được báo "còn 1 câu phía trước" — chính là câu vừa bị dừng.
+    counted = {"on": False}
+
+    def leave_queue() -> None:
+        with _waiting:
+            if counted["on"]:
+                counted["on"] = False
+                _queue_depth["n"] -= 1
+
+    run = Run(question, session_id, chat_store, on_stop=leave_queue)
+    events = run.events
+    _runs.add(run)
+    events.put(("run", run.id))
+
+    def on_event(ev: Dict[str, Any]) -> None:
+        if ev.get("type") == "ingest":
+            events.put(("ingest", ev))
+        else:
+            run.rewrite(ev.get("count", 0), ev.get("reason", "numbers"))
 
     def worker() -> None:
         started = time.time()
         acquired = False
-        counted = False
         # ⚠️ PHẢI CÓ GIÁ TRỊ TRƯỚC KHI VÀO `try`. Khối `finally` bên dưới dùng nó đầu tiên.
         # Bản trước chỉ gán ở giữa thân hàm, nên mọi đường thoát sớm — chờ cổng quá 600
         # giây, hay `backend()` hỏng — làm `finally` ném UnboundLocalError ngay dòng đầu.
@@ -455,16 +487,20 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
         # nối SSE treo mãi. Gán sẵn mã vết ở đây để mọi dòng log của lượt này nối được nhau.
         trace_id = logs.new_trace_id()
         final: Dict[str, Any] = {}
+        extras: Dict[str, Any] = {}
         try:
             with _waiting:
                 _queue_depth["n"] += 1
                 position = _queue_depth["n"]
-            counted = True
+                counted["on"] = True
+            if run.stopped:
+                leave_queue()
+                return
 
             if position > 1:
                 events.put(("queued", position - 1))
 
-            acquired = _llm_gate.acquire(timeout=600)
+            acquired = _acquire_gate(run)
             if not acquired:
                 events.put(("fatal", "Máy chủ đang quá tải, thử lại sau."))
                 return
@@ -481,8 +517,7 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             # Lịch sử đọc TRƯỚC khi ghi câu hỏi này vào, nếu không agent sẽ thấy chính
             # câu đang hỏi nằm trong phần "các lượt trước".
             history = chat_store.history_for(session_id) if session_id else []
-            if session_id:
-                chat_store.add_message(session_id, "user", question)
+            run.save_question()
 
             sent = 0
             for update in agent.stream(
@@ -490,19 +525,19 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
                     "question": question, "round": 0, "observations": [], "trace": [],
                     "history": history,
                     "trace_id": trace_id,
-                    "on_token": lambda piece: events.put(("token", piece)),
-                    "on_event": lambda ev: events.put(
-                        ("ingest", ev) if ev.get("type") == "ingest"
-                        else ("rewrite", ev.get("count", 0), ev.get("reason", "numbers"))),
+                    "on_token": run.token,
+                    "on_event": on_event,
                 },
                 stream_mode="updates",
             ):
+                run.check()
                 for _node, delta in update.items():
                     if not isinstance(delta, dict):
                         continue
                     final = delta
                     trace = delta.get("trace") or []
                     while sent < len(trace):
+                        run.saw_tool(trace[sent].get("tool"))
                         events.put(("step", _enrich(trace[sent])))
                         sent += 1
 
@@ -511,16 +546,19 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
                 events.put(("fatal", "Agent không tạo được câu trả lời.",
                             "Thường do LLM trả về rỗng khi hết token. Thử hỏi ngắn gọn hơn."))
                 return
+            run.finish()
 
             # Gửi lại toàn văn dù đã đẩy từng mẩu: trình duyệt dựng lại Markdown một lần
             # cuối từ bản đầy đủ, nên không lệ thuộc vào việc ghép các mẩu có chuẩn hay
             # không. Client cũ chỉ nghe `answer` cũng vẫn chạy đúng.
             events.put(("answer", answer))
-            period = _data_period(final)
-            if period["items"]:
-                events.put(("period", period))
+            extras["data_period"] = _data_period(final)
+            if extras["data_period"]["items"]:
+                events.put(("period", extras["data_period"]))
             events.put(("done", round(time.time() - started, 1), final.get("round", 0)))
 
+        except StopRequested:
+            pass  # `run.stop()` đã báo trình duyệt và ghi lịch sử
         except Exception as exc:  # noqa: BLE001
             logs.get("web").exception("web.stream_failed", extra={"trace_id": trace_id})
             events.put(("error", exc))
@@ -535,6 +573,8 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             # CÒN. Việc phụ hỏng (đĩa đầy, SQLite bị khóa) không được kéo việc sống còn
             # chết theo — nên việc sống còn nằm trong một `finally` riêng của nó.
             try:
+                if run.stopped:
+                    final = {**final, "answer": ""}  # agent có thể vừa viết xong đúng lúc bị dừng
                 logs.log_turn(
                     question,
                     {**final, "seconds": round(time.time() - started, 1),
@@ -548,16 +588,15 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
                         {"seconds": round(time.time() - started, 1),
                          "rounds": final.get("round", 0),
                          "number_check": final.get("number_check"),
-                         "data_period": _data_period(final)},
+                         "data_period": extras.get("data_period")},
                     )
             except Exception:  # noqa: BLE001
                 logs.get("web").exception("web.cleanup_failed", extra={"trace_id": trace_id})
             finally:
                 if acquired:
                     _llm_gate.release()
-                if counted:
-                    with _waiting:
-                        _queue_depth["n"] -= 1
+                leave_queue()
+                _runs.remove(run)
                 events.put(None)
 
     threading.Thread(target=worker, daemon=True, name="agent-run").start()
@@ -568,7 +607,11 @@ def run_agent_stream(question: str, session_id: Optional[str] = None) -> Iterato
             break
         kind = item[0]
 
-        if kind == "token":
+        if kind == "run":
+            yield _sse({"type": "run", "id": item[1]})
+        elif kind == "stopped":
+            yield _sse({"type": "stopped", "text": item[1]})
+        elif kind == "token":
             yield _sse({"type": "token", "text": item[1]})
         elif kind == "step":
             yield _sse({"type": "step", "data": item[1]})
@@ -620,6 +663,13 @@ def ask(req: AskRequest) -> StreamingResponse:
             "X-Accel-Buffering": "no",
         },
     )
+
+
+@app.post("/api/ask/{run_id}/stop")
+def stop_run(run_id: str) -> Dict[str, Any]:
+    """Dừng một câu hỏi đang chạy — xem web/runs.py. `stopped: false` nghĩa là nó đã xong trước đó,
+    và câu trả lời vẫn tới trình duyệt như thường."""
+    return {"stopped": _runs.stop(run_id)}
 
 
 @app.post("/api/ask-sync")

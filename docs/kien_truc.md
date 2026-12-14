@@ -511,13 +511,14 @@ src/eval/
     ragas_runner.py         RAGAS với model local (embedding chạy CPU, một luồng)
 src/llm/client.py           LM Studio qua API tương thích OpenAI, ép JSON schema
 web/server.py               FastAPI: API JSON + phục vụ trang tĩnh + streaming SSE
+web/runs.py                 Một lượt hỏi đang chạy, và lệnh dừng nó
 web/static/index.html       Trang chủ: agent biết gì, hỏi được gì, hoạt động ra sao
 web/static/chat.html        Trang trò chuyện, không có gì ngoài hội thoại
 web/static/styles.css       Hệ thiết kế dùng chung: màu, nút, chuyển động
 web/static/chat.css         Riêng cho trang trò chuyện
 web/static/fonts/           Font Be Vietnam Pro tự lưu, không gọi Google Fonts
 web/static/home.js          Đổ số liệu thật, màn minh họa câu trả lời, hiện dần khi cuộn, đếm số
-web/static/chat.js          Đọc SSE, dựng Markdown, gấp dấu vết agent lại
+web/static/chat.js          Đọc SSE, dựng Markdown, gấp dấu vết agent, dừng câu đang chạy
 src/graph/curation.py       Áp bảng dọn thực thể NGAY TẠI bước nạp (bền qua chạy lại)
 src/ingest/vietnam.py       Tầng số liệu doanh nghiệp Việt Nam, gọi thẳng API VCI
 config/entity_merges.json   Danh sách gộp/xóa node đồ thị — DUYỆT BẰNG TAY
@@ -533,6 +534,7 @@ tests/test_answer_pipeline.py  Thu gọn dữ liệu, chiều cạnh đồ thị
 tests/run_all.py            Chạy cả bảy bộ bằng một lệnh, báo rõ bộ nào bỏ qua vì thiếu dịch vụ
 tests/test_guardrails.py    Các luật trong prompt — chỉ chứng minh được bằng cách hỏi thật
 tests/test_features.py      Ba chức năng mới: theo dõi, mạng lưới sở hữu, so sánh ngành
+tests/test_chat_features.py Dừng câu trả lời
 tests/test_export.py        Xuất hồ sơ: số trong tệp trùng đồ thị, cảnh báo không rơi, chỉ đọc
 tests/test_web_pages.py     Giao diện: biến CSS, tương phản, chuyển động, ID khớp JS, số minh họa trùng đồ thị
 assets/fonts/               Font Be Vietnam Pro (giấy phép OFL) nhúng vào bản PDF
